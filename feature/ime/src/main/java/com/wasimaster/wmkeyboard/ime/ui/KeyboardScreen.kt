@@ -7473,6 +7473,11 @@ internal fun RowScope.LatinSuggestionChips(
     val fitting = LocalTextFitting.current
     // The theme's pill fills (#510): its own colours, or the accent washed thin.
     val pills = kb.suggestionPill to kb.primarySuggestionPill
+    // Samsung Keyboard marks its focused candidate with a slot-wide selected
+    // background and draws no dividers; the Samsung suggestion motion does
+    // the same on the primary slot.
+    val samsungStrip = kb.motion.animations.suggestions ==
+        com.wasimaster.wmkeyboard.core.settings.SuggestionMotion.SAMSUNG
     // The word a long press is asking about, or null while no menu is up. Held
     // here rather than per slot so the menu survives the strip re-laying itself
     // out underneath it, which it does on every keystroke.
@@ -7638,7 +7643,7 @@ internal fun RowScope.LatinSuggestionChips(
                     modifier = Modifier.height(20.dp),
                     thickness = SuggestionDividerWidth,
                     // Not against the gap, where the halves already stand apart.
-                    color = if (!tinted && suggestion != null && shown[index - 1] != null && index != split?.second) {
+                    color = if (!tinted && !samsungStrip && suggestion != null && shown[index - 1] != null && index != split?.second) {
                         MaterialTheme.colorScheme.outlineVariant
                     } else {
                         Color.Transparent
@@ -7672,7 +7677,7 @@ internal fun RowScope.LatinSuggestionChips(
                     .fillMaxHeight()
                     .onGloballyPositioned { glideTargets.put(suggestion, it.boundsPastGap(gapCutout)) }
                     .then(
-                        if (tinted) {
+                        if (tinted || (samsungStrip && index == primaryIndex)) {
                             val (pill, primaryPill) = pills
                             Modifier
                                 .padding(horizontal = 2.dp, vertical = SuggestionPillInset)

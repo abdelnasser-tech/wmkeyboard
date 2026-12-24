@@ -15,11 +15,6 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.GraphicsLayerScope
@@ -341,24 +336,7 @@ internal fun suggestionMotion(word: String, slot: Int): Modifier {
     val run = remember(word, style) { MotionRun() }
     val waitMs = wordWaitMs(style, slot)
     LaunchedEffect(run) { run.play(wordMs(style) / speed, waitMs / speed, endOnKeyTouch = stripStyle) }
-    val pose = Modifier.graphicsLayer { wordPose(style, run.progress, slot) }
-    // Samsung marks the centre candidate with a pill; slot 1 is the centre
-    // in the default three-word strip.
-    return if (style == SuggestionMotion.SAMSUNG && slot == 1) {
-        val pill = kb.primarySuggestionPill
-        pose.drawBehind {
-            val padX = 6.dp.toPx()
-            val padY = 2.dp.toPx()
-            drawRoundRect(
-                color = pill,
-                topLeft = Offset(-padX, -padY),
-                size = Size(size.width + padX * 2, size.height + padY * 2),
-                cornerRadius = CornerRadius(10.dp.toPx()),
-            )
-        }
-    } else {
-        pose
-    }
+    return Modifier.graphicsLayer { wordPose(style, run.progress, slot) }
 }
 
 private const val MOVING_WORDS = 6
