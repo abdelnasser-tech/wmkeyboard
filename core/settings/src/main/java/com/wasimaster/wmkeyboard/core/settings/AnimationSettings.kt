@@ -23,7 +23,7 @@ import com.wasimaster.wmkeyboard.core.theme.keyPressMotionOrNull
  */
 data class AnimationSettings(
     /** How the words of the suggestion strip come in when they change. */
-    val suggestions: SuggestionMotion = SuggestionMotion.OFF,
+    val suggestions: SuggestionMotion = SuggestionMotion.YANDEX,
     /** How the keys come in when the keyboard opens. One of [OpeningMotions]. */
     val opening: BoardMotion = BoardMotion.OFF,
     /**
@@ -86,6 +86,14 @@ enum class SuggestionMotion {
 
     /** The words slide in from the side as they fade in, one after the other. */
     SLIDE_WAVE,
+
+    /**
+     * The Yandex Keyboard suggestion motion: every word fades in over the
+     * first 100 ms while its bounds settle over 200 ms, all together with no
+     * stagger — the Fade 100 ms + ChangeBounds 200 ms its suggestion panel
+     * runs when a banner replaces the words. YWM Keyboard's default.
+     */
+    YANDEX,
 }
 
 /** How the keys of the board come in, when it opens or when it changes layer. */

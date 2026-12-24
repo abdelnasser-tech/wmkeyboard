@@ -374,6 +374,7 @@ private const val WHOLE_FADE_MS = 145f
 /** How long a word of the strip takes to come in with [style]. */
 internal fun wordMs(style: SuggestionMotion): Int = when (style) {
     SuggestionMotion.OFF -> 0
+    SuggestionMotion.YANDEX -> 200
     SuggestionMotion.BOUNCE -> 300
     SuggestionMotion.WOBBLE -> 310
     SuggestionMotion.WAVE, SuggestionMotion.SHRINK_POP, SuggestionMotion.ZOOM_POP, SuggestionMotion.SLIDE_WAVE -> 290
@@ -433,6 +434,16 @@ internal fun GraphicsLayerScope.wordPose(style: SuggestionMotion, p: Float, slot
             val e = SoftOut.transform(p.coerceIn(0f, 1f))
             alpha = e
             translationX = 10f * density * (1f - e)
+        }
+        SuggestionMotion.YANDEX -> {
+            // Yandex: fade over the first 100 ms of the 200 ms run, bounds
+            // (a slight grow from 94% and rise) settling over the whole run.
+            val q = p.coerceIn(0f, 1f)
+            alpha = SoftOut.transform((q * 2f).coerceIn(0f, 1f))
+            val e = SoftOut.transform(q)
+            scaleX = 0.94f + 0.06f * e
+            scaleY = scaleX
+            translationY = 1.5f * density * (1f - e)
         }
     }
 }

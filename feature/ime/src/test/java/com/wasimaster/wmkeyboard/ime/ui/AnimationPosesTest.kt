@@ -137,7 +137,8 @@ class AnimationPosesTest {
     @Test
     fun `nothing is picked to begin with`() {
         val animations = KeyboardSettings().accessibility.animations
-        assertEquals(SuggestionMotion.OFF, animations.suggestions)
+        // YWM Keyboard: the Yandex suggestion motion is the one default pick.
+        assertEquals(SuggestionMotion.YANDEX, animations.suggestions)
         assertEquals(BoardMotion.OFF, animations.opening)
         assertEquals(BoardMotion.OFF, animations.layers)
         assertEquals(KeyPopupMotion.OFF, animations.keyPopup)
@@ -161,7 +162,7 @@ class AnimationPosesTest {
         assertFalse(reduced.panels)
         assertEquals(picked, KbMotion.of(on.underLoad(LoadLevel.HEAVY)).animations)
         val saving = on.copy(powerSaving = on.powerSaving.copy(dropAnimations = true)).underPowerSaving()
-        assertEquals(AnimationSettings(panels = picked.panels), KbMotion.of(saving).animations)
+        assertEquals(AnimationSettings(suggestions = SuggestionMotion.OFF, panels = picked.panels), KbMotion.of(saving).animations)
         val keeping = on.copy(powerSaving = on.powerSaving.copy(dropAnimations = false)).underPowerSaving()
         assertEquals(picked, KbMotion.of(keeping).animations)
     }

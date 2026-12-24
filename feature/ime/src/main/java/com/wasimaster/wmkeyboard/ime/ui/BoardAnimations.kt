@@ -324,7 +324,9 @@ internal fun suggestionMotion(word: String, slot: Int): Modifier {
     if (style == SuggestionMotion.OFF || slot >= MOVING_WORDS) return Modifier
     val speed = animations.suggestionsSpeed.coerceAtLeast(0.1f)
     val run = remember(word, style) { MotionRun() }
-    LaunchedEffect(run) { run.play(wordMs(style) / speed, wordWaitMs(slot) / speed) }
+    // Yandex runs every word together; the other styles stagger slot by slot.
+    val waitMs = if (style == SuggestionMotion.YANDEX) 0 else wordWaitMs(slot)
+    LaunchedEffect(run) { run.play(wordMs(style) / speed, waitMs / speed) }
     return Modifier.graphicsLayer { wordPose(style, run.progress, slot) }
 }
 

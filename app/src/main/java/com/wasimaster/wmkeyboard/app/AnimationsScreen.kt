@@ -372,6 +372,7 @@ private fun suggestionMotionLabel(value: SuggestionMotion): Int = when (value) {
     SuggestionMotion.ZOOM_POP -> R.string.animations_zoom_pop_label
     SuggestionMotion.WOBBLE -> R.string.animations_wobble_label
     SuggestionMotion.SLIDE_WAVE -> R.string.animations_slide_wave_label
+    SuggestionMotion.YANDEX -> R.string.animations_yandex_label
 }
 
 @StringRes
