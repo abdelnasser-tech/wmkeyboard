@@ -9,6 +9,8 @@
     <string name="layout_editor_composer_khipro">Khipro Classic (ক্ষিপ্র)</string>
     <string name="layout_extend_edge_keys_info">Някои редове са по-къси от клавиатурата, например редът от A до L при QWERTY. Те имат празно място в левия и десния край. Когато тази настройка е включена, докосване в това празно място въвежда клавиша в края на реда, така че докосване вляво от A въвежда A. Клавишите не променят размера или позицията си. Увеличава се само зоната, която можете да докоснете.</string>
     <string name="search_kw_translate_server">openai съвместим хостван локален llm ai модел ollama llama studio vllm localai чат завършвания mozhi simplytranslate lingva translite libretranslate</string>
-    <string name="spell_checker_name">WM Keyboard</string>
+    <string name="spell_checker_name">YWM Keyboard</string>
     <string name="tooldetail_media_klipy_label">KLIPY API ключ</string>
+    <string name="app_name">YWM Keyboard</string>
+    <string name="ime_name">YWM Keyboard</string>
 </resources>

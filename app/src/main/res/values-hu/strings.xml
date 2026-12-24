@@ -608,7 +608,6 @@
     <string name="animations_wobble_label">Hullámzás</string>
     <string name="animations_zoom_label">Nagyítás</string>
     <string name="animations_zoom_pop_label">Nagyítás felugrással</string>
-    <string name="app_name">WM Billentyűzet</string>
     <string name="app_shortcuts_home_add_subtitle">Válasszon ki egy eszközt, majd erősítse meg, hová helyezi az indító</string>
     <string name="app_shortcuts_home_add_title">Eszköz hozzáadása a kezdőképernyőhöz</string>
     <string name="app_shortcuts_home_group">Kezdőképernyő</string>
@@ -4540,7 +4539,6 @@
     <string name="hue_pair_subtitle">Nyomd meg a kerek gombot a bridge-en, majd harminc másodpercen belül koppints a Párosítás gombra. A bridge saját kulcsot ad a billentyűzetnek.</string>
     <string name="hue_paired">Párosítva. A bridge tanúsítványa rögzítve: egy másik bridge ezen a címen elutasításra kerül.</string>
     <string name="imagegen_module_title">Matricagenerátor</string>
-    <string name="ime_name">WM billentyűzet</string>
     <string name="import_anki_body">Ez egy Anki-pakli. Az alkalmazás szókincs-csomaggá alakítja.</string>
     <string name="import_anki_title">Importálja a kártyákat?</string>
     <string name="import_api_keys_note">A fájl API-kulcsokat tartalmaz. Ezek felülírják az itt beállított kulcsokat.</string>

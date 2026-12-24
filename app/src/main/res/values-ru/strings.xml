@@ -607,7 +607,6 @@
     <string name="animations_wobble_label">Колебание</string>
     <string name="animations_zoom_label">Масштаб</string>
     <string name="animations_zoom_pop_label">Масштаб с появлением</string>
-    <string name="app_name">WM Keyboard</string>
     <string name="app_shortcuts_home_add_subtitle">Выберите инструмент, а затем подтвердите, куда его поместит ваш лаунчер</string>
     <string name="app_shortcuts_home_add_title">Добавить инструмент на главный экран</string>
     <string name="app_shortcuts_home_group">Главный экран</string>
@@ -4542,7 +4541,6 @@
     <string name="hue_pair_subtitle">Нажмите круглую кнопку на мосту, затем в течение тридцати секунд нажмите «Сопряжение». Мост предоставит клавиатуре собственный ключ.</string>
     <string name="hue_paired">Сопряжено. Сертификат моста закреплен: другой мост по этому адресу будет отклонен.</string>
     <string name="imagegen_module_title">Генератор стикеров</string>
-    <string name="ime_name">WM Keyboard</string>
     <string name="import_anki_body">Это колода Anki. Приложение превратит её в словарь.</string>
     <string name="import_anki_title">Импортировать карточки?</string>
     <string name="import_api_keys_note">Файл содержит ключи API. Они заменят ключи, установленные вами здесь.</string>

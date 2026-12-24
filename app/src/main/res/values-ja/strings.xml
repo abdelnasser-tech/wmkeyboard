@@ -608,7 +608,6 @@
     <string name="animations_wobble_label">揺れ</string>
     <string name="animations_zoom_label">ズーム</string>
     <string name="animations_zoom_pop_label">ズームポップ</string>
-    <string name="app_name">WM Keyboard</string>
     <string name="app_shortcuts_home_add_subtitle">ツールを選択し、ランチャーに配置する場所を確認します</string>
     <string name="app_shortcuts_home_add_title">ホーム画面にツールを追加</string>
     <string name="app_shortcuts_home_group">ホーム画面</string>
@@ -4539,7 +4538,6 @@
     <string name="hue_pair_subtitle">ブリッジの丸いボタンを押してから、30秒以内に「ペアリング」をタップしてください。ブリッジはキーボードに独自のキーを割り当てます。</string>
     <string name="hue_paired">ペアリング済み。ブリッジの証明書が固定されています。このアドレスにある別のブリッジは拒否されます。</string>
     <string name="imagegen_module_title">ステッカー生成</string>
-    <string name="ime_name">WM Keyboard</string>
     <string name="import_anki_body">これはAnkiデッキです。アプリはこれを語彙パックに変換します。</string>
     <string name="import_anki_title">フラッシュカードをインポートしますか？</string>
     <string name="import_api_keys_note">このファイルにはAPIキーが含まれています。ここで設定したキーが置き換えられます。</string>

@@ -602,7 +602,6 @@
     <string name="animations_wobble_label">ਹਿਲਣਾ-ਡੁਲਣਾ</string>
     <string name="animations_zoom_label">ਜ਼ੂਮ</string>
     <string name="animations_zoom_pop_label">ਜ਼ੂਮ ਪੌਪ</string>
-    <string name="app_name">WM ਕੀਬੋਰਡ</string>
     <string name="app_shortcuts_home_add_subtitle">ਇੱਕ ਟੂਲ ਚੁਣੋ, ਫਿਰ ਪੁਸ਼ਟੀ ਕਰੋ ਕਿ ਤੁਹਾਡਾ ਲਾਂਚਰ ਇਸਨੂੰ ਕਿੱਥੇ ਰੱਖਦਾ ਹੈ</string>
     <string name="app_shortcuts_home_add_title">ਹੋਮ ਸਕ੍ਰੀਨ ਵਿੱਚ ਇੱਕ ਟੂਲ ਸ਼ਾਮਲ ਕਰੋ</string>
     <string name="app_shortcuts_home_group">ਹੋਮ ਸਕ੍ਰੀਨ</string>
@@ -4487,7 +4486,6 @@
     <string name="hue_pair_subtitle">ਬ੍ਰਿਜ \'ਤੇ ਗੋਲ ਬਟਨ ਦਬਾਓ, ਫਿਰ ਤੀਹ ਸਕਿੰਟਾਂ ਦੇ ਅੰਦਰ ਪੇਅਰ (Pair) \'ਤੇ ਟੈਪ ਕਰੋ। ਬ੍ਰਿਜ ਕੀਬੋਰਡ ਨੂੰ ਆਪਣੀ ਇੱਕ ਵੱਖਰੀ ਕੁੰਜੀ ਦਿੰਦਾ ਹੈ।</string>
     <string name="hue_paired">ਪੇਅਰ ਕੀਤਾ ਗਿਆ। ਬ੍ਰਿਜ ਦਾ ਸਰਟੀਫਿਕੇਟ ਪਿੰਨ ਕੀਤਾ ਗਿਆ ਹੈ: ਇਸ ਪਤੇ \'ਤੇ ਕਿਸੇ ਵੱਖਰੇ ਬ੍ਰਿਜ ਨੂੰ ਅਸਵੀਕਾਰ ਕਰ ਦਿੱਤਾ ਜਾਵੇਗਾ।</string>
     <string name="imagegen_module_title">ਸਟਿੱਕਰ ਜਨਰੇਟਰ</string>
-    <string name="ime_name">WM ਕੀਬੋਰਡ</string>
     <string name="import_anki_body">ਇਹ ਇੱਕ Anki ਡੈੱਕ ਹੈ। ਐਪ ਇਸਨੂੰ ਸ਼ਬਦਾਵਲੀ ਪੈਕ ਵਿੱਚ ਬਦਲ ਦਿੰਦੀ ਹੈ।</string>
     <string name="import_anki_title">ਫਲੈਸ਼ਕਾਰਡ ਇੰਪੋਰਟ ਕਰੀਏ?</string>
     <string name="import_api_keys_note">ਫਾਈਲ ਵਿੱਚ API ਕੁੰਜੀਆਂ ਹਨ। ਉਹ ਇੱਥੇ ਤੁਹਾਡੇ ਦੁਆਰਾ ਸੈੱਟ ਕੀਤੀਆਂ ਕੁੰਜੀਆਂ ਨੂੰ ਬਦਲ ਦਿੰਦੀਆਂ ਹਨ।</string>

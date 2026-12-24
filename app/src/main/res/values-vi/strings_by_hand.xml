@@ -9,6 +9,8 @@
     <string name="layout_editor_composer_khipro">Khipro Classic (ক্ষিপ্র)</string>
     <string name="layout_extend_edge_keys_info">Một số hàng ngắn hơn bàn phím, ví dụ như hàng từ A đến L của QWERTY. Chúng có khoảng trống ở hai đầu trái và phải. Khi cài đặt này được bật, chạm vào khoảng trống đó sẽ nhập phím ở đầu hàng đó, vì vậy chạm vào bên trái của A sẽ nhập A. Các phím không thay đổi kích thước hoặc vị trí. Chỉ khu vực bạn có thể chạm vào được mở rộng.</string>
     <string name="search_kw_translate_server">openai tương thích tự lưu trữ lưu trữ cục bộ llm ai mô hình ollama llama studio vllm localai chat completions mozhi simplytranslate lingva translite libretranslate</string>
-    <string name="spell_checker_name">Bàn phím WM</string>
+    <string name="spell_checker_name">Bàn phím YWM</string>
     <string name="tooldetail_media_klipy_label">Khóa API KLIPY</string>
+    <string name="app_name">Bàn phím YWM</string>
+    <string name="ime_name">Bàn phím YWM</string>
 </resources>

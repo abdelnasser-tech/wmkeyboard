@@ -1,6 +1,8 @@
 package com.wasimaster.wmkeyboard.ime.ui
 
+import com.wasimaster.wmkeyboard.core.settings.SuggestionMotion
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Assert.assertNotEquals
 import org.junit.Test
 
@@ -24,6 +26,33 @@ class StripFadeTest {
     fun `a key going down ends a fade where it was headed`() {
         assertEquals(1f, stripFadeAt(0f, 1f, elapsedMs = 8, durationMs = 80, touched = true), DELTA)
         assertEquals(0f, stripFadeAt(1f, 0f, elapsedMs = 8, durationMs = 80, touched = true), DELTA)
+    }
+
+    /** YWM: Yandex dissolves over 100 ms inside its 200 ms settle; Samsung's fade-in is its full 300 ms run. */
+    @Test
+    fun `the Yandex and Samsung fades run at their own pace`() {
+        assertEquals(100, StripWordFade.YANDEX_WORD_FADE_MS)
+        assertEquals(300, StripWordFade.SAMSUNG_WORD_FADE_MS)
+        assertEquals(wordMs(SuggestionMotion.SAMSUNG), StripWordFade.SAMSUNG_WORD_FADE_MS)
+        assertTrue(StripWordFade.YANDEX_WORD_FADE_MS < wordMs(SuggestionMotion.YANDEX))
+    }
+
+    @Test
+    fun `each style fades at its own pace, and the picked ones at the short one`() {
+        assertEquals(100, stripWordFadeMs(SuggestionMotion.YANDEX))
+        assertEquals(300, stripWordFadeMs(SuggestionMotion.SAMSUNG))
+        assertEquals(StripWordFade.WORD_FADE_MS, stripWordFadeMs(SuggestionMotion.OFF))
+        assertEquals(StripWordFade.WORD_FADE_MS, stripWordFadeMs(SuggestionMotion.BOUNCE))
+    }
+
+    @Test
+    fun `a Yandex fade is half in at 50 ms and a Samsung one at 150`() {
+        val yandex = StripWordFade.YANDEX_WORD_FADE_MS
+        assertEquals(0.5f, stripFadeAt(0f, 1f, elapsedMs = 50, durationMs = yandex, touched = false), DELTA)
+        assertEquals(1f, stripFadeAt(0f, 1f, elapsedMs = 100, durationMs = yandex, touched = false), DELTA)
+        val samsung = StripWordFade.SAMSUNG_WORD_FADE_MS
+        assertEquals(0.5f, stripFadeAt(0f, 1f, elapsedMs = 150, durationMs = samsung, touched = false), DELTA)
+        assertEquals(1f, stripFadeAt(0f, 1f, elapsedMs = 300, durationMs = samsung, touched = false), DELTA)
     }
 
     @Test

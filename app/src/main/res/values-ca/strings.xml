@@ -608,7 +608,6 @@
     <string name="animations_wobble_label">Oscil·lació</string>
     <string name="animations_zoom_label">Zoom</string>
     <string name="animations_zoom_pop_label">Zoom emergent</string>
-    <string name="app_name">WM Keyboard</string>
     <string name="app_shortcuts_home_add_subtitle">Trieu una eina i confirmeu on la col·loca el llançador</string>
     <string name="app_shortcuts_home_add_title">Afegeix una eina a la pantalla d\'inici</string>
     <string name="app_shortcuts_home_group">Pantalla d\'inici</string>
@@ -4540,7 +4539,6 @@
     <string name="hue_pair_subtitle">Prem el botó rodó del pont i, a continuació, toca Vincular en un termini de trenta segons. El pont dóna al teclat una clau pròpia.</string>
     <string name="hue_paired">Vinculat. El certificat del pont està fixat: es refusarà qualsevol altre pont en aquesta adreça.</string>
     <string name="imagegen_module_title">Generador d\'adhesius</string>
-    <string name="ime_name">Teclat WM</string>
     <string name="import_anki_body">Aquest és un mall d\'Anki. L\'aplicació el converteix en un paquet de vocabulari.</string>
     <string name="import_anki_title">Voleu importar targetes de memòria?</string>
     <string name="import_api_keys_note">El fitxer conté claus d\'API. Aquestes substituiran les claus que has configurat aquí.</string>

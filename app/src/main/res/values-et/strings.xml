@@ -608,7 +608,6 @@
     <string name="animations_wobble_label">Vankumine</string>
     <string name="animations_zoom_label">Suumi</string>
     <string name="animations_zoom_pop_label">Suumi ja hüppa</string>
-    <string name="app_name">WM-klaviatuur</string>
     <string name="app_shortcuts_home_add_subtitle">Vali tööriist ja kinnita, kuhu kanderakett selle paigutab</string>
     <string name="app_shortcuts_home_add_title">Lisa tööriist avakuvale</string>
     <string name="app_shortcuts_home_group">Avakuva</string>
@@ -4536,7 +4535,6 @@
     <string name="hue_pair_subtitle">Vajutage sillal olevat ümmargust nuppu ja puudutage seejärel kolmekümne sekundi jooksul valikut „Paarista“. Sild annab klaviatuurile oma võtme.</string>
     <string name="hue_paired">Paaritatud. Silla sertifikaat on kinnitatud: teistsugusest sillast sellel aadressil keeldutakse.</string>
     <string name="imagegen_module_title">Kleebiste generaator</string>
-    <string name="ime_name">WM Keyboard</string>
     <string name="import_anki_body">See on Anki pakk. Rakendus muudab selle sõnavarapakiks.</string>
     <string name="import_anki_title">Importida mälukaardid?</string>
     <string name="import_api_keys_note">Fail sisaldab API-võtmeid. Need asendavad siin määratud võtmed.</string>

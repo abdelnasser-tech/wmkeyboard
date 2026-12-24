@@ -608,7 +608,6 @@
     <string name="animations_wobble_label">晃动</string>
     <string name="animations_zoom_label">缩放</string>
     <string name="animations_zoom_pop_label">缩放弹出</string>
-    <string name="app_name">WM 键盘</string>
     <string name="app_shortcuts_home_add_subtitle">选择一个工具，然后确认你的启动器将其放置的位置</string>
     <string name="app_shortcuts_home_add_title">将工具添加至主屏幕</string>
     <string name="app_shortcuts_home_group">主屏幕</string>
@@ -4536,7 +4535,6 @@
     <string name="hue_pair_subtitle">按下网桥上的圆形按钮，然后在三十秒内点击“配对”。网桥会为键盘分配一个专属密钥。</string>
     <string name="hue_paired">已配对。网桥证书已锁定：将拒绝连接此地址下的其他网桥。</string>
     <string name="imagegen_module_title">贴纸生成器</string>
-    <string name="ime_name">WM 键盘</string>
     <string name="import_anki_body">这是一个 Anki 牌组。应用会将其转换为词汇包。</string>
     <string name="import_anki_title">导入闪卡吗？</string>
     <string name="import_api_keys_note">该文件包含 API 密钥。它们将替换您在此处设置的密钥。</string>

@@ -608,7 +608,6 @@
     <string name="animations_wobble_label">Heilahdus</string>
     <string name="animations_zoom_label">Lähennys</string>
     <string name="animations_zoom_pop_label">Lähennysponnahdus</string>
-    <string name="app_name">WM-näppäimistö</string>
     <string name="app_shortcuts_home_add_subtitle">Valitse työkalu ja vahvista, mihin käynnistysohjelma sen sijoittaa</string>
     <string name="app_shortcuts_home_add_title">Lisää työkalu aloitusnäyttöön</string>
     <string name="app_shortcuts_home_group">Kotinäyttö</string>
@@ -4540,7 +4539,6 @@
     <string name="hue_pair_subtitle">Paina sillan pyöreää painiketta ja napauta sitten Muodosta pari kolmenkymmenen sekunnin kuluessa. Silta antaa näppäimistölle oman avaimen.</string>
     <string name="hue_paired">Pariliitetty. Sillan varmenne on lukittu: eri siltaa tässä osoitteessa ei hyväksytä.</string>
     <string name="imagegen_module_title">Tarra-generaattori</string>
-    <string name="ime_name">WM-näppäimistö</string>
     <string name="import_anki_body">Tämä on Anki-pakka. Sovellus muuttaa sen sanastopaketiksi.</string>
     <string name="import_anki_title">Tuodaanko muistikortit?</string>
     <string name="import_api_keys_note">Tiedosto sisältää API-avaimia. Ne korvaavat täällä asettamasi avaimet.</string>

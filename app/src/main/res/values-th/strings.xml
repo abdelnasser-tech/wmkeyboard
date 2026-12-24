@@ -608,7 +608,6 @@
     <string name="animations_wobble_label">โยกเยี่น</string>
     <string name="animations_zoom_label">ซูม</string>
     <string name="animations_zoom_pop_label">ซูมป๊อป</string>
-    <string name="app_name">WM Keyboard</string>
     <string name="app_shortcuts_home_add_subtitle">เลือกเครื่องมือ จากนั้นยืนยันตำแหน่งที่ตัวเปิดแอปจะวางเครื่องมือ</string>
     <string name="app_shortcuts_home_add_title">เพิ่มเครื่องมือไปยังหน้าจอหลัก</string>
     <string name="app_shortcuts_home_group">หน้าจอหลัก</string>
@@ -4535,7 +4534,6 @@
     <string name="hue_pair_subtitle">กดปุ่มกลมบนบริดจ์ จากนั้นแตะจับคู่ภายในสามสิบวินาที บริดจ์จะกำหนดคีย์ของตัวเองให้กับแป้นพิมพ์</string>
     <string name="hue_paired">จับคู่แล้ว ใบรับรองของบริดจ์ถูกตรึงไว้: บริดจ์อื่นที่ที่อยู่นี้จะถูกปฏิเสธ</string>
     <string name="imagegen_module_title">เครื่องมือสร้างสติกเกอร์</string>
-    <string name="ime_name">WM Keyboard</string>
     <string name="import_anki_body">นี่คือสำรับ Anki แอปจะเปลี่ยนให้เป็นชุดคำศัพท์</string>
     <string name="import_anki_title">นำเข้าแฟลชการ์ด?</string>
     <string name="import_api_keys_note">ไฟล์นี้มีคีย์ API ซึ่งจะเข้ามาแทนที่คีย์ที่คุณตั้งค่าไว้ที่นี่</string>

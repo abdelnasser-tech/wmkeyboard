@@ -5751,6 +5751,9 @@ internal fun CachedTextLine(
     // The caller measured this very text and style with [naturalLine]: where
     // that fits, it is the layout to draw, and nothing is laid out again.
     natural: Boolean = false,
+    // Samsung's per-character morph instead of the cross-fade, where the
+    // word and its layout allow it (see SamsungMorph); gated per change.
+    morph: Boolean = false,
 ) {
     val measurer = cache ?: LocalStripTextMeasurer.current ?: rememberTextMeasurer()
     // The composition's density, not the layout scope's: the cache compares
@@ -5813,10 +5816,20 @@ internal fun CachedTextLine(
                     drawText(line, color = color)
                     return@drawBehind
                 }
+                val old = swap.leaving
+                val plan = swap.plan
+                if (morph && fade != null && old != null && plan != null && !plan.fallback &&
+                    morphable(old, line)
+                ) {
+                    with(SamsungMorph) {
+                        drawMorph(plan, old, line, color, fade.elapsedMs(swap.run), fade.runDurationMs)
+                    }
+                    return@drawBehind
+                }
                 // The old word leaves about the middle it was centred on.
-                swap.leaving?.let { old ->
-                    val at = Offset((size.width - old.size.width) / 2f, (size.height - old.size.height) / 2f)
-                    drawText(old, color = color, topLeft = at, alpha = 1f - shown)
+                old?.let {
+                    val at = Offset((size.width - it.size.width) / 2f, (size.height - it.size.height) / 2f)
+                    drawText(it, color = color, topLeft = at, alpha = 1f - shown)
                 }
                 drawText(line, color = color, alpha = shown)
             },
@@ -5830,12 +5843,29 @@ private class LineSwap {
     var run = 0
         private set
 
+    /** The Samsung morph plan for the change, built once in layout, never per frame. */
+    var plan: SamsungMorph.Plan? = null
+        private set
+
     fun note(before: TextLayoutResult?, now: TextLayoutResult, fade: StripWordFade?) {
         if (fade == null || before?.layoutInput?.text == now.layoutInput.text) return
         leaving = before
         run = fade.run
+        plan = before?.let {
+            SamsungMorph.plan(it.layoutInput.text.text, now.layoutInput.text.text)
+        }
     }
 }
+
+/**
+ * Whether two layouts may morph character by character: plain text with no
+ * spans (a glide expansion label or rank mark is not one word), neither
+ * ellipsized, so a character's bounding box is that character.
+ */
+private fun morphable(old: TextLayoutResult, new: TextLayoutResult): Boolean =
+    old.layoutInput.text.spanStyles.isEmpty() &&
+        new.layoutInput.text.spanStyles.isEmpty() &&
+        !old.isLineEllipsized(0) && !new.isLineEllipsized(0)
 
 /** Names of the two Chinese scripts that, as a candidate, bring up the 繁 button (#962). */
 private val HAN_SCRIPT_NAMES = setOf("简体", "繁体", "簡體", "繁體", "简体字", "繁体字", "簡體字", "繁體字")
@@ -7517,7 +7547,13 @@ internal fun RowScope.LatinSuggestionChips(
         val baseStyle = LocalTextStyle.current.inRoleFont(LocalBoardFonts.current.strip)
         // The user's own text scale rides on whichever base is in force, so a
         // theme that sets its own suggestion size is scaled rather than replaced.
-        val unscaledSize = if (baseStyle.fontSize.isSpecified) baseStyle.fontSize else SuggestionFontSize
+        // Samsung's candidates top out at 17dp, so its style takes that size
+        // outright instead of the ambient 16sp.
+        val unscaledSize = when {
+            samsungStrip -> SamsungSuggestionFontSize
+            baseStyle.fontSize.isSpecified -> baseStyle.fontSize
+            else -> SuggestionFontSize
+        }
         // Past 160% the words are only as large as the row is tall enough for
         // (#1480), clear of a word's pill and of the key badges under them.
         val wordRoom = if (tinted) maxHeight - SuggestionPillInset * 2 else maxHeight
@@ -7536,7 +7572,10 @@ internal fun RowScope.LatinSuggestionChips(
         // Every width below is asked for in the style the word is drawn in, so
         // that each word is laid out once (see StripText.kt).
         val direction = LocalLayoutDirection.current
-        val ruler = StripWordRuler(measurer, density, direction, baseStyle.onLargeLine(largeLines?.best), baseSize, otherSize)
+        val ruler = StripWordRuler(
+            measurer, density, direction, baseStyle.onLargeLine(largeLines?.best), baseSize, otherSize,
+            regular = samsungStrip,
+        )
         val boldWord = primaryWord ?: candidates.firstOrNull()
         // Short words make room for more of them (#970). Kept in place too
         // when the best word holds the first slot (#1154): the added slots go
@@ -7818,6 +7857,11 @@ internal fun RowScope.LatinSuggestionChips(
                 val textColor = when {
                     primaryColor != null &&
                         suggestion.equals(autocorrectWord, ignoreCase = true) -> primaryColor
+                    // Samsung colours the auto-replace word its blue (#387AFF,
+                    // both modes) whether or not a primary colour was picked;
+                    // an explicit pick above still wins.
+                    samsungStrip &&
+                        suggestion.equals(autocorrectWord, ignoreCase = true) -> SamsungAutoReplaceColor
                     // A word the dictionary would still have to learn
                     // (#1098), coloured so that it can be seen to be one
                     // before it is added. The promise of a commit outranks
@@ -7851,7 +7895,7 @@ internal fun RowScope.LatinSuggestionChips(
                     ?.takeIf { !isEmoji }
                     ?.let { glideExpansionLabel(display, it.previewFor(display), textColor) }
                     ?: AnnotatedString(display)
-                val weight = stripWordWeight(primary)
+                val weight = stripWordWeight(primary, regular = samsungStrip)
                 val lineStyle = baseStyle.onLargeLine(line)
                 // Re-measured only when the word, its styling or the slot
                 // width actually change — not on every keystroke that leaves
@@ -7907,6 +7951,9 @@ internal fun RowScope.LatinSuggestionChips(
                         SuggestionOverflow.END -> TextOverflow.Ellipsis
                     },
                     fade = wordFade,
+                    // Samsung morphs inside a fixed slot; a scrolling strip
+                    // has no fixed centre to slide about, so it cross-fades.
+                    morph = samsungStrip && !scrollable && fit.fontScale == 1f && !fit.condensed,
                 )
             }
         }
@@ -8193,6 +8240,12 @@ private val SuggestionPillInset = 5.dp
 
 /** Fallback base size when the ambient text style doesn't name one (Material's `bodyLarge`). */
 private val SuggestionFontSize = 16.sp
+
+/** Samsung's candidate text size (`candidate_max_text_size`), taken under its suggestion style. */
+private val SamsungSuggestionFontSize = 17.sp
+
+/** Samsung's auto-replace candidate colour (`candidate_auto_replace_text_color`), light and dark. */
+private val SamsungAutoReplaceColor = Color(0xFF387AFF)
 
 /**
  * How a suggestion word is scaled down to fit its slot.

@@ -609,7 +609,6 @@
     <string name="animations_wobble_label">Kolísanie</string>
     <string name="animations_zoom_label">Priblíženie</string>
     <string name="animations_zoom_pop_label">Vyskakovacie priblíženie</string>
-    <string name="app_name">WM Klávesnica</string>
     <string name="app_shortcuts_home_add_subtitle">Vyberte nástroj a potom potvrďte, kam ho umiestni váš spúšťač</string>
     <string name="app_shortcuts_home_add_title">Pridať nástroj na domovskú obrazovku</string>
     <string name="app_shortcuts_home_group">Domovská obrazovka</string>
@@ -4542,7 +4541,6 @@
     <string name="hue_pair_subtitle">Stlačte okrúhle tlačidlo na mostíku a potom do tridsiatich sekúnd ťuknite na Spárovať. Mostík pridelí klávesnici vlastný kľúč.</string>
     <string name="hue_paired">Spárované. Certifikát mostíka je pripnutý: iný mostík na tejto adrese bude odmietnutý.</string>
     <string name="imagegen_module_title">Generátor nálepiek</string>
-    <string name="ime_name">Klávesnica WM</string>
     <string name="import_anki_body">Toto je balíček Anki. Aplikácia ho zmení na balík slovnej zásoby.</string>
     <string name="import_anki_title">Importovať kartičky?</string>
     <string name="import_api_keys_note">Súbor obsahuje kľúče API. Nahradia kľúče, ktoré ste tu nastavili.</string>

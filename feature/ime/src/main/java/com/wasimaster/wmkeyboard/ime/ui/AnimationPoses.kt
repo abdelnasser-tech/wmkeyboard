@@ -456,15 +456,10 @@ internal fun GraphicsLayerScope.wordPose(style: SuggestionMotion, p: Float, slot
             translationX = (1 - slot.coerceIn(0, 2)) * 6f * density * (1f - e)
         }
         SuggestionMotion.SAMSUNG -> {
-            // Samsung: 300 ms cross-fade (StripFade) plus this settle —
-            // its whole-word fallback scale (0.9) and slide curve
-            // CubicBezier(0.4, 0.2, 0, 1), motion delayed 50 ms of the
-            // 300 ms run. No alpha, or the fade doubles.
-            val q = ((p.coerceIn(0f, 1f) * 300f - 50f) / 250f).coerceIn(0f, 1f)
-            val e = SamsungSlide.transform(q)
-            scaleX = 0.90f + 0.10f * e
-            scaleY = scaleX
-            translationX = (1 - slot.coerceIn(0, 2)) * 6f * density * (1f - e)
+            // Samsung has no whole-word pose: its morph (SamsungMorph)
+            // slides the shared letters and cascades the changed ones in
+            // the draw itself. Identity here, or the word would move twice.
+            // The picker tile previews this with its alpha envelope alone.
         }
     }
 }
@@ -583,8 +578,6 @@ internal fun quintOut(p: Float): Float {
  */
 private val SoftOut = CubicBezierEasing(0.16f, 1f, 0.28f, 1f)
 
-/** Samsung Keyboard's section-slide curve, from its candidate renderer. */
-private val SamsungSlide = CubicBezierEasing(0.4f, 0.2f, 0f, 1f)
 
 /**
  * A damped spring from 0 to 1, [ms] after it is let go: [damping] is the

@@ -9,5 +9,7 @@
     <string name="layout_extend_edge_keys_info">Sumar raðir eru styttri en lyklaborðið, til dæmis A til L röðin á QWERTY. Þær hafa autt pláss á vinstri og hægri enda. Með þessa stillingu virka, bankarðu á það pláss til að slá inn lykilinn á þeim enda raðarinnar, svo bank til vinstri við A slær inn A. Lyklarnir breyta ekki stærð eða staðsetningu. Aðeins svæðið sem þú getur bankað á verður stærra.</string>
     <string name="passthrough_service_summary">Heldur bendingum WM lyklaborðsins virkum með skjálesara</string>
     <string name="search_kw_translate_server">openai samhæft sjálfýst hýst staðbundið llm gervigreindargerð ollama llama studio vllm localai spjall mozhi simplytranslate lingva translite libretranslate</string>
-    <string name="spell_checker_name">WM lyklaborð</string>
+    <string name="spell_checker_name">YWM lyklaborð</string>
+    <string name="app_name">YWM lyklaborð</string>
+    <string name="ime_name">YWM lyklaborð</string>
 </resources>

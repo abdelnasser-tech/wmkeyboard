@@ -608,7 +608,6 @@
     <string name="animations_wobble_label">Goyangan</string>
     <string name="animations_zoom_label">Zum</string>
     <string name="animations_zoom_pop_label">Zoom pop</string>
-    <string name="app_name">Papan Ketik WM</string>
     <string name="app_shortcuts_home_add_subtitle">Pilih alat, lalu konfirmasikan tempat peluncur Anda menempatkannya</string>
     <string name="app_shortcuts_home_add_title">Tambahkan alat ke layar utama</string>
     <string name="app_shortcuts_home_group">Layar beranda</string>
@@ -4539,7 +4538,6 @@
     <string name="hue_pair_subtitle">Tekan tombol bulat pada bridge, lalu ketuk Pasangkan dalam waktu tiga puluh detik. Bridge akan memberikan kunci tersendiri untuk keyboard.</string>
     <string name="hue_paired">Telah dipasangkan. Sertifikat bridge disematkan: bridge lain di alamat ini akan ditolak.</string>
     <string name="imagegen_module_title">Generator stiker</string>
-    <string name="ime_name">Papan Ketik WM</string>
     <string name="import_anki_body">Ini adalah dek Anki. Aplikasi mengubahnya menjadi paket kosakata.</string>
     <string name="import_anki_title">Impor kartu flash?</string>
     <string name="import_api_keys_note">File tersebut memiliki kunci API. Kunci tersebut menggantikan kunci yang Anda tetapkan di sini.</string>

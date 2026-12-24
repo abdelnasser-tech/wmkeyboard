@@ -604,7 +604,6 @@
     <string name="animations_wobble_label">Vagga</string>
     <string name="animations_zoom_label">Aðdráttur</string>
     <string name="animations_zoom_pop_label">Aðdráttarsprettur</string>
-    <string name="app_name">WM lyklaborð</string>
     <string name="app_shortcuts_home_add_subtitle">Veldu tól og staðfestu síðan hvar ræsiforritið þitt setur það</string>
     <string name="app_shortcuts_home_add_title">Bæta tóli við heimaskjáinn</string>
     <string name="app_shortcuts_home_group">Heimaskjár</string>
@@ -4535,7 +4534,6 @@
     <string name="hue_pair_subtitle">Ýttu á hringlaga hnappinn á brúnni og bankaðu síðan á Pörun innan þrjátíu sekúndna. Brúin gefur lyklaborðinu sinn eigin lykil.</string>
     <string name="hue_paired">Pöruð. Skilríki brúarinnar eru læst: annarri brú á þessu vistfangi verður hafnað.</string>
     <string name="imagegen_module_title">Límmiðaframleiðandi</string>
-    <string name="ime_name">WM lyklaborð</string>
     <string name="import_anki_body">Þetta er Anki-stokkur. Forritið breytir honum í orðaforðapakka.</string>
     <string name="import_anki_title">Flytja inn spjaldkort?</string>
     <string name="import_api_keys_note">Skráin inniheldur API-lykla. Þeir koma í stað lyklanna sem þú stilltir hér.</string>

@@ -608,7 +608,6 @@
     <string name="animations_wobble_label">वॉबल</string>
     <string name="animations_zoom_label">ज़ूम</string>
     <string name="animations_zoom_pop_label">जूम पॉप</string>
-    <string name="app_name">WM कीबोर्ड</string>
     <string name="app_shortcuts_home_add_subtitle">एक टूल चुनें, फिर पुष्टि करें कि आपका लॉन्चर उसे कहाँ रखता है</string>
     <string name="app_shortcuts_home_add_title">होम स्क्रीन पर एक टूल जोड़ें</string>
     <string name="app_shortcuts_home_group">होम स्क्रीन</string>
@@ -4539,7 +4538,6 @@
     <string name="hue_pair_subtitle">ब्रिज पर गोल बटन दबाएं, फिर तीस सेकंड के भीतर पेयर (Pair) पर टैप करें। ब्रिज कीबोर्ड को अपनी एक अलग की (key) देता है।</string>
     <string name="hue_paired">पेयर किया गया। ब्रिज का प्रमाणपत्र पिन किया गया है: इस पते पर किसी अन्य ब्रिज को अस्वीकार कर दिया जाएगा।</string>
     <string name="imagegen_module_title">स्टिकर जनरेटर</string>
-    <string name="ime_name">WM कीबोर्ड</string>
     <string name="import_anki_body">यह एक Anki डेक है। ऐप इसे शब्दावली पैक में बदल देता है।</string>
     <string name="import_anki_title">क्या फ़्लैशकार्ड आयात करें?</string>
     <string name="import_api_keys_note">फ़ाइल में API कुंजियाँ हैं। वे उन कुंजियों को बदल देती हैं जिन्हें आपने यहाँ सेट किया है।</string>

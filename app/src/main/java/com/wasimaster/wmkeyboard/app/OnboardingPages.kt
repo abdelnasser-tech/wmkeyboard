@@ -1259,7 +1259,7 @@ internal fun ToolsPage(
             icon = Icons.Outlined.SelectAll,
             label = stringResource(R.string.onboarding_tools_everything_action),
             modifier = Modifier.weight(1f),
-        ) { scope.launch { repository.setEnabledTools(EverythingTools + OptInOnlyTools) } }
+        ) { scope.launch { repository.setEnabledTools(EverythingTools + (OptInOnlyTools - ToolbarTool.SAMSUNG_PASS)) } }
     }
     // Most-used-by-most-people first — same order the toolbox itself opens with.
     // Action-only tools are never "enabled" (they live in gesture bindings),

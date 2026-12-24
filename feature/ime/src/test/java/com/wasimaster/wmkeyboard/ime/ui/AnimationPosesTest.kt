@@ -127,6 +127,33 @@ class AnimationPosesTest {
         assertEquals(wordWaitMs(3), wordWaitMs(9))
     }
 
+    /** YWM: Yandex settles over 200 ms, Samsung drifts over 300 ms; off is no run at all. */
+    @Test
+    fun `the Yandex and Samsung words take their own time`() {
+        assertEquals(200, wordMs(SuggestionMotion.YANDEX))
+        assertEquals(300, wordMs(SuggestionMotion.SAMSUNG))
+        assertEquals(0, wordMs(SuggestionMotion.OFF))
+    }
+
+    /** Every style the picker offers runs for some time, and none of them for long. */
+    @Test
+    fun `every suggestion motion has a run of its own`() {
+        for (style in SuggestionMotion.entries) {
+            if (style == SuggestionMotion.OFF) continue
+            assertTrue("$style", wordMs(style) in 1..400)
+        }
+    }
+
+    /** YWM: Yandex and Samsung run every word together, so no slot waits. */
+    @Test
+    fun `the Yandex and Samsung words do not wait their turn`() {
+        for (slot in 0..5) {
+            assertEquals(0, wordWaitMs(SuggestionMotion.YANDEX, slot))
+            assertEquals(0, wordWaitMs(SuggestionMotion.SAMSUNG, slot))
+        }
+        assertEquals(wordWaitMs(3), wordWaitMs(SuggestionMotion.WAVE, 3))
+    }
+
     @Test
     fun `off is first in both lists, and every motion is offered by one of them`() {
         assertEquals(BoardMotion.OFF, OpeningMotions.first())
@@ -135,7 +162,7 @@ class AnimationPosesTest {
     }
 
     @Test
-    fun `nothing is picked to begin with`() {
+    fun `the Samsung motion is picked to begin with, and nothing else is`() {
         val animations = KeyboardSettings().accessibility.animations
         // YWM Keyboard: the Samsung suggestion motion is the one default pick.
         assertEquals(SuggestionMotion.SAMSUNG, animations.suggestions)

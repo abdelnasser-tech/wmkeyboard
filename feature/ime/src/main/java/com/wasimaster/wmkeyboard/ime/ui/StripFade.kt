@@ -1,6 +1,5 @@
 package com.wasimaster.wmkeyboard.ime.ui
 
-import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.Easing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.runtime.Composable
@@ -109,17 +108,28 @@ internal class StripWordFade {
     var run = 0
         private set
 
+    /** How long the latest run takes: its base, or Samsung's halved total when interrupted early. */
+    var runDurationMs = WORD_FADE_MS
+        private set
+
     /**
      * Notes the [words] being composed. A change of them starts a new run in
      * this very composition, so its first frame draws the old words and not
      * the new ones at full strength. The first set, and any set while
      * [animate] is off, is simply there.
+     *
+     * [baseDurationMs] is the run's length at rest. A change landing in the
+     * first half of the run before it — an async refresh, since a key touch
+     * ends a run outright and leaves it at 1 — halves a Samsung-length run
+     * to 150 ms, Samsung's own interruption rule.
      */
-    fun show(words: List<String>, animate: Boolean): Int {
+    fun show(words: List<String>, animate: Boolean, baseDurationMs: Int = WORD_FADE_MS): Int {
         if (words == shown) return run
         val first = shown == null
+        val interruptedEarly = !first && animate && fade.value < 0.5f
         shown = words
         run++
+        runDurationMs = SamsungMorph.totalMs(baseDurationMs, interruptedEarly)
         fade.snapTo(if (first || !animate) 1f else 0f)
         return run
     }
@@ -127,8 +137,11 @@ internal class StripWordFade {
     /** How far in the words that changed in [changedIn] are, 0 to 1. */
     fun progress(changedIn: Int): Float = if (changedIn == run) fade.value else 1f
 
-    suspend fun play(which: Int, durationMs: Int = WORD_FADE_MS, easing: Easing = LinearEasing) {
-        if (which == run) fade.fadeTo(1f, durationMs, easing)
+    /** Milliseconds into the run [changedIn], for a draw that times its own parts. */
+    fun elapsedMs(changedIn: Int): Float = progress(changedIn) * runDurationMs
+
+    suspend fun play(which: Int, easing: Easing = LinearEasing) {
+        if (which == run) fade.fadeTo(1f, runDurationMs, easing)
     }
 
     companion object {
@@ -165,16 +178,24 @@ internal fun rememberStripWordFade(words: List<String>, enabled: Boolean, rowAlp
         // Unobserved: the row's own fade moves it every frame, and none of
         // those is a reason to compose the strip again.
         Snapshot.withoutReadObservation { rowAlpha() } > 0f
-    val run = fade.show(words, animate)
-    val durationMs = when (style) {
-        SuggestionMotion.YANDEX -> StripWordFade.YANDEX_WORD_FADE_MS
-        SuggestionMotion.SAMSUNG -> StripWordFade.SAMSUNG_WORD_FADE_MS
-        else -> StripWordFade.WORD_FADE_MS
+    // Samsung's clock is the morph clock: linear, so progress is elapsed
+    // time and the morph derives its own curves from it. Its base follows
+    // the speed setting, capped at Samsung's 300 — slower never stretches
+    // the morph past what Samsung itself runs.
+    val baseDurationMs = if (style == SuggestionMotion.SAMSUNG) {
+        SamsungMorph.baseMs(LocalKbTheme.current.motion.animations.suggestionsSpeed)
+    } else {
+        stripWordFadeMs(style)
     }
-    val easing = if (style == SuggestionMotion.SAMSUNG) SamsungMain else LinearEasing
-    LaunchedEffect(fade, run) { fade.play(run, durationMs, easing) }
+    val run = fade.show(words, animate, baseDurationMs)
+    LaunchedEffect(fade, run) { fade.play(run) }
     return fade
 }
 
-/** Samsung Keyboard's candidate fade/scale curve, from its renderer. */
-private val SamsungMain = CubicBezierEasing(0.33f, 0f, 0.3f, 1f)
+/** How long the strip's cross-fade runs under [style]: Yandex and Samsung keep theirs, the rest share the short one. */
+internal fun stripWordFadeMs(style: SuggestionMotion): Int = when (style) {
+    SuggestionMotion.YANDEX -> StripWordFade.YANDEX_WORD_FADE_MS
+    SuggestionMotion.SAMSUNG -> StripWordFade.SAMSUNG_WORD_FADE_MS
+    else -> StripWordFade.WORD_FADE_MS
+}
+

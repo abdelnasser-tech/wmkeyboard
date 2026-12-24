@@ -608,7 +608,6 @@
     <string name="animations_wobble_label">நுடெச்சல்</string>
     <string name="animations_zoom_label">பெரிதாக்கு</string>
     <string name="animations_zoom_pop_label">பெரிதாக்கித் தோன்றுதல்</string>
-    <string name="app_name">WM விசைப்பலகை</string>
     <string name="app_shortcuts_home_add_subtitle">ஒரு கருவியைத் தேர்ந்தெடுத்து, அதை உங்கள் லாஞ்சர் எங்கு வைக்கிறது என்பதை உறுதிப்படுத்தவும்</string>
     <string name="app_shortcuts_home_add_title">முகப்புத் திரையில் ஒரு கருத்தைச் சேர்</string>
     <string name="app_shortcuts_home_group">முகப்புத் திரை</string>
@@ -4527,7 +4526,6 @@
     <string name="hue_pair_subtitle">பிரிட்ஜில் உள்ள வட்ட பொத்தானை அழுத்தவும், பின்னர் முப்பது வினாடிகளுக்குள் இணைக்கவும் என்பதைத் தட்டவும். பிரிட்ஜ் விசைப்பலகைக்கு அதன் சொந்த விசையை வழங்குகிறது.</string>
     <string name="hue_paired">இணைக்கப்பட்டது. பிரிட்ஜின் சான்றிதழ் பின் செய்யப்பட்டுள்ளது: இந்த முகவரியில் உள்ள வேறு ஒரு பிரிட்ஜ் நிராகரிக்கப்படும்.</string>
     <string name="imagegen_module_title">ஸ்டிக்கர் ஜெனரேட்டர்</string>
-    <string name="ime_name">WM விசைப்பலகை</string>
     <string name="import_anki_body">இது ஒரு Anki டெக். ஆப் இதை ஒரு சொல்லகராதி தொகுப்பாக மாற்றுகிறது.</string>
     <string name="import_anki_title">பிளாஷ் கார்டுகளை இறக்குமதி செய்யவா?</string>
     <string name="import_api_keys_note">அந்தக் கோப்பில் API சாவிகள் உள்ளன. அவை நீங்கள் இங்கே அமைத்த சாவிகளை மாற்றியமைக்கும்.</string>

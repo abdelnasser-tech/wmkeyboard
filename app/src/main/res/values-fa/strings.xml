@@ -608,7 +608,6 @@
     <string name="animations_wobble_label">تلوتلو خوردن</string>
     <string name="animations_zoom_label">بزرگنمایی</string>
     <string name="animations_zoom_pop_label">بزرگنمایی و ظاهر شدن</string>
-    <string name="app_name">صفحه‌کلید WM</string>
     <string name="app_shortcuts_home_add_subtitle">یک ابزار را انتخاب کنید، سپس تأیید کنید که لانچر شما آن را کجا قرار دهد</string>
     <string name="app_shortcuts_home_add_title">افزودن ابزار به صفحه اصلی</string>
     <string name="app_shortcuts_home_group">صفحه اصلی</string>
@@ -4539,7 +4538,6 @@
     <string name="hue_pair_subtitle">دکمه گرد روی پل را فشار دهید، سپس ظرف سی ثانیه روی جفت‌سازی ضربه بزنید. پل یک کلید اختصاصی به صفحه‌کلید می‌دهد.</string>
     <string name="hue_paired">جفت شد. گواهی پل متصل شده است: از اتصال به پل متفاوت در این آدرس خودداری خواهد شد.</string>
     <string name="imagegen_module_title">تولیدکننده استیکر</string>
-    <string name="ime_name">صفحه‌کلید WM</string>
     <string name="import_anki_body">این یک دسته کارت Anki است. برنامه آن را به یک بسته واژگان تبدیل می‌کند.</string>
     <string name="import_anki_title">فلش‌کارت‌ها وارد شوند؟</string>
     <string name="import_api_keys_note">این فایل دارای کلیدهای API است. آن‌ها جایگزین کلیدهایی می‌شوند که در اینجا تنظیم کرده‌اید.</string>

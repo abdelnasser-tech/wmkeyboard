@@ -608,7 +608,6 @@
     <string name="animations_wobble_label">Oscillation</string>
     <string name="animations_zoom_label">Zoom</string>
     <string name="animations_zoom_pop_label">Zoom pop</string>
-    <string name="app_name">Clavier WM</string>
     <string name="app_shortcuts_home_add_subtitle">Choisissez un outil, puis confirmez l\'emplacement où votre lanceur l\'ajoute</string>
     <string name="app_shortcuts_home_add_title">Ajouter un outil au ecran d\'accueil</string>
     <string name="app_shortcuts_home_group">Écran d\'accueil</string>
@@ -4527,7 +4526,6 @@
     <string name="hue_pair_subtitle">Appuyez sur le bouton rond du pont, puis appuyez sur Associer dans les trente secondes. Le pont donne au clavier sa propre clé.</string>
     <string name="hue_paired">Appairé. Le certificat du pont est épinglé : un pont différent à cette adresse sera refusé.</string>
     <string name="imagegen_module_title">Générateur d\'autocollants</string>
-    <string name="ime_name">Clavier WM</string>
     <string name="import_anki_body">Il s\'agit d\'un paquet Anki. L\'application le transforme en pack de vocabulaire.</string>
     <string name="import_anki_title">Importer des cartes mémoire ?</string>
     <string name="import_api_keys_note">Le fichier contient des clés API. Elles remplaceront les clés que vous avez définies ici.</string>

@@ -607,7 +607,6 @@
     <string name="animations_wobble_label">Chwianie</string>
     <string name="animations_zoom_label">Powiększenie</string>
     <string name="animations_zoom_pop_label">Wyskakujące powiększenie</string>
-    <string name="app_name">Klawiatura WM</string>
     <string name="app_shortcuts_home_add_subtitle">Wybierz narzędzie, a następnie potwierdź, gdzie umieści je program uruchamiający</string>
     <string name="app_shortcuts_home_add_title">Dodaj narzędzie do ekranu głównego</string>
     <string name="app_shortcuts_home_group">Ekran główny</string>
@@ -4538,7 +4537,6 @@
     <string name="hue_pair_subtitle">Naciśnij okrągły przycisk na mostku, a następnie dotknij „Sparuj” w ciągu trzydziestu sekund. Mostek przekaże klawiaturze własny klucz.</string>
     <string name="hue_paired">Sparowano. Certyfikat mostka jest przypięty: inny mostek pod tym adresem zostanie odrzucony.</string>
     <string name="imagegen_module_title">Generator naklejek</string>
-    <string name="ime_name">Klawiatura WM</string>
     <string name="import_anki_body">To jest talia Anki. Aplikacja przekształca ją w pakiet słownictwa.</string>
     <string name="import_anki_title">Zaimportować fiszki?</string>
     <string name="import_api_keys_note">Plik zawiera klucze API. Zastępują one klucze ustawione tutaj.</string>

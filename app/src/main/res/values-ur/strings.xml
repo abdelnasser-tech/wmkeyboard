@@ -608,7 +608,6 @@
     <string name="animations_wobble_label">جھلملاہٹ</string>
     <string name="animations_zoom_label">زوم</string>
     <string name="animations_zoom_pop_label">زوم پاپ</string>
-    <string name="app_name">WM کی بورڈ</string>
     <string name="app_shortcuts_home_add_subtitle">ایک ٹول منتخب کریں، پھر تصدیق کریں کہ آپ کا لانچر اسے کہاں رکھتا ہے</string>
     <string name="app_shortcuts_home_add_title">ہوم اسکرین پر ایک ٹول شامل کریں</string>
     <string name="app_shortcuts_home_group">ہوم اسکرین</string>
@@ -4537,7 +4536,6 @@
     <string name="hue_pair_subtitle">برج پر گول بٹن دبائیں، پھر تیس سیکنڈ کے اندر جوڑا بنانے (Pair) پر ٹیپ کریں۔ برج کی بورڈ کو اپنی ایک کلید دیتا ہے۔</string>
     <string name="hue_paired">جوڑا بن گیا۔ برج کا سرٹیفکیٹ پن کر دیا گیا ہے: اس پتے پر کسی دوسرے برج کو مسترد کر دیا جائے گا۔</string>
     <string name="imagegen_module_title">اسٹیکر جنریٹر</string>
-    <string name="ime_name">WM کی بورڈ</string>
     <string name="import_anki_body">یہ ایک Anki ڈیک ہے۔ ایپ اسے ایک وکیبلری پیک میں تبدیل کر دیتی ہے۔</string>
     <string name="import_anki_title">کیا فلیش کارڈز درآمد کریں؟</string>
     <string name="import_api_keys_note">فائل میں API کیز موجود ہیں۔ وہ ان کیز کی جگہ لے لیں گی جو آپ نے یہاں سیٹ کی ہیں۔</string>

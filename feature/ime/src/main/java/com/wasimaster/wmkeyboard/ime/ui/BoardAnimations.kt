@@ -330,7 +330,10 @@ internal fun suggestionMotion(word: String, slot: Int): Modifier {
     val animations = kb.motion.animations
     val style = animations.suggestions
     if (style == SuggestionMotion.OFF || slot >= MOVING_WORDS) return Modifier
-    val stripStyle = style == SuggestionMotion.YANDEX || style == SuggestionMotion.SAMSUNG
+    // Samsung's motion is the morph in the word's own draw (SamsungMorph);
+    // its pose is identity, so no layer or clock is spent on it here.
+    if (style == SuggestionMotion.SAMSUNG) return Modifier
+    val stripStyle = style == SuggestionMotion.YANDEX
     if (stripStyle && stripFadesCut()) return Modifier
     val speed = animations.suggestionsSpeed.coerceAtLeast(0.1f)
     val run = remember(word, style) { MotionRun() }

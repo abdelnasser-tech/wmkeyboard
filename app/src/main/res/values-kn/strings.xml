@@ -605,7 +605,6 @@
     <string name="animations_wobble_label">ಅಲುಗಾಡುವಿಕೆ</string>
     <string name="animations_zoom_label">ಜೂಮ್</string>
     <string name="animations_zoom_pop_label">ಜೂಮ್ ಪಾಪ್</string>
-    <string name="app_name">WM ಕೀಬೋರ್ಡ್</string>
     <string name="app_shortcuts_home_add_subtitle">ಒಂದು ಉಪಕರಣವನ್ನು ಆಯ್ಕೆಮಾಡಿ, ನಂತರ ನಿಮ್ಮ ಲಾಂಚರ್ ಅದನ್ನು ಎಲ್ಲಿ ಇರಿಸುತ್ತದೆ ಎಂಬುದನ್ನು ಖಚಿತಪಡಿಸಿ</string>
     <string name="app_shortcuts_home_add_title">ಮುಖಪುಟ ಪರದೆಗೆ ಉಪಕರಣವನ್ನು ಸೇರಿಸಿ</string>
     <string name="app_shortcuts_home_group">ಮುಖಪುಟ ಪರದೆ</string>
@@ -4501,7 +4500,6 @@
     <string name="hue_pair_subtitle">ಬ್ರಿಡ್ಜ್‌ನಲ್ಲಿರುವ ದುಂಡಗಿನ ಬಟನ್ ಒತ್ತಿ, ನಂತರ ಮೂವತ್ತು ಸೆಕೆಂಡುಗಳ ಒಳಗೆ \'ಜೋಡಿಸಿ\' ಟ್ಯಾಪ್ ಮಾಡಿ. ಬ್ರಿಡ್ಜ್ ಕೀಬೋರ್ಡ್‌ಗೆ ತನ್ನದೇ ಆದ ಕೀಯನ್ನು ನೀಡುತ್ತದೆ.</string>
     <string name="hue_paired">ಜೋಡಿಸಲಾಗಿದೆ. ಬ್ರಿಡ್ಜ್‌ನ ಪ್ರಮಾಣಪತ್ರವನ್ನು ಪಿನ್ ಮಾಡಲಾಗಿದೆ: ಈ ವಿಳಾಸದಲ್ಲಿರುವ ಬೇರೆ ಬ್ರಿಡ್ಜ್ ಅನ್ನು ನಿರಾಕರಿಸಲಾಗುತ್ತದೆ.</string>
     <string name="imagegen_module_title">ಸ್ಟಿಕ್ಕರ್ ಜನರೇಟರ್</string>
-    <string name="ime_name">WM ಕೀಬೋರ್ಡ್</string>
     <string name="import_anki_body">ಇದು Anki ಡೆಕ್ ಆಗಿದೆ. ಆ್ಯಪ್ ಇದನ್ನು ಶಬ್ದಕೋಶದ ಪ್ಯಾಕ್ ಆಗಿ ಪರಿವರ್ತಿಸುತ್ತದೆ.</string>
     <string name="import_anki_title">ಫ್ಲ್ಯಾಶ್‌ಕಾರ್ಡ್‌ಗಳನ್ನು ಆಮದು ಮಾಡಿಕೊಳ್ಳಬೇಕೆ?</string>
     <string name="import_api_keys_note">ಫೈಲ್ API ಕೀಗಳನ್ನು ಹೊಂದಿದೆ. ಅವು ನೀವು ಇಲ್ಲಿ ಹೊಂದಿಸಿರುವ ಕೀಗಳನ್ನು ಬದಲಾಯಿಸುತ್ತವೆ.</string>

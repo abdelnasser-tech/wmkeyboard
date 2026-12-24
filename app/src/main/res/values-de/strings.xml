@@ -608,7 +608,6 @@
     <string name="animations_wobble_label">Wackeln</string>
     <string name="animations_zoom_label">Zoom</string>
     <string name="animations_zoom_pop_label">Zoom-Pop</string>
-    <string name="app_name">WM Keyboard</string>
     <string name="app_shortcuts_home_add_subtitle">Wähle ein Tool aus und bestätige dann, wo dein Launcher es platziert</string>
     <string name="app_shortcuts_home_add_title">Ein Tool zum Startbildschirm hinzufügen</string>
     <string name="app_shortcuts_home_group">Startbildschirm</string>
@@ -4535,7 +4534,6 @@
     <string name="hue_pair_subtitle">Drücken Sie die runde Taste an der Bridge und tippen Sie innerhalb von dreißig Sekunden auf Koppeln. Die Bridge gibt der Tastatur einen eigenen Schlüssel.</string>
     <string name="hue_paired">Gekoppelt. Das Zertifikat der Bridge ist fixiert: Eine andere Bridge an dieser Adresse wird abgelehnt.</string>
     <string name="imagegen_module_title">Sticker-Generator</string>
-    <string name="ime_name">WM Tastatur</string>
     <string name="import_anki_body">Dies ist ein Anki-Stapel. Die App wandelt ihn in ein Vokabelpaket um.</string>
     <string name="import_anki_title">Lernkarten importieren?</string>
     <string name="import_api_keys_note">Die Datei enthält API-Schlüssel. Sie ersetzen die Schlüssel, die du hier festgelegt hast.</string>

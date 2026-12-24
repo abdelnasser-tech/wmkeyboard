@@ -608,7 +608,6 @@
     <string name="animations_wobble_label">Ļodzīšanās</string>
     <string name="animations_zoom_label">Tālummaiņa</string>
     <string name="animations_zoom_pop_label">Tālummaiņas uznirstošais logs</string>
-    <string name="app_name">WM tastatūra</string>
     <string name="app_shortcuts_home_add_subtitle">Izvēlieties rīku, pēc tam apstipriniet, kur to ievieto jūsu palaidējs</string>
     <string name="app_shortcuts_home_add_title">Pievienot rīku sākuma ekrānam</string>
     <string name="app_shortcuts_home_group">Sākumekrāns</string>
@@ -4540,7 +4539,6 @@
     <string name="hue_pair_subtitle">Nospiediet apalo pogu uz tilta, pēc tam trīsdesmit sekunžu laikā pieskarieties Savienot pārī. Tilts piešķir tastatūrai savu atslēgu.</string>
     <string name="hue_paired">Sapārots. Tilta sertifikāts ir piesprausts: cits tilts šajā adresē tiks noraidīts.</string>
     <string name="imagegen_module_title">Uzlīmju ģenerators</string>
-    <string name="ime_name">WM tastatūra</string>
     <string name="import_anki_body">Šis ir Anki komplekts. Lietotne pārvērš to par vārdu krājuma pakotni.</string>
     <string name="import_anki_title">Importēt kartītes?</string>
     <string name="import_api_keys_note">Failā ir API atslēgas. Tās aizstāj šeit iestatītās atslēgas.</string>

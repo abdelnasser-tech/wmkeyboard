@@ -28,8 +28,14 @@ import androidx.compose.ui.unit.TextUnit
 internal fun stripWordStyle(base: TextStyle, size: TextUnit, family: FontFamily?, weight: FontWeight): TextStyle =
     base.merge(TextStyle(fontSize = size, fontFamily = family, fontWeight = weight, textAlign = TextAlign.Center))
 
-/** The weight of a strip word: bold on the one a space commits. */
-internal fun stripWordWeight(primary: Boolean): FontWeight = if (primary) FontWeight.SemiBold else FontWeight.Normal
+/**
+ * The weight of a strip word: bold on the one a space commits. Under the
+ * Samsung suggestion style every word stays regular — Samsung marks its
+ * focused candidate with a selected background and blue auto-replace text,
+ * never with weight — so [regular] drops the bold.
+ */
+internal fun stripWordWeight(primary: Boolean, regular: Boolean = false): FontWeight =
+    if (primary && !regular) FontWeight.SemiBold else FontWeight.Normal
 
 /** [text] on one line at its natural width, as [CachedTextLine] draws it wherever that fits. */
 internal fun TextMeasurer.naturalLine(
@@ -56,6 +62,8 @@ internal class StripWordRuler(
     private val base: TextStyle,
     private val bold: TextUnit,
     private val plain: TextUnit,
+    /** Samsung style: the primary is measured regular, as drawn (see [stripWordWeight]). */
+    private val regular: Boolean = false,
 ) {
     /**
      * The room [text] needs at full size, in dp. A little over its width: a
@@ -64,7 +72,7 @@ internal class StripWordRuler(
      */
     fun widthDp(text: String, primary: Boolean): Float {
         if (text.isEmpty()) return 0f
-        val style = stripWordStyle(base, if (primary) bold else plain, null, stripWordWeight(primary))
+        val style = stripWordStyle(base, if (primary) bold else plain, null, stripWordWeight(primary, regular))
         return measurer.naturalLine(AnnotatedString(text), style, density, direction).size.width / density.density + SLACK_DP
     }
 

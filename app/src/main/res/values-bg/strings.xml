@@ -608,7 +608,6 @@
     <string name="animations_wobble_label">Клаtене</string>
     <string name="animations_zoom_label">Мащабиране</string>
     <string name="animations_zoom_pop_label">Увеличение с изскачане</string>
-    <string name="app_name">WM Keyboard</string>
     <string name="app_shortcuts_home_add_subtitle">Изберете инструмент, след което потвърдете къде стартерът ви го поставя</string>
     <string name="app_shortcuts_home_add_title">Добавяне на инструмент към началния екран</string>
     <string name="app_shortcuts_home_group">Начален екран</string>
@@ -4536,7 +4535,6 @@
     <string name="hue_pair_subtitle">Натиснете кръглия бутон на моста, след което докоснете „Сдвояване“ в рамките на тридесет секунди. Мостът дава на клавиатурата собствен ключ.</string>
     <string name="hue_paired">Сдвоено. Сертификатът на моста е фиксиран: различен мост на този адрес ще бъде отказан.</string>
     <string name="imagegen_module_title">Генератор на стикери</string>
-    <string name="ime_name">WM Keyboard</string>
     <string name="import_anki_body">Това е тесте с карти Anki. Приложението го превръща в пакет с речник.</string>
     <string name="import_anki_title">Импортиране на флаш карти?</string>
     <string name="import_api_keys_note">Файлът съдържа API ключове. Те ще заменят ключовете, които сте задали тук.</string>

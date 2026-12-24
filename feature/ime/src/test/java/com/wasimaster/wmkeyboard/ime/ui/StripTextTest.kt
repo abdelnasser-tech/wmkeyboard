@@ -4,6 +4,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.font.createFontFamilyResolver
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
@@ -36,6 +37,13 @@ class StripTextTest {
         val measured = line(stripWordStyle(base, 18.sp, null, stripWordWeight(primary = true)))
         val drawn = line(stripWordStyle(base, 18.sp * 1f, null, stripWordWeight(primary = true)).copy(color = Color.Red))
         assertSame(measured.multiParagraph, drawn.multiParagraph)
+    }
+
+    @Test
+    fun `the Samsung style keeps the primary regular`() {
+        assertEquals(FontWeight.SemiBold, stripWordWeight(primary = true))
+        assertEquals(FontWeight.Normal, stripWordWeight(primary = true, regular = true))
+        assertEquals(FontWeight.Normal, stripWordWeight(primary = false, regular = true))
     }
 
     @Test

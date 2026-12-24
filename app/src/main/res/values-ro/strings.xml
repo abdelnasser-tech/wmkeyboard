@@ -608,7 +608,6 @@
     <string name="animations_wobble_label">Oszilație</string>
     <string name="animations_zoom_label">Zoom</string>
     <string name="animations_zoom_pop_label">Zoom pop</string>
-    <string name="app_name">Tastatură WM</string>
     <string name="app_shortcuts_home_add_subtitle">Alegeți o unealtă, apoi confirmați unde o plasează lansatorul</string>
     <string name="app_shortcuts_home_add_title">Adăugați o unealtă pe ecranul de pornire</string>
     <string name="app_shortcuts_home_group">Ecranul de pornire</string>
@@ -4535,7 +4534,6 @@
     <string name="hue_pair_subtitle">Apasă butonul rotund de pe bridge, apoi atinge Asociere în decurs de treizeci de secunde. Bridge-ul oferă tastaturii propria cheie.</string>
     <string name="hue_paired">Împerecheat. Certificatul bridge-ului este fixat: un alt bridge la această adresă va fi refuzat.</string>
     <string name="imagegen_module_title">Generator de stickere</string>
-    <string name="ime_name">Tastatură WM</string>
     <string name="import_anki_body">Acesta este un pachet Anki. Aplicația îl transformă într-un pachet de vocabular.</string>
     <string name="import_anki_title">Importi carduri flash?</string>
     <string name="import_api_keys_note">Fișierul conține chei API. Acestea le înlocuiesc pe cele setate aici.</string>

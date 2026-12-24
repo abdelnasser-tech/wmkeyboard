@@ -71,6 +71,7 @@
     <string name="search_kw_accessibility_talkback">blind voiceover</string>
     <string name="search_kw_appearance_key_corner_radius">rounded square rectangular pill</string>
     <string name="search_kw_appearance_themes">material monet dynamic skin</string>
+    <string name="search_kw_animations_suggestions">yandex samsung honeyboard candidate fade drift</string>
     <string name="search_kw_appearance_toolbar_hardware_only">bluetooth physical external</string>
     <string name="search_kw_backup_auto_enabled">cloud sync scheduled</string>
     <string name="search_kw_fonts_tool_app_launcher">drawer quick launch icons</string>

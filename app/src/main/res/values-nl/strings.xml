@@ -608,7 +608,6 @@
     <string name="animations_wobble_label">Waggelen</string>
     <string name="animations_zoom_label">Zoom</string>
     <string name="animations_zoom_pop_label">Inzoompop</string>
-    <string name="app_name">WM-toetsenbord</string>
     <string name="app_shortcuts_home_add_subtitle">Kies een hulpmiddel en bevestig waar je opstartprogramma dit plaatst</string>
     <string name="app_shortcuts_home_add_title">Voeg een hulpmiddel toe aan het startscherm</string>
     <string name="app_shortcuts_home_group">Startscherm</string>
@@ -4540,7 +4539,6 @@
     <string name="hue_pair_subtitle">Druk op de ronde knop op de bridge en tik binnen dertig seconden op Koppelen. De bridge geeft het toetsenbord een eigen sleutel.</string>
     <string name="hue_paired">Gekoppeld. Het certificaat van de bridge is vastgezet: een andere bridge op dit adres wordt geweigerd.</string>
     <string name="imagegen_module_title">Stickergenerator</string>
-    <string name="ime_name">WM Toetsenbord</string>
     <string name="import_anki_body">Dit is een Anki-deck. De app verandert het in een vocabulairepakket.</string>
     <string name="import_anki_title">Flashcards importeren?</string>
     <string name="import_api_keys_note">Het bestand bevat API-sleutels. Deze vervangen de sleutels die je hier hebt ingesteld.</string>

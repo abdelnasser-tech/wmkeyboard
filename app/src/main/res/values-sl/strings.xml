@@ -608,7 +608,6 @@
     <string name="animations_wobble_label">Guganje</string>
     <string name="animations_zoom_label">Povečava</string>
     <string name="animations_zoom_pop_label">Povečava s skokom</string>
-    <string name="app_name">Tipkovnica WM</string>
     <string name="app_shortcuts_home_add_subtitle">Izberite orodje in potrdite, kam ga postavi vaš zaganjalnik</string>
     <string name="app_shortcuts_home_add_title">Dodaj orodje na domači zaslon</string>
     <string name="app_shortcuts_home_group">Domači zaslon</string>
@@ -4540,7 +4539,6 @@
     <string name="hue_pair_subtitle">Pritisnite okrogel gumb na mostu in v tridesetih sekundah tapnite Seznani. Most dodeli tipkovnici lasten ključ.</string>
     <string name="hue_paired">Seznanjeno. Potrdilo mostu je pripeto: drug most na tem naslovu bo zavrnjen.</string>
     <string name="imagegen_module_title">Generator nalepk</string>
-    <string name="ime_name">WM tipkovnica</string>
     <string name="import_anki_body">To je komplet Anki. Aplikacija ga spremeni v paket besedišča.</string>
     <string name="import_anki_title">Uvoziti kartice za pomnjenje?</string>
     <string name="import_api_keys_note">Datoteka vsebuje ključe API. Ti bodo nadomestili ključe, ki ste jih nastavili tukaj.</string>

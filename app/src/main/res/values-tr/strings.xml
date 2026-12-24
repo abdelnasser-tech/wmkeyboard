@@ -608,7 +608,6 @@
     <string name="animations_wobble_label">Sallantı</string>
     <string name="animations_zoom_label">Yakınlaştır</string>
     <string name="animations_zoom_pop_label">Yakınlaştırıp belirme</string>
-    <string name="app_name">WM Keyboard</string>
     <string name="app_shortcuts_home_add_subtitle">Bir araç seçin, ardından başlatıcınızın onu nereye yerleştireceğini onaylayın</string>
     <string name="app_shortcuts_home_add_title">Ana ekrana bir araç ekle</string>
     <string name="app_shortcuts_home_group">Ana ekran</string>
@@ -4539,7 +4538,6 @@
     <string name="hue_pair_subtitle">Köprü üzerindeki yuvarlak düğmeye basın, ardından otuz saniye içinde Eşleştir\'e dokunun. Köprü, klavyeye kendine ait bir anahtar verir.</string>
     <string name="hue_paired">Eşleştirildi. Köprünün sertifikası sabitlendi: bu adresteki farklı bir köprü reddedilecektir.</string>
     <string name="imagegen_module_title">Çıkartma oluşturucu</string>
-    <string name="ime_name">WM Klavye</string>
     <string name="import_anki_body">Bu bir Anki destesi. Uygulama bunu bir kelime bilgisi paketine dönüştürür.</string>
     <string name="import_anki_title">Bilgi kartları içe aktarılsın mı?</string>
     <string name="import_api_keys_note">Dosya API anahtarlarını içeriyor. Bunlar, burada ayarladığınız anahtarların yerini alır.</string>

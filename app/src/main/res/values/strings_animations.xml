@@ -17,7 +17,7 @@
 
     <string name="animations_suggestions_title">Suggestions</string>
     <string name="animations_suggestions_subtitle">How a new word comes into the suggestion strip</string>
-    <string name="animations_suggestions_info">Plays on each word of the suggestion strip when it changes, one word a moment after the other. A word that stays the same holds still. You can tap a word while it moves.</string>
+    <string name="animations_suggestions_info">Plays on each word of the suggestion strip when it changes, one word a moment after the other. A word that stays the same holds still. You can tap a word while it moves. Yandex fade and Samsung drift instead dissolve the whole strip from the old words to the new, all together.</string>
     <!-- Three short words drawn in each small preview of a suggestion strip, separated by spaces. Keep them short. -->
     <string name="animations_suggestions_sample">the new way</string>
 

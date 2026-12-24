@@ -70,6 +70,7 @@ internal val SettingsSearchKeywords: Map<Int, Int> = buildMap {
     put(R.string.accessibility_talkback_title, R.string.search_kw_accessibility_talkback)
     put(R.string.appearance_key_corner_radius_title, R.string.search_kw_appearance_key_corner_radius)
     put(R.string.appearance_themes_title, R.string.search_kw_appearance_themes)
+    put(R.string.animations_suggestions_title, R.string.search_kw_animations_suggestions)
     put(R.string.appearance_toolbar_hardware_only_title, R.string.search_kw_appearance_toolbar_hardware_only)
     put(R.string.backup_auto_enabled_title, R.string.search_kw_backup_auto_enabled)
     put(R.string.fonts_tool_app_launcher_title, R.string.search_kw_fonts_tool_app_launcher)

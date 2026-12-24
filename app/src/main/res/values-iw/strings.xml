@@ -603,7 +603,6 @@
     <string name="animations_wobble_label">רעידה</string>
     <string name="animations_zoom_label">קירוב</string>
     <string name="animations_zoom_pop_label">קפיצת זום</string>
-    <string name="app_name">מקלדת WM</string>
     <string name="app_shortcuts_home_add_subtitle">בחר כלי ואז אשר היכן שמשגר היישומים שלך ממקם אותו</string>
     <string name="app_shortcuts_home_add_title">הוסף כלי למסך הבית</string>
     <string name="app_shortcuts_home_group">מסך הבית</string>
@@ -4516,7 +4515,6 @@
     <string name="hue_pair_subtitle">לחץ על הכפתור העגול בגשר, ולאחר מכן הקש על \'צמד\' תוך שלושים שניות. הגשר יעניק למקלדת מפתח משלה.</string>
     <string name="hue_paired">צומד. האישור של הגשר מוצמד: גשר אחר בכתובת זו יידחה.</string>
     <string name="imagegen_module_title">מחולל מדבקות</string>
-    <string name="ime_name">מקלדת WM</string>
     <string name="import_anki_body">זוהי חפיסת Anki. האפליקציה הופכת אותה לחבילת אוצר מילים.</string>
     <string name="import_anki_title">לייבא כרטיסיות?</string>
     <string name="import_api_keys_note">הקובץ מכיל מפתחות API. הם יחליפו את המפתחות שהגדרת כאן.</string>

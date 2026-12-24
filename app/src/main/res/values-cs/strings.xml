@@ -608,7 +608,6 @@
     <string name="animations_wobble_label">Kývání</string>
     <string name="animations_zoom_label">Přibblížit</string>
     <string name="animations_zoom_pop_label">Vyskakovací přiblížení</string>
-    <string name="app_name">WM Klávesnice</string>
     <string name="app_shortcuts_home_add_subtitle">Vyberte nástroj a potvrďte, kam jej spouštěč umístí</string>
     <string name="app_shortcuts_home_add_title">Přidat nástroj na domovskou obrazovku</string>
     <string name="app_shortcuts_home_group">Domovská obrazovka</string>
@@ -4542,7 +4541,6 @@
     <string name="hue_pair_subtitle">Stiskněte kulaté tlačítko na bridge a poté do třiceti sekund klepněte na Spárovat. Bridge přidělí klávesnici vlastní klíč.</string>
     <string name="hue_paired">Spárováno. Certifikát bridge je připnut: jiný bridge na této adrese bude odmítnut.</string>
     <string name="imagegen_module_title">Generátor nálepek</string>
-    <string name="ime_name">WM Klávesnice</string>
     <string name="import_anki_body">Toto je balíček Anki. Aplikace jej převede na balíček slovní zásoby.</string>
     <string name="import_anki_title">Importovat kartičky?</string>
     <string name="import_api_keys_note">Soubor obsahuje klíče API. Nahradí klíče, které jste zde nastavili.</string>

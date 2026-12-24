@@ -608,7 +608,6 @@
     <string name="animations_wobble_label">দুলুনি</string>
     <string name="animations_zoom_label">জুম</string>
     <string name="animations_zoom_pop_label">Zoom pop</string>
-    <string name="app_name">WM কীবোর্ড</string>
     <string name="app_shortcuts_home_add_subtitle">একটি টুল বেছে নিন, তারপর আপনার লঞ্চার এটি কোথায় রাখে তা নিশ্চিত করুন</string>
     <string name="app_shortcuts_home_add_title">হোম স্ক্রিনে একটি টুল যোগ করুন</string>
     <string name="app_shortcuts_home_group">হোম স্ক্রিন</string>
@@ -4532,7 +4531,6 @@
     <string name="hue_pair_subtitle">ব্রিজে থাকা গোল বোতামটি চাপুন, তারপর ত্রিশ সেকেন্ডের মধ্যে পেয়ার ট্যাপ করুন। ব্রিজটি কিবোর্ডকে নিজস্ব একটি কি প্রদান করে।</string>
     <string name="hue_paired">পেয়ার করা হয়েছে। ব্রিজের সার্টিফিকেট পিন করা হয়েছে: এই ঠিকানায় অন্য কোনো ব্রিজ থাকলে তা প্রত্যাখ্যান করা হবে।</string>
     <string name="imagegen_module_title">স্টিকার জেনারেটর</string>
-    <string name="ime_name">WM কীবোর্ড</string>
     <string name="import_anki_body">এটি একটি Anki ডেক। অ্যাপটি এটিকে একটি ভোকাবুলারি প্যাকে পরিণত করে।</string>
     <string name="import_anki_title">ফ্ল্যাশকার্ড ইম্পোর্ট করবেন?</string>
     <string name="import_api_keys_note">ফাইলটিতে এপিআই কী (API keys) আছে। এগুলো আপনার এখানে সেট করা কীগুলোকে প্রতিস্থাপন করবে।</string>

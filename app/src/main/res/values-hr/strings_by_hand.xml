@@ -9,7 +9,9 @@
     <string name="layout_editor_composer_khipro">Khipro Classic (ক্ষিপ্র)</string>
     <string name="layout_extend_edge_keys_info">Neki su redovi kraći od tipkovnice, na primjer red od A do L na QWERTY tipkovnici. Imaju prazan prostor na lijevom i desnom kraju. S uključenom ovom postavkom, dodir u tom prostoru upisuje tipku na tom kraju reda, tako da dodir lijevo od A upisuje A. Tipke ne mijenjaju veličinu ni položaj. Samo se područje koje možete dodirnuti povećava.</string>
     <string name="search_kw_translate_server">openai kompatibilan samostalno hostiran lokalni llm ai model ollama llama studio vllm localai chat completions mozhi simplytranslate lingva translite libretranslate</string>
-    <string name="spell_checker_name">WM tipkovnica</string>
+    <string name="spell_checker_name">YWM tipkovnica</string>
     <string name="tooldetail_media_klipy_label">KLIPY API ključ</string>
     <string name="expander_source_text_body">Datoteka .txt s blokovima okidačča ===, kako piše Uredi kao tekst.</string>
+    <string name="app_name">YWM tipkovnica</string>
+    <string name="ime_name">YWM tipkovnica</string>
 </resources>

@@ -608,7 +608,6 @@
     <string name="animations_wobble_label">Svyravimas</string>
     <string name="animations_zoom_label">Mastelio keitimas</string>
     <string name="animations_zoom_pop_label">Iššokantis mastelio keitimas</string>
-    <string name="app_name">WM klaviatūra</string>
     <string name="app_shortcuts_home_add_subtitle">Pasirinkite įrankį, tada patvirtinkite, kur jį padeda jūsų paleidimo priemonė</string>
     <string name="app_shortcuts_home_add_title">Pridėti įrankį į pagrindinį ekraną</string>
     <string name="app_shortcuts_home_group">Pradinis ekranas</string>
@@ -4540,7 +4539,6 @@
     <string name="hue_pair_subtitle">Paspauskite apvalų tilto mygtuką, tada per trisdešimt sekundžių palieskite „Susieti“. Tiltas suteikia klaviatūrai savo raktą.</string>
     <string name="hue_paired">Suporuota. Tilto sertifikatas yra užfiksuotas: kitas tiltas šiuo adresu bus atmestas.</string>
     <string name="imagegen_module_title">Lipdukų generatorius</string>
-    <string name="ime_name">WM klaviatūra</string>
     <string name="import_anki_body">Tai „Anki“ kortelių rinkinys. Programa paverčia jį žodyno paketu.</string>
     <string name="import_anki_title">Importuoti atminties korteles?</string>
     <string name="import_api_keys_note">Faile yra API raktai. Jie pakeičia čia nustatytus raktus.</string>

@@ -608,7 +608,6 @@
     <string name="animations_wobble_label">Vrikke</string>
     <string name="animations_zoom_label">Zoom</string>
     <string name="animations_zoom_pop_label">Zoom-pop</string>
-    <string name="app_name">WM Keyboard</string>
     <string name="app_shortcuts_home_add_subtitle">Vælg et værktøj, og bekræft derefter, hvor din startskærm placerer det</string>
     <string name="app_shortcuts_home_add_title">Tilføj et værktøj til startskærmen</string>
     <string name="app_shortcuts_home_group">Startskærm</string>
@@ -4539,7 +4538,6 @@
     <string name="hue_pair_subtitle">Tryk på den runde knap på broen, og tryk derefter på Par inden for tredive sekunder. Broen giver tastaturet sin egen nøgle.</string>
     <string name="hue_paired">Parret. Broens certifikat er fastlåst: en anden bro på denne adresse vil blive afvist.</string>
     <string name="imagegen_module_title">Klistermærkegenerator</string>
-    <string name="ime_name">WM Tastatur</string>
     <string name="import_anki_body">Dette er et Anki-sæt. Appen omdanner det til en ordforrådspakke.</string>
     <string name="import_anki_title">Importer flashcards?</string>
     <string name="import_api_keys_note">Filen indeholder API-nøgler. De erstatter de nøgler, du har angivet her.</string>

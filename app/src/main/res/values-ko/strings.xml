@@ -606,7 +606,6 @@
     <string name="animations_wobble_label">흔들림</string>
     <string name="animations_zoom_label">확대/축소</string>
     <string name="animations_zoom_pop_label">확대 팝</string>
-    <string name="app_name">WM 키보드</string>
     <string name="app_shortcuts_home_add_subtitle">도구를 선택한 다음 런처가 배치할 위치를 확인하세요</string>
     <string name="app_shortcuts_home_add_title">홈 화면에 도구 추가</string>
     <string name="app_shortcuts_home_group">홈 화면</string>
@@ -4530,7 +4529,6 @@
     <string name="hue_pair_subtitle">브리지의 원형 버튼을 누른 후 30초 이내에 페어링을 탭하세요. 브리지가 키보드에 고유 키를 부여합니다.</string>
     <string name="hue_paired">페어링되었습니다. 브리지의 인증서가 고정되었습니다: 이 주소의 다른 브리지는 거부됩니다.</string>
     <string name="imagegen_module_title">스티커 생성기</string>
-    <string name="ime_name">WM 키보드</string>
     <string name="import_anki_body">이것은 Anki 덱입니다. 앱이 이를 어휘 팩으로 변환합니다.</string>
     <string name="import_anki_title">플래시카드를 가져오시겠습니까?</string>
     <string name="import_api_keys_note">파일에 API 키가 포함되어 있습니다. 이 키들이 여기에 설정한 키를 대체합니다.</string>

@@ -608,7 +608,6 @@
     <string name="animations_wobble_label">Dao động</string>
     <string name="animations_zoom_label">Thu phóng</string>
     <string name="animations_zoom_pop_label">Phóng to bật lên</string>
-    <string name="app_name">Bàn phím WM</string>
     <string name="app_shortcuts_home_add_subtitle">Chọn một công cụ, sau đó xác nhận nơi trình khởi chạy của bạn đặt công cụ đó</string>
     <string name="app_shortcuts_home_add_title">Thêm công cụ vào màn hình chính</string>
     <string name="app_shortcuts_home_group">Màn hình chính</string>
@@ -4539,7 +4538,6 @@
     <string name="hue_pair_subtitle">Nhấn nút tròn trên cầu nối, sau đó nhấn Ghép nối trong vòng ba mươi giây. Cầu nối sẽ cung cấp cho bàn phím một khóa riêng.</string>
     <string name="hue_paired">Đã ghép nối. Chứng chỉ của cầu nối đã được ghim: một cầu nối khác tại địa chỉ này sẽ bị từ chối.</string>
     <string name="imagegen_module_title">Trình tạo nhãn dán</string>
-    <string name="ime_name">Bàn phím WM</string>
     <string name="import_anki_body">Đây là một bộ thẻ Anki. Ứng dụng sẽ chuyển nó thành một gói từ vựng.</string>
     <string name="import_anki_title">Nhập thẻ ghi nhớ?</string>
     <string name="import_api_keys_note">Tệp có chứa các khóa API. Chúng sẽ thay thế các khóa bạn đã thiết lập ở đây.</string>

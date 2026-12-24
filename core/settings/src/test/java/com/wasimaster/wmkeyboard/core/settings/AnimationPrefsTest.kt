@@ -40,6 +40,58 @@ class AnimationPrefsTest {
         assertEquals(picked.copy(keyPress = null), AnimationPrefs.read(prefs, defaults))
     }
 
+    /** YWM: both motions survive being stored and read back, by name. */
+    @Test
+    fun `the Yandex and Samsung motions come back`() {
+        for (style in listOf(SuggestionMotion.YANDEX, SuggestionMotion.SAMSUNG)) {
+            val prefs = mutablePreferencesOf()
+            AnimationPrefs.update(prefs) { it.copy(suggestions = style) }
+            assertEquals("$style", style, AnimationPrefs.read(prefs, defaults).suggestions)
+        }
+    }
+
+    /** Every motion the picker offers round-trips, so a new one cannot be added unstored. */
+    @Test
+    fun `every suggestion motion comes back`() {
+        for (style in SuggestionMotion.entries) {
+            val prefs = mutablePreferencesOf()
+            AnimationPrefs.update(prefs) { it.copy(suggestions = style) }
+            assertEquals("$style", style, AnimationPrefs.read(prefs, defaults).suggestions)
+        }
+    }
+
+    /** The stored names are the contract with existing installs; renaming an entry resets it. */
+    @Test
+    fun `the Yandex and Samsung motions are stored under their names`() {
+        val yandex = mutablePreferencesOf()
+        AnimationPrefs.update(yandex) { it.copy(suggestions = SuggestionMotion.YANDEX) }
+        assertEquals("YANDEX", yandex[stringPreferencesKey("animation_suggestions")])
+
+        val stored = mutablePreferencesOf(
+            stringPreferencesKey("animation_suggestions") to "SAMSUNG",
+        )
+        assertEquals(SuggestionMotion.SAMSUNG, AnimationPrefs.read(stored, defaults).suggestions)
+    }
+
+    /** Samsung is the default, so picking it on a fresh install writes nothing at all. */
+    @Test
+    fun `picking the default Samsung motion writes nothing`() {
+        val prefs = mutablePreferencesOf()
+        AnimationPrefs.update(prefs) { it.copy(suggestions = SuggestionMotion.SAMSUNG) }
+        assertTrue(prefs.asMap().isEmpty())
+        assertEquals(SuggestionMotion.SAMSUNG, AnimationPrefs.read(prefs, defaults).suggestions)
+    }
+
+    /** Switching away and back lands on Samsung again, stored this time. */
+    @Test
+    fun `Samsung picked after Yandex is stored and read back`() {
+        val prefs = mutablePreferencesOf()
+        AnimationPrefs.update(prefs) { it.copy(suggestions = SuggestionMotion.YANDEX) }
+        AnimationPrefs.update(prefs) { it.copy(suggestions = SuggestionMotion.SAMSUNG) }
+        assertEquals("SAMSUNG", prefs[stringPreferencesKey("animation_suggestions")])
+        assertEquals(SuggestionMotion.SAMSUNG, AnimationPrefs.read(prefs, defaults).suggestions)
+    }
+
     @Test
     fun `only what changed is written`() {
         val prefs = mutablePreferencesOf()
