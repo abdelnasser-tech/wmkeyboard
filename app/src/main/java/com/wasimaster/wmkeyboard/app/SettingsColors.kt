@@ -15,8 +15,8 @@ import androidx.compose.ui.unit.dp
  * purple, which every unthemed Compose app on the phone also wears — after
  * [WmTypography] it was the app's last "this is a sample project" tell. The
  * scheme below is built from the launcher icon instead, so the app and its icon
- * are the same object: the icon's ground is a deep indigo (`#2F3474` → `#191C42`)
- * and its keyboard body sweeps blue to violet (`#5D9BFF` → `#A78BFA`), which in
+ * are the same object: the icon's ground is a deep red (`#4A0D0D` → `#140404`)
+ * and its keyboard body sweeps red, which in
  * CIELAB is a hue band from roughly 280° to 307°. Every accent palette here is
  * pinned at **300°**, the middle of that band, and the neutrals at **296°**, the
  * ground's own hue, so even the greys carry a trace of the brand rather than
@@ -50,56 +50,56 @@ import androidx.compose.ui.unit.dp
 // ---- palettes ----------------------------------------------------------
 
 // Primary — hue 300°, chroma 62. The icon's blue-to-violet sweep, averaged.
-private val Primary10 = Color(0xFF001257)
-private val Primary20 = Color(0xFF162481)
-private val Primary30 = Color(0xFF39399C)
-private val Primary40 = Color(0xFF5751B7)
-private val Primary80 = Color(0xFFCBBEFF)
-private val Primary90 = Color(0xFFE6DEFF)
+private val Primary10 = Color(0xFF470057)
+private val Primary20 = Color(0xFF751681)
+private val Primary30 = Color(0xFF9C399A)
+private val Primary40 = Color(0xFFB751AF)
+private val Primary80 = Color(0xFFFFBEF1)
+private val Primary90 = Color(0xFFFFDEF6)
 
 // Secondary — same hue, chroma 22. The muted twin, for the quieter accents.
-private val Secondary10 = Color(0xFF1B1835)
-private val Secondary20 = Color(0xFF312C4C)
-private val Secondary30 = Color(0xFF484264)
-private val Secondary40 = Color(0xFF615A7D)
-private val Secondary80 = Color(0xFFCAC1EA)
-private val Secondary90 = Color(0xFFE6DEFF)
+private val Secondary10 = Color(0xFF351831)
+private val Secondary20 = Color(0xFF4C2C46)
+private val Secondary30 = Color(0xFF64425D)
+private val Secondary40 = Color(0xFF7D5A75)
+private val Secondary80 = Color(0xFFEAC1E0)
+private val Secondary90 = Color(0xFFFFDEF6)
 
 // Tertiary — hue 345°, chroma 33. Rose: distinct from both indigo and the
 // error red, so a third accent never reads as a warning.
-private val Tertiary10 = Color(0xFF3C0028)
-private val Tertiary20 = Color(0xFF55193D)
-private val Tertiary30 = Color(0xFF6F3155)
-private val Tertiary40 = Color(0xFF89496D)
-private val Tertiary80 = Color(0xFFFAB1D7)
-private val Tertiary90 = Color(0xFFFFD8EB)
+private val Tertiary10 = Color(0xFF3C1500)
+private val Tertiary20 = Color(0xFF553219)
+private val Tertiary30 = Color(0xFF6F4C31)
+private val Tertiary40 = Color(0xFF896649)
+private val Tertiary80 = Color(0xFFFAD5B1)
+private val Tertiary90 = Color(0xFFFFEDD8)
 
 // Neutral — hue 296° (the icon's ground), chroma 5.5. Backgrounds and rows.
 private val Neutral0 = Color(0xFF000000)
-private val Neutral4 = Color(0xFF0F0D16)
-private val Neutral6 = Color(0xFF14121A)
-private val Neutral10 = Color(0xFF1C1B22)
-private val Neutral12 = Color(0xFF201F26)
-private val Neutral17 = Color(0xFF2A2931)
-private val Neutral20 = Color(0xFF302F37)
-private val Neutral22 = Color(0xFF35343C)
-private val Neutral24 = Color(0xFF393840)
-private val Neutral87 = Color(0xFFDAD9E3)
-private val Neutral90 = Color(0xFFE3E1EC)
-private val Neutral92 = Color(0xFFE8E7F1)
-private val Neutral94 = Color(0xFFEEEDF7)
-private val Neutral95 = Color(0xFFF1EFFA)
-private val Neutral96 = Color(0xFFF4F2FD)
-private val Neutral98 = Color(0xFFF9F9FF)
+private val Neutral4 = Color(0xFF160D14)
+private val Neutral6 = Color(0xFF1A1218)
+private val Neutral10 = Color(0xFF221B21)
+private val Neutral12 = Color(0xFF261F25)
+private val Neutral17 = Color(0xFF312930)
+private val Neutral20 = Color(0xFF372F36)
+private val Neutral22 = Color(0xFF3C343B)
+private val Neutral24 = Color(0xFF40383F)
+private val Neutral87 = Color(0xFFE3D9E2)
+private val Neutral90 = Color(0xFFECE1EA)
+private val Neutral92 = Color(0xFFF1E7F0)
+private val Neutral94 = Color(0xFFF7EDF6)
+private val Neutral95 = Color(0xFFFAEFF8)
+private val Neutral96 = Color(0xFFFDF2FB)
+private val Neutral98 = Color(0xFFFFF9FF)
 private val Neutral100 = Color(0xFFFFFFFF)
 
 // Neutral variant — same hue, chroma 11. Outlines and the surfaces that need
 // to read as a different material from the rows sitting on them.
-private val Variant30 = Color(0xFF474556)
-private val Variant50 = Color(0xFF777588)
-private val Variant60 = Color(0xFF918FA2)
-private val Variant80 = Color(0xFFC7C4D9)
-private val Variant90 = Color(0xFFE3E0F5)
+private val Variant30 = Color(0xFF564554)
+private val Variant50 = Color(0xFF887586)
+private val Variant60 = Color(0xFFA28FA0)
+private val Variant80 = Color(0xFFD9C4D6)
+private val Variant90 = Color(0xFFF5E0F2)
 
 // ---- schemes -----------------------------------------------------------
 
@@ -202,7 +202,7 @@ internal fun ColorScheme.amoled(): ColorScheme = copy(
     surfaceContainerLow = Neutral4,
     surfaceContainer = Neutral6,
     surfaceContainerHigh = Neutral10,
-    surfaceContainerHighest = Color(0xFF222128),
+    surfaceContainerHighest = Color(0xFF282127),
     surfaceBright = Neutral17,
 )
 
