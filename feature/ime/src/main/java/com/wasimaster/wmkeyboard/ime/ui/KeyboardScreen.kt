@@ -12751,6 +12751,14 @@ private fun DraggableTool(
      */
     holdMenu: Boolean = false,
     onHoldMenu: () -> Unit = {},
+    /**
+     * Whether a bound hold action fires the moment the hold registers,
+     * finger still down, instead of on the lift. For Paste holding to
+     * Clipboard (YWM Keyboard): the panel opens at the threshold, the
+     * release after it does nothing, and travel after it does not pick
+     * the tool up. Every other bound hold keeps the lift.
+     */
+    holdFiresOnThreshold: Boolean = false,
     /** How long the hold takes, in ms; 0 is the system's touch-and-hold delay (#665). */
     holdDelayMs: Int = 0,
     /** Whether this is a second-toolbar button (#1217): a pick-up then comes off that row, not the bar. */
@@ -12839,7 +12847,7 @@ private fun DraggableTool(
             // than the lambda above, which is why that one goes through a holder.
             .pointerInput(
                 enabled, tool, holdRepeatMs, holdArms, holdPanel, holdMenu, dragEnabled, holdDelayMs,
-                swipeUpArmed, swipeDownArmed, settingsOnLift,
+                swipeUpArmed, swipeDownArmed, settingsOnLift, holdFiresOnThreshold,
             ) {
                 if (!enabled) return@pointerInput
                 // Raw press-and-hold, mirroring the key rows' handler, instead
@@ -12875,6 +12883,8 @@ private fun DraggableTool(
                     var held = false
                     // The settings page opened while the finger was still down.
                     var settingsOpened = false
+                    // The bound hold action already fired at the threshold.
+                    var holdFired = false
                     val opensSettings = !holdArms && !holdPanel && holdRepeatMs == null && !holdMenu &&
                         (holdActionNow == null || holdActionNow == ToolHoldAction.OpenSettings)
                     val timer = scope.launch {
@@ -12908,6 +12918,19 @@ private fun DraggableTool(
                             while (true) {
                                 tapAction()
                                 delay(holdRepeatMs)
+                            }
+                        } else if (!opensSettings && !holdMenu && holdFiresOnThreshold) {
+                            // Paste holding to Clipboard opens the panel
+                            // now, finger still down (YWM Keyboard). The
+                            // lift after this does nothing: no second
+                            // fire, no tap fallthrough pasting.
+                            val bound = holdActionNow
+                            if (bound is ToolHoldAction.Run) {
+                                holdFired = true
+                                drag.cancel()
+                                drag.onHoldAction(bound.tool)
+                            } else {
+                                showHint(holdHintNow)
                             }
                         } else if (!opensSettings && !holdMenu) {
                             // A bound action runs on the lift: name it now,
@@ -12987,7 +13010,7 @@ private fun DraggableTool(
                                 }
                             } else {
                                 change.consume()
-                                if (travel > dragSlop && !dragged && dragEnabled) {
+                                if (travel > dragSlop && !dragged && dragEnabled && !holdFired) {
                                     dragged = true
                                     // A pick-up, not the hold: its name goes at once.
                                     keyPreview?.cancel(hintToken)
@@ -13042,6 +13065,7 @@ private fun DraggableTool(
                                 drag.cancel()
                                 if (released && !scrolled) tapAction()
                             }
+                            holdFired -> drag.cancel()
                             settingsOpened -> Unit
                             dragged -> drag.end()
                             // A hold that armed selection mode, or held the
@@ -15784,6 +15808,10 @@ private fun PinnedToolCell(
             holdDelayMs = state.settings.toolbarBehavior.holdDelayMs,
             fromSecondRow = secondRow,
             settingsOnLift = customizing,
+            // Paste holding to Clipboard opens at the threshold, not
+            // on the lift (YWM Keyboard). Only that pairing.
+            holdFiresOnThreshold = tool.tool == ToolbarTool.PASTE &&
+                holdBound == ToolHoldAction.Run(ToolbarTool.CLIPBOARD),
         ) { dragModifier ->
             val paint = if (pinnedColors) toolAccentPaint(tool, state.settings) else null
             ToolCircle(
