@@ -56,3 +56,9 @@ Goal: 1:1 parity with user's Yandex Keyboard setup + Samsung suggestion animatio
 
 ## Memory
 `~/MEMORY.md` + `~/memory/topics/ywm-keyboard.md` (open before fork work). Update as builds land; never record secrets/codes.
+
+## Live status at cutoff risk (2026-12-24 14:30 CST)
+- Currently working on: delivering **0.6.9.7**. CI assemble for `1495af8` timed out previously at 45m (run 51652123195, no compile error); empty-commit retry pushed, then this CONTINUATION.md commit `a8c4345` superseded it — monitor latest main assemble. When green: download `apk-standard-intl-release`, deliver `YWM-Keyboard-0.6.9.7-arm64-v8a.apk` + `YWM-full.wmsettings.json` (62 settings) in YWM chat, note re-import needed for top-row hints/editor height.
+- Waiting on user: Samsung morph animation verdict (video) on 0.6.9.7; height check vs Yandex overlay (residual ~6dp).
+- Next after .7: "Listen" subtype label fix, onboarding icon, close-clipboard-after-paste, smart dash, About/Site links, upstream-sync cron body update, baseline profile/perf.
+- AH2 chat parallel: 4.1-95 merged, 96 PR CI, round 14 running (auto-scroll, copy timestamps, shell pre-check). AH2 continuation summary also requested for GitHub.
