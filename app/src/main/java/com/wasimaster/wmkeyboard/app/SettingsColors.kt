@@ -54,7 +54,7 @@ private val Primary10 = Color(0xFF570000)
 private val Primary20 = Color(0xFF810000)
 private val Primary30 = Color(0xFF9C0000)
 private val Primary40 = Color(0xFFC40000)
-private val Primary80 = Color(0xFFFF8A80)
+private val Primary80 = Color(0xFFFF2A2A)
 private val Primary90 = Color(0xFFFFDAD6)
 
 // Secondary — same hue, chroma 22. The muted twin, for the quieter accents.
@@ -62,7 +62,7 @@ private val Secondary10 = Color(0xFF351818)
 private val Secondary20 = Color(0xFF4C2C2C)
 private val Secondary30 = Color(0xFF644242)
 private val Secondary40 = Color(0xFF7D5A5A)
-private val Secondary80 = Color(0xFFEAC1C1)
+private val Secondary80 = Color(0xFFFF6B6B)
 private val Secondary90 = Color(0xFFFFDAD6)
 
 // Tertiary — hue 345°, chroma 33. Rose: distinct from both indigo and the
@@ -71,7 +71,7 @@ private val Tertiary10 = Color(0xFF3C0000)
 private val Tertiary20 = Color(0xFF551919)
 private val Tertiary30 = Color(0xFF6F3131)
 private val Tertiary40 = Color(0xFF894949)
-private val Tertiary80 = Color(0xFFFAB1B1)
+private val Tertiary80 = Color(0xFFFF5252)
 private val Tertiary90 = Color(0xFFFFD8D8)
 
 // Neutral — hue 296° (the icon's ground), chroma 5.5. Backgrounds and rows.
@@ -142,7 +142,7 @@ internal val WmLightColors: ColorScheme = lightColorScheme(
 /** The app after dark. */
 internal val WmDarkColors: ColorScheme = darkColorScheme(
     primary = Primary80,
-    onPrimary = Primary20,
+    onPrimary = Neutral100,
     primaryContainer = Primary30,
     onPrimaryContainer = Primary90,
     inversePrimary = Primary40,
