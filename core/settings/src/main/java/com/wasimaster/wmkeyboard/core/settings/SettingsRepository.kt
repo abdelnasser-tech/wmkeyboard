@@ -320,7 +320,7 @@ enum class AutoThemeTrigger {
 data class AutoThemeSettings(
     val enabled: Boolean = false,
     val lightThemeId: String = DEFAULT_THEME_ID,
-    val darkThemeId: String = DEFAULT_THEME_ID,
+    val darkThemeId: String = "builtin_pitch",
     val trigger: AutoThemeTrigger = AutoThemeTrigger.SYSTEM,
     /** Minutes past midnight the light theme takes over ([AutoThemeTrigger.SCHEDULE]). */
     val dayStartMinutes: Int = 7 * 60,
@@ -4745,7 +4745,7 @@ data class KeyboardSettings(
      */
     val dynamicColor: Boolean = false,
     /** Selected keyboard theme: [DEFAULT_THEME_ID], a built-in id, or a custom id. */
-    val keyboardThemeId: String = DEFAULT_THEME_ID,
+    val keyboardThemeId: String = "builtin_pitch",
     /** User-created themes; built-ins live in code (BuiltInThemes). */
     val customThemes: List<ThemeSpec> = emptyList(),
     /** Light+dark theme pair that follows the system setting; see [AutoThemeSettings]. */

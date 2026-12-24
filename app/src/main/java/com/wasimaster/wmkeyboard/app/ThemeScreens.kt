@@ -10052,6 +10052,11 @@ internal fun KeyboardSettings.autoDarkSlotNow(): Boolean {
  * selection it is, as before.
  */
 internal suspend fun SettingsRepository.useTheme(settings: KeyboardSettings, id: String) {
+    // Key-press popup always follows the theme, never a stored white.
+    if (settings.keyboardThemeId != id) {
+        setKeyPopupBackgroundColor(null)
+        setKeyPopupTextColor(null)
+    }
     // YWM Keyboard: the Yandex theme is a preset, not just a look — applying
     // it also lays the board out the Yandex way (extra numbers row, editor
     // hints, popup, Yandex toolbar row, Yandex fade). Only on an actual
@@ -10063,9 +10068,6 @@ internal suspend fun SettingsRepository.useTheme(settings: KeyboardSettings, id:
         setLongPressHints(true)
         setGlobeAsEmoji(false)
         setKeyFontId("default")
-        // Key-press popup follows the theme (black), not a stored white.
-        setKeyPopupBackgroundColor(null)
-        setKeyPopupTextColor(null)
         setEmojiToolbar(true)
         setSuggestionsFirst(true)
         setStripShortcuts(
