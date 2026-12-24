@@ -597,6 +597,8 @@
     <string name="ime_tool_todo">To-do list</string>
     <string name="ime_tool_wm_pass">WM Pass</string>
     <string name="ime_tool_password_manager">Fill password</string>
+    <string name="ime_tool_samsung_pass" translatable="false">Samsung Pass</string>
+    <string name="ime_samsung_pass_missing">Samsung Pass is not on this phone</string>
     <string name="ime_tool_suggestion_bar">Show or hide suggestions</string>
     <string name="ime_wmpass_username">Username</string>
     <string name="ime_wmpass_password">Password</string>

@@ -30030,6 +30030,32 @@ open class WMKeyboardService : InputMethodService() {
     }
 
     /**
+     * The Samsung Pass tool (YWM Keyboard): Samsung Keyboard hosts Pass as a
+     * signature-gated plugin board, which no third-party keyboard can do, so
+     * this launches the Samsung Pass app itself — autofill package first,
+     * then the Pass app, then the auth framework — and says so when none of
+     * them is on the phone.
+     */
+    private fun openSamsungPass() {
+        val launch = listOf(
+            "com.samsung.android.samsungpassautofill",
+            "com.samsung.android.samsungpass",
+            "com.samsung.android.authfw",
+            // Samsung Wallet, where Pass lives on newer phones.
+            "com.samsung.android.spay",
+        ).firstNotNullOfOrNull { packageManager.getLaunchIntentForPackage(it) }
+        if (launch == null) {
+            Toast.makeText(this, R.string.ime_samsung_pass_missing, Toast.LENGTH_SHORT).show()
+            return
+        }
+        vibrate()
+        runCatching { startActivity(launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+            .onFailure {
+                Toast.makeText(this, R.string.ime_samsung_pass_missing, Toast.LENGTH_SHORT).show()
+            }
+    }
+
+    /**
      * An ask-first chip on the strip was answered.
      *
      * One entry point for all of them — the snippet offer, the add-word offer,
@@ -46017,6 +46043,7 @@ open class WMKeyboardService : InputMethodService() {
             ToolbarTool.REMOTE -> onPanelChange(PanelMode.REMOTE)
             ToolbarTool.BROWSER -> onPanelChange(PanelMode.BROWSER)
             ToolbarTool.PASSWORD_MANAGER -> onPasswordManagerTool()
+            ToolbarTool.SAMSUNG_PASS -> openSamsungPass()
             ToolbarTool.SUGGESTION_BAR -> onSuggestionBarTool()
             ToolbarTool.LOCATION -> onPanelChange(PanelMode.LOCATION)
             ToolbarTool.CLOCK -> onPanelChange(PanelMode.CLOCK)

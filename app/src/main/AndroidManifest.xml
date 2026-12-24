@@ -301,6 +301,11 @@
     <queries>
         <!-- The password manager the WM Pass tool types logins from. Its certificate is checked. -->
         <package android:name="com.wasimaster.wmpass" />
+        <!-- Samsung Pass, which the Samsung Pass tool launches (YWM Keyboard). -->
+        <package android:name="com.samsung.android.samsungpassautofill" />
+        <package android:name="com.samsung.android.samsungpass" />
+        <package android:name="com.samsung.android.authfw" />
+        <package android:name="com.samsung.android.spay" />
         <provider android:authorities="com.wasimaster.wmpass.keyboard" />
         <!-- WM Translate, which the translate list's WM Translate row asks. Its certificate is checked. -->
         <package android:name="com.wasimaster.wmtranslate" />

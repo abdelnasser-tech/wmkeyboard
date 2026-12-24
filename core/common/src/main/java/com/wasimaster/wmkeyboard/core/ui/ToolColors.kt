@@ -94,6 +94,8 @@ fun toolAccentColor(tool: ToolbarTool): Color = when (tool) {
     ToolbarTool.REMOTE -> Color(0xFF546E7A)
     // A brass key, apart from WM Pass's teal.
     ToolbarTool.PASSWORD_MANAGER -> Color(0xFFB28900)
+    // Samsung Pass's own blue.
+    ToolbarTool.SAMSUNG_PASS -> Color(0xFF1428A0)
     // A quiet blue for a bar of words, apart from the system buttons.
     ToolbarTool.SUGGESTION_BAR -> Color(0xFF5C7CBA)
     ToolbarTool.MEDIA_CONTROL -> Color(0xFFAB47BC)

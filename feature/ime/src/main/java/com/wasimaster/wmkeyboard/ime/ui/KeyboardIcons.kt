@@ -23,6 +23,60 @@ object KeyboardIcons {
      * with an RTL modifier was not an option: the icon is auto-mirrored, so it
      * would flip back the moment the layout direction did.
      */
+    /**
+     * "Pass" in a rounded square, the way Samsung Keyboard's Samsung Pass
+     * tile reads (YWM Keyboard). Drawn by hand as letter strokes — no
+     * Samsung asset — so it tints and scales like every other tool glyph.
+     */
+    val SamsungPass: ImageVector by lazy {
+        ImageVector.Builder(
+            name = "SamsungPass",
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = VIEWPORT,
+            viewportHeight = VIEWPORT,
+        ).apply {
+            path(
+                stroke = SolidColor(Color.Black),
+                strokeLineWidth = 1.8f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round,
+            ) {
+                // Rounded square.
+                moveTo(7f, 4.5f)
+                horizontalLineTo(17f)
+                quadTo(20.5f, 4.5f, 20.5f, 8f)
+                verticalLineTo(16f)
+                quadTo(20.5f, 19.5f, 17f, 19.5f)
+                horizontalLineTo(7f)
+                quadTo(3.5f, 19.5f, 3.5f, 16f)
+                verticalLineTo(8f)
+                quadTo(3.5f, 4.5f, 7f, 4.5f)
+                close()
+            }
+            path(
+                stroke = SolidColor(Color.Black),
+                strokeLineWidth = 1.15f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round,
+            ) {
+                // P
+                moveTo(6.2f, 15.2f); verticalLineTo(8.8f); horizontalLineTo(8.4f)
+                verticalLineTo(12f); horizontalLineTo(6.2f)
+                // a
+                moveTo(10f, 15.2f); verticalLineTo(11.4f); horizontalLineTo(12.6f)
+                verticalLineTo(15.2f)
+                moveTo(10f, 13.3f); horizontalLineTo(12.6f)
+                // s
+                moveTo(15.8f, 11.4f); horizontalLineTo(14.2f); verticalLineTo(13.3f)
+                horizontalLineTo(15.8f); verticalLineTo(15.2f); horizontalLineTo(14.2f)
+                // s
+                moveTo(18.6f, 11.4f); horizontalLineTo(17f); verticalLineTo(13.3f)
+                horizontalLineTo(18.6f); verticalLineTo(15.2f); horizontalLineTo(17f)
+            }
+        }.build()
+    }
+
     val ForwardDelete: ImageVector by lazy {
         ImageVector.Builder(
             name = "ForwardDelete",

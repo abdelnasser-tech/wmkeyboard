@@ -2677,6 +2677,7 @@ object SmartSuggest {
         ToolbarTool.FIND_REPLACE to listOf("replace", "查找替换", "尋找取代", "検索置換", "찾기바꾸기"),
         ToolbarTool.NOTES to listOf("note", "notes", "笔记", "筆記", "备忘录", "備忘錄", "メモ", "ノート", "메모"),
         ToolbarTool.WM_PASS to listOf("wm pass", "wmpass", "vault", "password manager"),
+        ToolbarTool.SAMSUNG_PASS to listOf("samsung pass", "pass"),
         ToolbarTool.WM_CHROMA to listOf("wm chroma", "wmchroma", "colour picker", "color picker", "palette"),
         // Not "remote" alone: "remote work" is everyday prose.
         ToolbarTool.REMOTE to listOf("tv remote", "tvremote", "remote control"),

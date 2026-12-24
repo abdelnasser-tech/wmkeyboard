@@ -212,6 +212,7 @@ internal fun toolTitle(tool: ToolbarTool): Int = when (tool) {
     ToolbarTool.REMOTE -> ImeR.string.ime_tool_remote
     ToolbarTool.BROWSER -> ImeR.string.ime_tool_browser
     ToolbarTool.PASSWORD_MANAGER -> ImeR.string.ime_tool_password_manager
+    ToolbarTool.SAMSUNG_PASS -> ImeR.string.ime_tool_samsung_pass
     ToolbarTool.SUGGESTION_BAR -> ImeR.string.ime_tool_suggestion_bar
     ToolbarTool.PLUGINS -> ImeR.string.ime_tool_plugins
     ToolbarTool.APP_LAUNCHER -> R.string.fonts_tool_app_launcher_title
@@ -337,6 +338,7 @@ internal fun toolDescription(tool: ToolbarTool): Int = when (tool) {
     ToolbarTool.REMOTE -> R.string.fonts_tool_remote_desc
     ToolbarTool.BROWSER -> R.string.fonts_tool_browser_desc
     ToolbarTool.PASSWORD_MANAGER -> R.string.fonts_tool_password_manager_desc
+    ToolbarTool.SAMSUNG_PASS -> R.string.fonts_tool_samsung_pass_desc
     ToolbarTool.SUGGESTION_BAR -> R.string.fonts_tool_suggestion_bar_desc
     ToolbarTool.PLUGINS -> R.string.fonts_tool_plugins_desc
     ToolbarTool.APP_LAUNCHER -> R.string.fonts_tool_app_launcher_desc
@@ -976,7 +978,7 @@ private fun buildToolGroups(splitPanels: Boolean): List<Pair<Int, List<ToolbarTo
             ToolbarTool.COPY, ToolbarTool.CUT, ToolbarTool.PASTE,
             ToolbarTool.AUTOCORRECT, ToolbarTool.SELECTION_ACTIONS, ToolbarTool.PHONETIC_ENGLISH,
             ToolbarTool.LANGUAGE, ToolbarTool.LANGUAGE_LAYOUT, ToolbarTool.FANCY, ToolbarTool.CUSTOM_LAYOUT, ToolbarTool.INCOGNITO, ToolbarTool.PRIVACY_SHADE,
-            ToolbarTool.PASSWORD_MANAGER, ToolbarTool.SUGGESTION_BAR, ToolbarTool.SOUND_HAPTICS,
+            ToolbarTool.PASSWORD_MANAGER, ToolbarTool.SAMSUNG_PASS, ToolbarTool.SUGGESTION_BAR, ToolbarTool.SOUND_HAPTICS,
             ToolbarTool.THEMES, ToolbarTool.POWER_SAVING, ToolbarTool.SETTINGS, ToolbarTool.STATISTICS,
             ToolbarTool.RESOURCES,
         ),

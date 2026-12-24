@@ -240,6 +240,7 @@ object IconDefaults {
         ToolbarTool.REMOTE -> Icons.Outlined.Tv
         ToolbarTool.BROWSER -> Icons.Outlined.OpenInBrowser
         ToolbarTool.PASSWORD_MANAGER -> Icons.Outlined.VpnKey
+        ToolbarTool.SAMSUNG_PASS -> KeyboardIcons.SamsungPass
         ToolbarTool.SUGGESTION_BAR -> Icons.Outlined.Subtitles
         ToolbarTool.LOCATION -> Icons.Outlined.LocationOn
         ToolbarTool.CLOCK -> Icons.Outlined.Schedule

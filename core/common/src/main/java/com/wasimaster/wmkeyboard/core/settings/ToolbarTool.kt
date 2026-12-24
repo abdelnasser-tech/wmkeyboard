@@ -273,6 +273,11 @@ enum class ToolbarTool {
     // 2026-12-20): a button like the emoji one for the faces. The tab shows
     // while the panel is open from here even with the Kaomoji tab setting off.
     KAOMOJI,
+    // Samsung Pass, as Samsung Keyboard's own Pass tile reaches it (YWM
+    // Keyboard): the plugin board Samsung hosts is signature-gated, so this
+    // launches the Samsung Pass app instead. Opt-in only — it does nothing
+    // on a phone without Samsung Pass.
+    SAMSUNG_PASS,
 }
 
 /** The tools that press one of Android's own buttons (#1521), each with its button. */
@@ -464,7 +469,7 @@ fun isSupportedTool(tool: ToolbarTool): Boolean = when {
  * layout per language, which is nearly everyone.
  */
 val OptInOnlyTools: Set<ToolbarTool> =
-    setOf(ToolbarTool.LEARN_FROM_TEXT, ToolbarTool.SUGGESTION_BAR, ToolbarTool.LANGUAGE_LAYOUT)
+    setOf(ToolbarTool.LEARN_FROM_TEXT, ToolbarTool.SUGGESTION_BAR, ToolbarTool.LANGUAGE_LAYOUT, ToolbarTool.SAMSUNG_PASS)
 
 /**
  * Tools that are only ever something a gesture does: a flick arm, a key or its
@@ -557,7 +562,7 @@ private val RestOfToolOrder: List<ToolbarTool> = listOf(
     ToolbarTool.CUSTOM_LAYOUT, ToolbarTool.LANGUAGE, ToolbarTool.LANGUAGE_LAYOUT,
     ToolbarTool.FLOATING, ToolbarTool.PERSISTENT, ToolbarTool.RESIZE, ToolbarTool.INCOGNITO, ToolbarTool.PRIVACY_SHADE,
     ToolbarTool.SELECTION_ACTIONS, ToolbarTool.PHONETIC_ENGLISH, ToolbarTool.SOUND_HAPTICS,
-    ToolbarTool.EMOJI_MIX, ToolbarTool.KAOMOJI, ToolbarTool.MUSIC_ID, ToolbarTool.FILES, ToolbarTool.WM_CHROMA, ToolbarTool.REMOTE, ToolbarTool.TIMESTAMP, ToolbarTool.PASSWORD_MANAGER,
+    ToolbarTool.EMOJI_MIX, ToolbarTool.KAOMOJI, ToolbarTool.MUSIC_ID, ToolbarTool.FILES, ToolbarTool.WM_CHROMA, ToolbarTool.REMOTE, ToolbarTool.TIMESTAMP, ToolbarTool.PASSWORD_MANAGER, ToolbarTool.SAMSUNG_PASS,
     ToolbarTool.SUGGESTION_BAR,
     ToolbarTool.QR_SCAN, ToolbarTool.QR_GEN, ToolbarTool.TEXT_REPEAT, ToolbarTool.READ_BACK, ToolbarTool.DOC_SCAN, ToolbarTool.CAMERA,
     ToolbarTool.FLASHLIGHT, ToolbarTool.SCREENSHOT, ToolbarTool.COMPASS, ToolbarTool.LEVEL, ToolbarTool.MOON_PHASE,

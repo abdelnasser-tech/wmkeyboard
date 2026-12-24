@@ -11174,6 +11174,7 @@ internal fun toolLabelRes(tool: ToolbarTool): Int = when (tool) {
     ToolbarTool.REMOTE -> R.string.ime_tool_remote
     ToolbarTool.BROWSER -> R.string.ime_tool_browser
     ToolbarTool.PASSWORD_MANAGER -> R.string.ime_tool_password_manager
+    ToolbarTool.SAMSUNG_PASS -> R.string.ime_tool_samsung_pass
     ToolbarTool.SUGGESTION_BAR -> R.string.ime_tool_suggestion_bar
     ToolbarTool.LOCATION -> R.string.ime_tool_location
     ToolbarTool.CLOCK -> R.string.ime_tool_clock
@@ -11299,6 +11300,8 @@ private fun toolActive(tool: ToolbarTool, state: KeyboardUiState): Boolean = whe
     ToolbarTool.BROWSER -> state.panel == PanelMode.BROWSER
     // Lit while the field is treated as a password field because of it.
     ToolbarTool.PASSWORD_MANAGER -> state.passwordManager.asked
+    // Opens Samsung Pass, like Settings: nothing on the keyboard to stay lit for.
+    ToolbarTool.SAMSUNG_PASS -> false
     // Lit while the bar is up or down because of it, rather than the settings.
     ToolbarTool.SUGGESTION_BAR -> state.stripForceHere != null
     ToolbarTool.QUICK_NOTE -> state.panel == PanelMode.NOTES && state.notes.quick
