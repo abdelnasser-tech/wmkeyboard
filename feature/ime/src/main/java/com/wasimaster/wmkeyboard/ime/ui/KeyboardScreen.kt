@@ -5820,7 +5820,7 @@ internal fun CachedTextLine(
                 val plan = swap.plan
                 if (morph && fade != null && old != null && plan != null && morphable(old, line)) {
                     with(SamsungMorph) {
-                        drawMorph(plan, old, line, color, fade.elapsedMs(swap.run), fade.runDurationMs)
+                        drawMorph(plan, old, line, color, fade.elapsedMs(swap.run), fade.morphDurationMs)
                     }
                     return@drawBehind
                 }
@@ -5828,7 +5828,7 @@ internal fun CachedTextLine(
                 // the first three, a squeezed or over-long word) swaps
                 // instantly, as Samsung binds those slots; it must not
                 // cross-fade for 300 ms and ghost old over new.
-                if (fade != null && fade.runDurationMs > StripWordFade.YANDEX_WORD_FADE_MS) {
+                if (fade != null && fade.morphDurationMs > StripWordFade.YANDEX_WORD_FADE_MS) {
                     drawText(line, color = color)
                     return@drawBehind
                 }

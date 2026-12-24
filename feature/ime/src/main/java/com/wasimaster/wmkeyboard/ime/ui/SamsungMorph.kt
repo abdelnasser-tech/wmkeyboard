@@ -40,6 +40,9 @@ internal object SamsungMorph {
     /** The run when interrupted early (see [StripWordFade]). */
     const val TOTAL_FAST_MS = 150
 
+    /** Fallback per-character cascade stagger; see [fallbackExtensionMs]. */
+    const val FALLBACK_STAGGER_MS = 25
+
     /** Samsung's fade/scale curve for changed characters. */
     private val EaseMain = CubicBezierEasing(0.33f, 0f, 0.3f, 1f)
 
@@ -109,6 +112,9 @@ internal object SamsungMorph {
         }
         val fwd = greedyMatch(prev, next, forward = true)
         val rev = greedyMatch(prev, next, forward = false)
+        // Samsung keeps the reverse pass on a tie, not the forward one:
+        // aa -> aaa anchors on the last two a's, so the new one enters at
+        // the front of the segment rather than the back.
         val indelibles = if (fwd.size > rev.size) fwd else rev
         // Group matched chars into contiguous segments; the gaps are sections.
         val runs = mutableListOf<Pair<IntRange, IntRange>>()
@@ -154,10 +160,12 @@ internal object SamsungMorph {
 
     /**
      * Samsung's indelible matching: greedy and monotonic, run forwards and
-     * backwards, keeping the larger result. Not LCS — repeated letters match
-     * the way Samsung's do (aa -> aaa keeps the first two), which is the
-     * look being copied. Spaces match like any other character here; the
-     * strip's words rarely hold any.
+     * backwards, keeping the larger result (the reverse pass on a tie).
+     * Not LCS — repeated letters match the way Samsung's do (aa -> aaa
+     * keeps the last two), which is the look being copied. Spaces are
+     * never indelible: a multi-word candidate's gap belongs to a changed
+     * section, so it fades/scales with its neighbours instead of sliding
+     * as an anchor.
      */
     private fun greedyMatch(prev: String, next: String, forward: Boolean): List<Indelible> {
         val out = mutableListOf<Indelible>()
@@ -165,6 +173,7 @@ internal object SamsungMorph {
         val prevIdx = if (forward) prev.indices else prev.indices.reversed()
         var floor = if (forward) 0 else next.length - 1
         for (i in prevIdx) {
+            if (prev[i] == ' ') continue
             val range = if (forward) floor until next.length else floor downTo 0
             for (j in range) {
                 if (!usedNext[j] && prev[i] == next[j]) {
@@ -208,6 +217,27 @@ internal object SamsungMorph {
     /** The base total at the user's speed setting: faster shortens, slower never passes Samsung's 300. */
     internal fun baseMs(speed: Float): Int =
         (TOTAL_MS / speed.coerceAtLeast(0.1f)).toInt().coerceIn(1, TOTAL_MS)
+
+    /**
+     * How far past [totalMs] a fallback cascade for [prev] -> [next] runs.
+     * Each per-character side starts its chars [FALLBACK_STAGGER_MS] apart
+     * and every char runs the full total, so the set ends at
+     * total + 25 * (n - 1) for the longer per-character side — Samsung
+     * does not cap it at the total. Whole-word sides and the ordinary
+     * morph end inside the total and extend nothing. Sides at or past
+     * the renderer's 20-char limit never draw a morph, so they extend
+     * nothing either.
+     */
+    internal fun fallbackExtensionMs(prev: String, next: String): Int {
+        if (prev == next || prev.length >= 20 || next.length >= 20) return 0
+        val plan = plan(prev, next)
+        if (!plan.fallback) return 0
+        val n = maxOf(
+            if (plan.prevWhole) 0 else prev.length,
+            if (plan.nextWhole) 0 else next.length,
+        )
+        return if (n > 1) FALLBACK_STAGGER_MS * (n - 1) else 0
+    }
 
     // ---- drawing ------------------------------------------------------------
 
@@ -331,9 +361,9 @@ internal object SamsungMorph {
      * own curve. A per-character side cascades: each char runs the full
      * total, 25 ms apart, rapid alpha, scale 0.7 — and the entering side
      * also scales as a container from 0.7 when there was a previous word,
-     * so its chars scale twice. (Samsung's set runs past the total by
-     * the stagger; the strip clock caps at the total, by when the rapid
-     * alpha has long finished and only the last chars' scale is cut.)
+     * so its chars scale twice. The set runs past the total by the
+     * stagger, uncapped: the strip clock is extended by
+     * [fallbackExtensionMs] so the last chars finish their scale.
      */
     private fun DrawScope.drawFallback(
         plan: Plan,
@@ -412,7 +442,7 @@ internal object SamsungMorph {
         val text = layout.layoutInput.text.text
         for (i in text.indices) {
             val order = if (reverse) text.length - 1 - i else i
-            val p = EaseMain.transform(sub(elapsedMs, order * 25f, total))
+            val p = EaseMain.transform(sub(elapsedMs, order * FALLBACK_STAGGER_MS.toFloat(), total))
             val alpha = if (entering) rapidAlpha(p) else 1f - rapidAlpha(p)
             if (alpha <= 0f) continue
             val b = layout.getBoundingBox(i)

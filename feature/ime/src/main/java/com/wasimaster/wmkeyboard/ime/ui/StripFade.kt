@@ -11,8 +11,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.runtime.withFrameMillis
+import androidx.compose.ui.platform.LocalContext
 import com.wasimaster.wmkeyboard.core.settings.MotionBudget
 import com.wasimaster.wmkeyboard.core.settings.SuggestionMotion
+import com.wasimaster.wmkeyboard.core.settings.SystemMotion
+import kotlin.math.roundToInt
 
 /*
  * The suggestion strip's own fades: the words taking the row from the tools,
@@ -116,9 +119,23 @@ internal class StripWordFade {
     var run = 0
         private set
 
-    /** How long the latest run takes: its base, or Samsung's halved total when interrupted early. */
+    /** How long the latest run takes on the wall clock. */
     var runDurationMs = WORD_FADE_MS
         private set
+
+    /**
+     * The latest run's morph total in Samsung timeline milliseconds: its
+     * base, or the halved total when interrupted early. The draw times
+     * its parts (50 ms slide delay, 25 ms fallback stagger) against
+     * this, not [runDurationMs]: a fallback cascade extends the timeline
+     * past it, and the system animator scale stretches or squeezes the
+     * wall clock under it, neither of which moves the parts.
+     */
+    var morphDurationMs = WORD_FADE_MS
+        private set
+
+    /** The whole timeline: [morphDurationMs] plus any fallback stagger past it. */
+    private var timelineDurationMs = WORD_FADE_MS
 
     /**
      * Notes the [words] being composed. A change of them starts a new run in
@@ -130,14 +147,46 @@ internal class StripWordFade {
      * first half of the run before it halves a Samsung-length run to
      * 150 ms, Samsung's own interruption rule; Samsung never snaps a run
      * for arriving quickly, and neither does this.
+     *
+     * [morphClock] marks a Samsung morph run: its fallback cascades run
+     * past the total by their stagger, uncapped (see
+     * [SamsungMorph.fallbackExtensionMs]), so the clock is extended by
+     * the longest cascade among the first three slots, the only ones
+     * that morph. [animatorScale] is the system animator duration
+     * scale, which Samsung's animator-driven morph obeys and this
+     * hand-timed clock must fold in itself: at 0.5 the whole timeline
+     * — total, delays, stagger — plays in half the wall time.
      */
-    fun show(words: List<String>, animate: Boolean, baseDurationMs: Int = WORD_FADE_MS): Int {
+    fun show(
+        words: List<String>,
+        animate: Boolean,
+        baseDurationMs: Int = WORD_FADE_MS,
+        morphClock: Boolean = false,
+        animatorScale: Float = 1f,
+    ): Int {
         if (words == shown) return run
-        val first = shown == null
+        val previous = shown
+        val first = previous == null
         val interruptedEarly = !first && animate && fade.value < 0.5f
         shown = words
         run++
-        runDurationMs = SamsungMorph.totalMs(baseDurationMs, interruptedEarly)
+        morphDurationMs = SamsungMorph.totalMs(baseDurationMs, interruptedEarly)
+        val extensionMs = if (animate && morphClock && previous != null) {
+            (0 until minOf(3, maxOf(previous.size, words.size))).maxOf { slot ->
+                SamsungMorph.fallbackExtensionMs(
+                    previous.getOrElse(slot) { "" },
+                    words.getOrElse(slot) { "" },
+                )
+            }
+        } else {
+            0
+        }
+        timelineDurationMs = morphDurationMs + extensionMs
+        runDurationMs = if (morphClock) {
+            (timelineDurationMs * animatorScale.coerceAtLeast(0f)).roundToInt().coerceAtLeast(1)
+        } else {
+            timelineDurationMs
+        }
         fade.snapTo(if (first || !animate) 1f else 0f)
         return run
     }
@@ -145,8 +194,8 @@ internal class StripWordFade {
     /** How far in the words that changed in [changedIn] are, 0 to 1. */
     fun progress(changedIn: Int): Float = if (changedIn == run) fade.value else 1f
 
-    /** Milliseconds into the run [changedIn], for a draw that times its own parts. */
-    fun elapsedMs(changedIn: Int): Float = progress(changedIn) * runDurationMs
+    /** Timeline milliseconds into the run [changedIn], for a draw that times its own parts. */
+    fun elapsedMs(changedIn: Int): Float = progress(changedIn) * timelineDurationMs
 
     suspend fun play(which: Int, easing: Easing = LinearEasing, endOnTouch: Boolean = true) {
         if (which == run) fade.fadeTo(1f, runDurationMs, easing, endOnTouch)
@@ -203,7 +252,16 @@ internal fun rememberStripWordFade(words: List<String>, enabled: Boolean, rowAlp
     } else {
         stripWordFadeMs(style)
     }
-    val run = fade.show(words, animate, baseDurationMs)
+    // Samsung runs the morph on property animators, so the system
+    // animator duration scale governs its pace (0.5 on the reference
+    // device halves it); this clock is timed by hand and folds the
+    // scale in. Read once per composition of the strip: the setting
+    // changes in developer options, not under a typing user.
+    val context = LocalContext.current
+    val animatorScale = remember(context, samsung) {
+        if (samsung) SystemMotion.durationScale(context) else 1f
+    }
+    val run = fade.show(words, animate, baseDurationMs, morphClock = samsung, animatorScale = animatorScale)
     // Samsung's candidate animation is not ended by the next key; it runs
     // until the next set replaces it, halved if that lands in its first
     // half. The short fades still end on a touch.

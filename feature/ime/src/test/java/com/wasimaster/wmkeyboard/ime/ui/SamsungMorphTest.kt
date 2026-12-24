@@ -44,8 +44,16 @@ class SamsungMorphTest {
 
     @Test
     fun `repeated letters match greedily like Samsung`() {
+        // Equal forward/reverse passes: Samsung keeps the reverse one, so
+        // aa -> aaa anchors on the last two a's.
         val plan = SamsungMorph.plan("aa", "aaa")
-        assertEquals(listOf(0 to 0, 1 to 1), plan.indelibles.map { it.prev to it.next })
+        assertEquals(listOf(0 to 1, 1 to 2), plan.indelibles.map { it.prev to it.next })
+    }
+
+    @Test
+    fun `spaces are never indelible`() {
+        val plan = SamsungMorph.plan("ab cd", "ab ce")
+        assertEquals(listOf(0, 1, 3), plan.indelibles.map { it.prev })
     }
 
     @Test
@@ -133,6 +141,17 @@ class SamsungMorphTest {
         val farApart = SamsungMorph.plan("a", "abcdefghijklmnopq")
         assertTrue(farApart.prevWhole)
         assertTrue(farApart.nextWhole)
+    }
+
+    @Test
+    fun `a fallback cascade runs past the total by its stagger`() {
+        // Each char runs the full total, 25 ms apart: total + 25 * (n - 1).
+        assertEquals(75, SamsungMorph.fallbackExtensionMs("", "word"))
+        assertEquals(50, SamsungMorph.fallbackExtensionMs("win", "🏆"))
+        assertEquals(0, SamsungMorph.fallbackExtensionMs("", "a"))
+        // The ordinary morph and whole-word fallbacks end inside the total.
+        assertEquals(0, SamsungMorph.fallbackExtensionMs("hello", "hallo"))
+        assertEquals(0, SamsungMorph.fallbackExtensionMs("a", "abcdefghijklmnopq"))
     }
 
     private companion object {

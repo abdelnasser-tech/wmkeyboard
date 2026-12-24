@@ -27,14 +27,25 @@ object SystemMotion {
      * default of 1.0 rather than off, so a missing value must not read as
      * "animations are off".
      */
-    fun animationsOff(context: Context): Boolean =
+    fun animationsOff(context: Context): Boolean = durationScale(context) == 0f
+
+    /**
+     * The system's animator duration scale itself (0.5, 1, 2, ...), for
+     * motion timed by hand off a frame clock rather than by a property
+     * animator — the Samsung suggestion morph is one: Samsung runs it on
+     * animators, so a device set to 0.5 runs it in half the time, and a
+     * hand-timed copy has to fold the scale in itself or it runs at
+     * double Samsung's pace on such a device. Absent means 1.0, as in
+     * [animationsOff].
+     */
+    fun durationScale(context: Context): Float =
         runCatching {
             Settings.Global.getFloat(
                 context.contentResolver,
                 Settings.Global.ANIMATOR_DURATION_SCALE,
                 1f,
-            ) == 0f
-        }.getOrDefault(false)
+            )
+        }.getOrDefault(1f).coerceAtLeast(0f)
 }
 
 /**

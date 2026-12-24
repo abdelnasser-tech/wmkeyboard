@@ -102,6 +102,30 @@ class StripFadeTest {
         assertEquals(150, fade.runDurationMs)
     }
 
+    @Test
+    fun `a Samsung fallback cascade extends the clock past the total`() {
+        val fade = StripWordFade()
+        fade.show(listOf("the"), animate = true, baseDurationMs = 300, morphClock = true)
+        // A new second slot cascades in per character: 300 + 25 * 4.
+        fade.show(listOf("the", "wordy"), animate = true, baseDurationMs = 300, morphClock = true)
+        assertEquals(300, fade.morphDurationMs)
+        assertEquals(400, fade.runDurationMs)
+    }
+
+    @Test
+    fun `the system animator scale squeezes the Samsung clock`() {
+        val fade = StripWordFade()
+        fade.show(listOf("the"), animate = true, baseDurationMs = 300, morphClock = true, animatorScale = 0.5f)
+        fade.show(listOf("they"), animate = true, baseDurationMs = 300, morphClock = true, animatorScale = 0.5f)
+        // Timeline parts still time against 300; the wall clock halves.
+        assertEquals(300, fade.morphDurationMs)
+        assertEquals(150, fade.runDurationMs)
+        // Interrupted early, the halved 150 timeline plays in 75.
+        fade.show(listOf("them"), animate = true, baseDurationMs = 300, morphClock = true, animatorScale = 0.5f)
+        assertEquals(150, fade.morphDurationMs)
+        assertEquals(75, fade.runDurationMs)
+    }
+
     private companion object {
         const val DELTA = 0.001f
     }
