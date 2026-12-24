@@ -67,7 +67,6 @@ import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.EditCalendar
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.FolderOpen
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.FirstPage
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.FlashlightOn
-import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.FormatShapes
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Functions
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.GraphicEq
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.GridView
@@ -279,11 +278,11 @@ object IconDefaults {
         ToolbarTool.SELECT_LINE -> Icons.Outlined.ViewHeadline
         // Yandex's editor row: Select all second, wearing the dotted box
         // with a box inside it; Selection mode fifth, in the middle, the
-        // same dotted box with a T inside. Material's SelectAll and
-        // FormatShapes are those two glyphs.
+        // same dotted box with a T inside. Material's SelectAll is the
+        // first; the T is drawn by hand (FormatShapes is an A).
         ToolbarTool.SELECT_ALL -> Icons.Outlined.SelectAll
         ToolbarTool.CLEAR_FIELD -> Icons.Outlined.DeleteSweep
-        ToolbarTool.SELECT_MODE -> Icons.Outlined.FormatShapes
+        ToolbarTool.SELECT_MODE -> KeyboardIcons.SelectMode
         ToolbarTool.COPY -> Icons.Outlined.ContentCopy
         ToolbarTool.CUT -> Icons.Outlined.ContentCut
         ToolbarTool.PASTE -> Icons.Outlined.ContentPaste

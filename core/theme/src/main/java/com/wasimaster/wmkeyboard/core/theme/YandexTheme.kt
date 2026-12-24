@@ -38,10 +38,11 @@ private val YandexLight = ThemeSpec(
     fontId = "default",
     // Yandex's board is tall with big letters (overlay vs YWM defaults:
     // 48dp keys / 42dp number row / 23sp letters). User's Yandex
-    // keyboard_height_multiplier_portrait = 1.5, applied to YWM defaults.
+    // keyboard_height_multiplier_portrait = 1.5; 1.5x YWM defaults (72dp)
+    // read slightly taller than Yandex side by side, so 68dp.
     // Theme overrides, so they apply immediately and leave with the theme.
-    keyHeightDp = 72,
-    numberRowHeightDp = 63,
+    keyHeightDp = 68,
+    numberRowHeightDp = 59,
     keyGapScale = 1.15f,
     fontScale = 1.5f,
     hintFontScale = 1.2f,
@@ -71,7 +72,7 @@ val YandexThemes: List<ThemeSpec> = listOf(
         toolbarIcon = 0xFFFFFFFF,
         toolCircleBackground = 0xFF000000,
         toolCircleActiveBackground = 0xFF1A1A1A,
-        chipBackground = 0xFF000000,
+        chipBackground = 0xFF1F1F22,
         suggestionPillBackground = 0x00000000,
         primarySuggestionPillBackground = 0x00000000,
         suggestionText = 0xFFFFFFFF,
@@ -81,10 +82,11 @@ val YandexThemes: List<ThemeSpec> = listOf(
         fontId = "default",
         // Yandex's board is tall with big letters (overlay vs YWM defaults:
         // 48dp keys / 42dp number row / 23sp letters). User's Yandex
-    // keyboard_height_multiplier_portrait = 1.5, applied to YWM defaults.
+        // keyboard_height_multiplier_portrait = 1.5; 1.5x YWM defaults (72dp)
+        // read slightly taller than Yandex side by side, so 68dp.
         // Theme overrides, so they apply immediately and leave with the theme.
-        keyHeightDp = 72,
-        numberRowHeightDp = 63,
+        keyHeightDp = 68,
+        numberRowHeightDp = 59,
         keyGapScale = 1.15f,
         fontScale = 1.5f,
         hintFontScale = 1.2f,

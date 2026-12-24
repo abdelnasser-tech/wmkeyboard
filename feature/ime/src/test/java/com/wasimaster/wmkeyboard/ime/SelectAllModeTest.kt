@@ -174,7 +174,7 @@ class SelectAllModeTest {
                 com.wasimaster.wmkeyboard.core.settings.ToolbarTool.SELECT_ALL).name,
         )
         assertEquals(
-            "Outlined.FormatShapes",
+            "SelectMode",
             com.wasimaster.wmkeyboard.ime.ui.IconDefaults.forTool(
                 com.wasimaster.wmkeyboard.core.settings.ToolbarTool.SELECT_MODE).name,
         )

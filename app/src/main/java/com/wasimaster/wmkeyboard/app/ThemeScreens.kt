@@ -10115,7 +10115,9 @@ internal suspend fun SettingsRepository.useTheme(settings: KeyboardSettings, id:
         setSuggestionMoreArrow(false)
         setSuggestionSlotCount(6)
         setSuggestionTintedSlots(false)
-        setNumberRowHints(true)
+        // Yandex's number row is bare digits; the symbol hints live on
+        // the letter rows only.
+        setNumberRowHints(false)
         // Yandex never offers a Wikipedia lookup over the suggestions.
         setSmartChipLookups(false)
         // Yandex has no symbol strip above the numbers.
@@ -10139,10 +10141,25 @@ internal suspend fun SettingsRepository.useTheme(settings: KeyboardSettings, id:
         setKeyFontId("default")
         setEmojiToolbar(true)
         setSuggestionsFirst(true)
+        // Yandex's strip: a pill at the start — Clipboard, Alice,
+        // Translator, then the grid (the toolbox button) — words in the
+        // middle, emoji in its own circle at the end. No chevron: the
+        // pill's grid is the way to the tools, as on Yandex.
         setStripShortcuts(
-            listOf(com.wasimaster.wmkeyboard.core.settings.ToolbarTool.EMOJI),
+            listOf(
+                com.wasimaster.wmkeyboard.core.settings.ToolbarTool.CLIPBOARD,
+                com.wasimaster.wmkeyboard.core.settings.ToolbarTool.AI_REPLY,
+                com.wasimaster.wmkeyboard.core.settings.ToolbarTool.TRANSLATE,
+                com.wasimaster.wmkeyboard.core.settings.ToolbarTool.EMOJI,
+            ),
         )
+        setStripToolAtEnd(com.wasimaster.wmkeyboard.core.settings.ToolbarTool.CLIPBOARD, false)
+        setStripToolAtEnd(com.wasimaster.wmkeyboard.core.settings.ToolbarTool.AI_REPLY, false)
+        setStripToolAtEnd(com.wasimaster.wmkeyboard.core.settings.ToolbarTool.TRANSLATE, false)
         setStripToolAtEnd(com.wasimaster.wmkeyboard.core.settings.ToolbarTool.EMOJI, true)
+        setStripToolbox(true)
+        setStripToolboxAtEnd(false)
+        setToolbarToolsArrow(false)
         updateAnimations {
             it.copy(
                 suggestions = com.wasimaster.wmkeyboard.core.settings.SuggestionMotion.YANDEX,

@@ -14194,17 +14194,28 @@ private fun StripTools(
     // Not while the tools have a row of their own that starts with the
     // toolbox button already: the same button twice (#1300).
     val toolboxOnRow = toolsRowVisible && barToolboxShown(state)
-    val order = buildList {
-        if (state.settings.emojiToolbar && behavior.stripToolbox && behavior.stripToolboxAtEnd == side && !toolboxOnRow) add(null)
-        addAll(tools)
-        if (autoPhonetic) add(phonetic)
-    }
     // The user's custom buttons for this end (#1300), after its tools.
     val customIds = behavior.stripCustomButtons.filter { id ->
         (id in behavior.stripEndCustomButtons) == side &&
             state.settings.toolbox.customButtons.customButtonById(id)?.usable == true
     }
-    val drawn: List<Any?> = order + customIds.map { StripCustomEntry(it) }
+    // The toolbox button last, the way Yandex's strip pill ends with its
+    // grid: Clipboard, Alice, Translator, grid.
+    val drawn: List<Any?> = buildList {
+        addAll(tools)
+        if (autoPhonetic) add(phonetic)
+        addAll(customIds.map { StripCustomEntry(it) })
+        if (state.settings.emojiToolbar && behavior.stripToolbox && behavior.stripToolboxAtEnd == side && !toolboxOnRow) add(null)
+    }
+    // Yandex draws its strip buttons inside one pill (and the emoji in a
+    // matching circle at the far end); other themes keep bare buttons.
+    val yandexPill = drawn.isNotEmpty() && listOf(
+        state.settings.keyboardThemeId,
+        state.settings.autoTheme.lightThemeId,
+        state.settings.autoTheme.darkThemeId,
+    ).any { it == "builtin_yandex" || it == "builtin_yandex_light" }
+    @Composable
+    fun Entries() {
     for (entry in if (stripToolsHeldLtr(state)) drawn.asReversed() else drawn) {
         when (entry) {
             null -> key("§toolbox") {
@@ -14223,6 +14234,18 @@ private fun StripTools(
             }
             else -> Unit
         }
+    }
+    }
+    if (yandexPill) {
+        Row(
+            modifier = Modifier
+                .clip(RoundedCornerShape(50))
+                .background(LocalKbTheme.current.chip)
+                .padding(horizontal = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) { Entries() }
+    } else {
+        Entries()
     }
 }
 

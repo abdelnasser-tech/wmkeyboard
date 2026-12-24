@@ -253,4 +253,49 @@ object KeyboardIcons {
             }
         }.build()
     }
+
+    /**
+     * Yandex's Selection mode glyph: a T inside a dotted box (YWM
+     * Keyboard). Material's FormatShapes is an A in a solid box, which
+     * read as a different button beside Yandex's editor row. Drawn by
+     * hand — no Yandex asset — so it tints like every other tool glyph.
+     */
+    val SelectMode: ImageVector by lazy {
+        ImageVector.Builder(
+            name = "SelectMode",
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = VIEWPORT,
+            viewportHeight = VIEWPORT,
+        ).apply {
+            // Dotted box: four dashed sides, corners left open the way
+            // Yandex's selection rectangle reads.
+            path(
+                stroke = SolidColor(Color.Black),
+                strokeLineWidth = 1.7f,
+                strokeLineCap = StrokeCap.Round,
+            ) {
+                // Top and bottom.
+                moveTo(6.5f, 4.5f); horizontalLineTo(9.5f)
+                moveTo(14.5f, 4.5f); horizontalLineTo(17.5f)
+                moveTo(6.5f, 19.5f); horizontalLineTo(9.5f)
+                moveTo(14.5f, 19.5f); horizontalLineTo(17.5f)
+                // Left and right.
+                moveTo(4.5f, 6.5f); verticalLineTo(9.5f)
+                moveTo(4.5f, 14.5f); verticalLineTo(17.5f)
+                moveTo(19.5f, 6.5f); verticalLineTo(9.5f)
+                moveTo(19.5f, 14.5f); verticalLineTo(17.5f)
+            }
+            // The T.
+            path(
+                stroke = SolidColor(Color.Black),
+                strokeLineWidth = 1.9f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round,
+            ) {
+                moveTo(8.5f, 8.5f); horizontalLineTo(15.5f)
+                moveTo(12f, 8.5f); verticalLineTo(16f)
+            }
+        }.build()
+    }
 }
