@@ -10115,9 +10115,14 @@ internal suspend fun SettingsRepository.useTheme(settings: KeyboardSettings, id:
         setSuggestionMoreArrow(false)
         setSuggestionSlotCount(6)
         setSuggestionTintedSlots(false)
-        // Yandex's number row is bare digits; the symbol hints live on
-        // the letter rows only.
+        // Yandex's number row is bare digits and its top letter row is
+        // bare too; symbol hints live on the middle/bottom rows only.
         setNumberRowHints(false)
+        setTopRowHints(false)
+        // Yandex editor panel is 44dp; the suggest strip's 48dp comes
+        // from the theme's toolbarHeightDp, which the editor row would
+        // otherwise follow.
+        setSecondToolbarHeightDp(44)
         // Yandex never offers a Wikipedia lookup over the suggestions.
         setSmartChipLookups(false)
         // No vocabulary synonym nudges ("better -> ameliorate") or other

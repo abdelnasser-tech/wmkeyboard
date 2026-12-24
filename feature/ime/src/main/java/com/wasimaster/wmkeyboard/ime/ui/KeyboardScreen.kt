@@ -26485,8 +26485,16 @@ private fun KeyRows(
                 // holds instead when the number row is not there (#1560).
                 val symbols2Row = state.authoredNumberRow(LayoutMode.SYMBOLS_SHIFTED)
                     ?: BuiltInLayouts.defaultNumberRow(LayoutLayer.SYMBOLS_SHIFTED)
-                val bodyRows = remember(layout, mode, symbolsGiveUpDigits, fillRow, numberRow, symbols2Row) {
-                    symbolBodyRows(layout.rows, mode, symbolsGiveUpDigits, numberRow, fillRow, symbols2Row)
+                val topRowHints = state.settings.layoutBehavior.topRowHints
+                val bodyRows = remember(layout, mode, symbolsGiveUpDigits, fillRow, numberRow, symbols2Row, topRowHints) {
+                    val rows = symbolBodyRows(layout.rows, mode, symbolsGiveUpDigits, numberRow, fillRow, symbols2Row)
+                    // Yandex's top letter row is bare; symbol hints stay
+                    // on the middle/bottom rows.
+                    if (topRowHints || mode != LayoutMode.LETTERS || rows.isEmpty()) {
+                        rows
+                    } else {
+                        listOf(rows.first().map { it.copy(hideHint = true) }) + rows.drop(1)
+                    }
                 }
                 // Hoisted out of the render loop so the digit row resolves in the
                 // same pass as the body rows below; null when it is not shown.

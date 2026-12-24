@@ -15,9 +15,9 @@ private val YandexLight = ThemeSpec(
     id = "builtin_yandex_light",
     name = "Yandex Light",
     dark = false,
-    boardBackground = 0xFFEBEEF2,
+    boardBackground = 0xFFEEEDF4,
     keyBackground = 0xFFFFFFFF,
-    keyText = 0xFF000000,
+    keyText = 0xFF1A1B20,
     modifierKeyBackground = 0xFFDFE1E3,
     modifierKeyText = 0xFF000000,
     enterKeyBackground = 0xFF4E65FF,
@@ -36,13 +36,16 @@ private val YandexLight = ThemeSpec(
     keyCornerRadiusDp = 6,
     keyBorderWidthDp = 0f,
     fontId = "default",
-    // Yandex's board is tall with big letters (overlay vs YWM defaults:
-    // 48dp keys / 42dp number row / 23sp letters). User's Yandex
-    // keyboard_height_multiplier_portrait = 1.5; 1.5x YWM defaults (72dp)
-    // read slightly taller than Yandex side by side, so 68dp.
-    // Theme overrides, so they apply immediately and leave with the theme.
-    keyHeightDp = 68,
-    numberRowHeightDp = 59,
+    // Yandex's board is tall with big letters. User's Yandex
+    // keyboard_height_multiplier_portrait = 1.5; measured window heights
+    // (dumpsys, 2026-12-24): Yandex 618.9dp vs YWM 570.9dp at 68/59, so
+    // keys 76 + number row 66 + 48dp suggest strip closes most of the
+    // 49.4dp gap (editor panel stays 44dp via the preset). Theme
+    // overrides beat the stored global key_height; they apply
+    // immediately and leave with the theme.
+    toolbarHeightDp = 48,
+    keyHeightDp = 76,
+    numberRowHeightDp = 66,
     keyGapScale = 1.15f,
     fontScale = 1.5f,
     hintFontScale = 1.2f,
@@ -80,13 +83,12 @@ val YandexThemes: List<ThemeSpec> = listOf(
         keyCornerRadiusDp = 6,
         keyBorderWidthDp = 0f,
         fontId = "default",
-        // Yandex's board is tall with big letters (overlay vs YWM defaults:
-        // 48dp keys / 42dp number row / 23sp letters). User's Yandex
-        // keyboard_height_multiplier_portrait = 1.5; 1.5x YWM defaults (72dp)
-        // read slightly taller than Yandex side by side, so 68dp.
-        // Theme overrides, so they apply immediately and leave with the theme.
-        keyHeightDp = 68,
-        numberRowHeightDp = 59,
+        // Night colours decoded from the user's Yandex theme:
+        // bg FF000000, text FFFFFFFF, accent FFFF0000 (pure red).
+        // Heights: see the light half — measured 49.4dp window gap.
+        toolbarHeightDp = 48,
+        keyHeightDp = 76,
+        numberRowHeightDp = 66,
         keyGapScale = 1.15f,
         fontScale = 1.5f,
         hintFontScale = 1.2f,
