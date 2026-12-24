@@ -64,6 +64,7 @@ val YandexThemes: List<ThemeSpec> = listOf(
         keyCornerRadiusDp = 6,
         keyBorderWidthDp = 0f,
         fontId = "default",
+        keyOverrides = mapOf("SPACE" to KeyOverride(background = 0xFF000000, text = 0xFFFFFFFF)),
         variants = listOf(YandexLight),
     ),
 )
