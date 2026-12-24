@@ -444,6 +444,11 @@ internal fun GraphicsLayerScope.wordPose(style: SuggestionMotion, p: Float, slot
             scaleX = 0.94f + 0.06f * e
             scaleY = scaleX
             translationY = 1.5f * density * (1f - e)
+            // Samsung Keyboard's strip does the same dissolve with the words
+            // drifting out from the centre slot as they settle; borrow that
+            // drift (side words start 6dp toward the centre) so the swap
+            // reads as one strip rearranging, not three words popping.
+            translationX = (1 - slot.coerceIn(0, 2)) * 6f * density * (1f - e)
         }
     }
 }
