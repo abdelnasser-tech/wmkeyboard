@@ -268,6 +268,19 @@ class KeyboardModeTest {
     }
 
     @Test
+    fun `no default mode forces the symbol row on`() {
+        // The row sits above the numbers; only the global switch (off by
+        // default) or a hand-edited mode may turn it on.
+        for (mode in DefaultKeyboardModes) {
+            assertTrue(mode.id, mode.symbolRowEnabled != true)
+        }
+        assertEquals(
+            setOf("mode_email", "mode_browser", "mode_writing", "mode_coding"),
+            ModesSymbolRowInSeedVersion5,
+        )
+    }
+
+    @Test
     fun `a mode with no bindings never matches automatically`() {
         val manualOnly = listOf(KeyboardMode(id = "manual", name = "Manual"))
         assertNull(resolveKeyboardMode(manualOnly, "com.whatsapp", setOf(ModeField.TEXT), null))

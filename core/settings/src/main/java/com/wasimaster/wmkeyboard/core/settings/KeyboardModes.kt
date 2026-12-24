@@ -717,7 +717,6 @@ val DefaultKeyboardModes: List<KeyboardMode> = listOf(
             ToolbarTool.CLIPBOARD, ToolbarTool.SNIPPETS, ToolbarTool.TEXT_EDIT,
             ToolbarTool.VOICE, ToolbarTool.SYMBOLS,
         ),
-        symbolRowEnabled = true,
         symbolSetIds = listOf(BuiltInSymbolSets.EMAIL_ID, BuiltInSymbolSets.PUNCTUATION_ID),
         fieldKinds = listOf(ModeField.EMAIL),
     ),
@@ -732,7 +731,6 @@ val DefaultKeyboardModes: List<KeyboardMode> = listOf(
             ToolbarTool.CLIPBOARD, ToolbarTool.WEB_SEARCH, ToolbarTool.SNIPPETS,
             ToolbarTool.QR_SCAN, ToolbarTool.VOICE, ToolbarTool.INCOGNITO,
         ),
-        symbolRowEnabled = true,
         symbolSetIds = listOf(BuiltInSymbolSets.WEB_ID),
         fieldKinds = listOf(ModeField.URL),
     ),
@@ -788,7 +786,6 @@ val DefaultKeyboardModes: List<KeyboardMode> = listOf(
             ToolbarTool.AI, ToolbarTool.TEXT_EDIT, ToolbarTool.VOICE, ToolbarTool.EMOJI,
             ToolbarTool.TRACKPAD,
         ),
-        symbolRowEnabled = true,
         symbolSetIds = listOf(BuiltInSymbolSets.PUNCTUATION_ID),
         apps = WritingApps,
         fieldKinds = listOf(ModeField.TEXT),
@@ -804,7 +801,6 @@ val DefaultKeyboardModes: List<KeyboardMode> = listOf(
             ToolbarTool.CURSOR_LEFT, ToolbarTool.CURSOR_RIGHT,
             ToolbarTool.CURSOR_HOME, ToolbarTool.CURSOR_END,
         ),
-        symbolRowEnabled = true,
         symbolSetIds = listOf(BuiltInSymbolSets.CODING_ID, BuiltInSymbolSets.MATH_ID),
         apps = listOf(
             "com.termux",
@@ -835,7 +831,7 @@ enum class ModeEnterAction(val id: String, val editorAction: Int) {
     }
 }
 
-const val CurrentModeSeedVersion: Int = 4
+const val CurrentModeSeedVersion: Int = 5
 
 /**
  * Stored default modes that get `numberRow = true` in seed version 4, when
@@ -844,6 +840,17 @@ const val CurrentModeSeedVersion: Int = 4
  * who set it either way in the mode editor keeps their choice.
  */
 val ModesNumberRowInSeedVersion4: Set<String> = setOf("mode_password")
+
+/**
+ * Stored default modes whose seeded symbol row seed version 5 retires: the
+ * row (punctuation in Writing, and friends) appeared above the numbers
+ * unasked, so the modes go back to inheriting the global Symbol row switch
+ * (off by default). A stored `true` is cleared either way — seeded and
+ * hand-set look the same — but turning it back on in the mode editor sticks,
+ * because the seed only runs once.
+ */
+val ModesSymbolRowInSeedVersion5: Set<String> =
+    setOf("mode_email", "mode_browser", "mode_writing", "mode_coding")
 
 /** Default modes added in seed version 2 (chat and writing). */
 val ModesAddedInSeedVersion2: Set<String> = setOf("mode_chat", "mode_writing")

@@ -10116,6 +10116,10 @@ internal suspend fun SettingsRepository.useTheme(settings: KeyboardSettings, id:
         setSuggestionSlotCount(6)
         setSuggestionTintedSlots(false)
         setNumberRowHints(true)
+        // Yandex never offers a Wikipedia lookup over the suggestions.
+        setSmartChipLookups(false)
+        // Yandex has no symbol strip above the numbers.
+        setSymbolRowEnabled(false)
         setSecondaryLanguages(mapOf("en" to listOf("ar"), "ar" to listOf("en")))
         setGlobeAsEmoji(false)
         // Yandex menu grid first: Alice, Translator, Voice, Clipboard,

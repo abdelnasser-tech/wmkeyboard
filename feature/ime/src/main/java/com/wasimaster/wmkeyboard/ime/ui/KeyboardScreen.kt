@@ -6474,7 +6474,15 @@ private fun RowScope.StripAnswerChips(
                 if (keywordInSlot) {
                     Modifier.weight(1f).padding(horizontal = 4.dp)
                 } else if (keywordChip) {
-                    Modifier.padding(start = 4.dp)
+                    // A lookup chip's label is the whole question
+                    // ("these symbols above" on Wikipedia), so uncapped it
+                    // shoves every word suggestion off the strip. Cap it:
+                    // the words keep the strip, the chip truncates.
+                    if (shownSmart.kind == SmartSuggest.Kind.LOOKUP) {
+                        Modifier.widthIn(max = 200.dp).padding(start = 4.dp)
+                    } else {
+                        Modifier.padding(start = 4.dp)
+                    }
                 } else {
                     Modifier
                         .weight(1f)

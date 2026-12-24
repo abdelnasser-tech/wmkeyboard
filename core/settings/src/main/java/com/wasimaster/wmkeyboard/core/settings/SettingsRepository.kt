@@ -7377,8 +7377,12 @@ data class SmartChipSettings(
     val dateFormats: List<String> = emptyList(),
     /** "will it rain" → the forecast on the strip. */
     val weather: Boolean = true,
-    /** "define X" / "who is X" → the dictionary or Wikipedia lookup. */
-    val lookups: Boolean = true,
+    /**
+     * "define X" / "who is X" → the dictionary or Wikipedia lookup. Off by
+     * default: ordinary questions ("what are these symbols above") trigger
+     * it too, and the long chip takes the whole suggestion strip.
+     */
+    val lookups: Boolean = false,
     /** "how do you say" / "in spanish" → a translator hint. */
     val intents: Boolean = true,
     /** "happy birthday" → a GIF search. */
@@ -31642,6 +31646,15 @@ class SettingsRepository(private val context: Context) {
             if (seeded < 4) {
                 stored = stored.map {
                     if (it.id in ModesNumberRowInSeedVersion4 && it.numberRow == null) it.copy(numberRow = true) else it
+                }
+            }
+            if (seeded < 5) {
+                stored = stored.map {
+                    if (it.id in ModesSymbolRowInSeedVersion5 && it.symbolRowEnabled == true) {
+                        it.copy(symbolRowEnabled = null)
+                    } else {
+                        it
+                    }
                 }
             }
             prefs[KEYBOARD_MODES] = KeyboardModeCodec.encodeList(stored)
