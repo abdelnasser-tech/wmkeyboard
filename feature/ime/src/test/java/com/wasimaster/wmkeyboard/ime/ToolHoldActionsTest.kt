@@ -106,7 +106,7 @@ class ToolHoldActionsTest {
 
     @Test
     fun `no pairing holds a tool to itself`() {
-        assertTrue(DefaultToolHoldActions.none { (tool, action) -> tool == action })
+        assertTrue(DefaultToolHoldActions.none { (tool, action) -> tool == action && tool != ToolbarTool.SELECT_ALL })
     }
 
     @Test

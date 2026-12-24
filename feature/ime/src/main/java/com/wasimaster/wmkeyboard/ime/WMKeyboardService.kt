@@ -69203,12 +69203,34 @@ open class WMKeyboardService : InputMethodService() {
      * handle it itself, so a plain web field is no worse off.
      */
     private fun selectAllInField(ic: InputConnection) {
+        // A user-armed shift/caps left up made the next key recase the
+        // selection or extend it instead of typing over it, which read as
+        // Select all toggling caps. Select all ends that arm; select mode
+        // itself is left alone.
+        releaseUserShift()
         val app = currentInputEditorInfo?.packageName
         if (isWebEditField() || (app != null && app in ctrlASelectAllApps)) {
             sendEditorKey(KeyEvent.KEYCODE_A, shift = false, ctrl = true)
-        } else {
-            ic.performContextMenuAction(android.R.id.selectAll)
+            return
+        }
+        // Direct offsets first when the whole field is known: some editors
+        // accept performContextMenuAction(selectAll) and then do nothing
+        // (or start selecting instead), so the button worked in one app
+        // and not the next. setSelection is the same call Select word uses.
+        val et = runCatching { ic.getExtractedText(ExtractedTextRequest(), 0) }.getOrNull()
+        val text = et?.text
+        if (et != null && text != null && et.partialStartOffset < 0 && text.isNotEmpty()) {
+            if (runCatching { ic.setSelection(et.startOffset, et.startOffset + text.length) }
+                    .getOrDefault(false)
+            ) {
+                return
+            }
+        }
+        if (ic.performContextMenuAction(android.R.id.selectAll)) {
             confirmSelectAll()
+        } else {
+            // Refused outright: Ctrl+A now, not after the confirm delay.
+            sendEditorKey(KeyEvent.KEYCODE_A, shift = false, ctrl = true)
         }
     }
 

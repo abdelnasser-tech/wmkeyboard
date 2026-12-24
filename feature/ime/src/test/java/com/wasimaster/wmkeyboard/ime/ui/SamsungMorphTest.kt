@@ -106,6 +106,16 @@ class SamsungMorphTest {
         assertEquals(1f, SamsungMorph.sub(400f, delayMs = 50f, durMs = 250f), DELTA)
     }
 
+    @Test
+    fun `unrelated words do not morph`() {
+        with(SamsungMorph) {
+            assertTrue(plan("the", "they").worthMorphing())
+            assertTrue(plan("sorry", "sore").worthMorphing())
+            assertFalse(plan("salam", "she").worthMorphing())
+            assertFalse(plan("hello", "thanks").worthMorphing())
+        }
+    }
+
     private companion object {
         const val DELTA = 0.001f
     }

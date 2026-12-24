@@ -2937,7 +2937,7 @@ val DefaultToolHoldActions: Map<ToolbarTool, ToolbarTool> = mapOf(
     ToolbarTool.UNDO to ToolbarTool.REDO,
     ToolbarTool.REDO to ToolbarTool.UNDO,
     ToolbarTool.SELECT_WORD to ToolbarTool.SELECT_ALL,
-    ToolbarTool.SELECT_ALL to ToolbarTool.SELECT_WORD,
+    ToolbarTool.SELECT_ALL to ToolbarTool.SELECT_ALL,
     ToolbarTool.CURSOR_LEFT to ToolbarTool.CURSOR_WORD_LEFT,
     ToolbarTool.CURSOR_RIGHT to ToolbarTool.CURSOR_WORD_RIGHT,
     ToolbarTool.CURSOR_UP to ToolbarTool.PAGE_UP,

@@ -5818,12 +5818,19 @@ internal fun CachedTextLine(
                 }
                 val old = swap.leaving
                 val plan = swap.plan
-                if (morph && fade != null && old != null && plan != null && !plan.fallback &&
-                    morphable(old, line)
+                if (morph && fade != null && old != null && plan != null &&
+                    with(SamsungMorph) { plan.worthMorphing() } && morphable(old, line)
                 ) {
                     with(SamsungMorph) {
                         drawMorph(plan, old, line, color, fade.elapsedMs(swap.run), fade.runDurationMs)
                     }
+                    return@drawBehind
+                }
+                // A Samsung-length clock with no morph to run (fallback,
+                // unrelated words, squeezed fit) must not cross-fade for
+                // 300 ms — old and new ghost over each other. Snap.
+                if (fade != null && fade.runDurationMs > StripWordFade.RAPID_SNAP_MS) {
+                    drawText(line, color = color)
                     return@drawBehind
                 }
                 // The old word leaves about the middle it was centred on.
@@ -7498,7 +7505,7 @@ internal fun RowScope.LatinSuggestionChips(
     fadeWords: Boolean = false,
 ) {
     val kb = LocalKbTheme.current
-    val wordFade = rememberStripWordFade(candidates, fadeWords, alpha)
+    val wordFade = rememberStripWordFade(candidates, fadeWords, alpha, morphing = !scrollable)
     // Appearance › Toolbar › Long words: how a word too long for its slot fits.
     val fitting = LocalTextFitting.current
     // The theme's pill fills (#510): its own colours, or the accent washed thin.

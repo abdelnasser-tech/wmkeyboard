@@ -80,6 +80,15 @@ internal object SamsungMorph {
      */
     private val PlainText = Regex("^[\\p{Latin}ㄱ-ㅎㅏ-ㅣ가-힣ㆍᆢ…\\x00-\\x7F]+$")
 
+    /**
+     * Whether a plan shares enough letters to read as one word becoming
+     * another. Unrelated slot neighbours (reorders, new guesses) morphing
+     * letter-by-letter just looks like flying debris; those snap.
+     */
+    internal fun Plan.worthMorphing(): Boolean =
+        !fallback && (singleSegment ||
+            (indelibles.size >= 2 && indelibles.size * 5 >= min(prev.length, next.length) * 2))
+
     /** Whether [prev] -> [next] may morph at all, before layout gates. */
     internal fun eligible(prev: String, next: String): Boolean =
         prev.isNotEmpty() && next.isNotEmpty() && prev != next &&

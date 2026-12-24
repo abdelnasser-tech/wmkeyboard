@@ -103,6 +103,7 @@ internal fun stripFadeAt(
 internal class StripWordFade {
     private var shown: List<String>? = null
     private val fade = StripFade(1f)
+    private var lastChangeAtMs = 0L
 
     /** The latest change of words. */
     var run = 0
@@ -126,11 +127,19 @@ internal class StripWordFade {
     fun show(words: List<String>, animate: Boolean, baseDurationMs: Int = WORD_FADE_MS): Int {
         if (words == shown) return run
         val first = shown == null
+        val now = System.currentTimeMillis()
+        // Fast typing: a long (Samsung-length) run that is replaced before
+        // it could be read only ghosts — the next key snaps it to a word
+        // never really seen, then morphs out of that. Snap clean instead;
+        // the morph returns once changes slow down.
+        val rapid = !first && baseDurationMs > RAPID_SNAP_MS &&
+            lastChangeAtMs != 0L && now - lastChangeAtMs < RAPID_SNAP_MS
+        lastChangeAtMs = now
         val interruptedEarly = !first && animate && fade.value < 0.5f
         shown = words
         run++
         runDurationMs = SamsungMorph.totalMs(baseDurationMs, interruptedEarly)
-        fade.snapTo(if (first || !animate) 1f else 0f)
+        fade.snapTo(if (first || !animate || rapid) 1f else 0f)
         return run
     }
 
@@ -153,6 +162,9 @@ internal class StripWordFade {
 
         /** Samsung's candidate fade-in: the full 300 ms run (fade-out is 50 ms shorter). */
         const val SAMSUNG_WORD_FADE_MS = 300
+
+        /** Changes closer together than this snap instead of morphing. */
+        const val RAPID_SNAP_MS = 200
     }
 }
 
@@ -167,7 +179,7 @@ internal class StripWordFade {
  * moment, on their way out, though they had been gone since the tools came up.
  */
 @Composable
-internal fun rememberStripWordFade(words: List<String>, enabled: Boolean, rowAlpha: () -> Float): StripWordFade {
+internal fun rememberStripWordFade(words: List<String>, enabled: Boolean, rowAlpha: () -> Float, morphing: Boolean = true): StripWordFade {
     val fade = remember { StripWordFade() }
     val style = LocalKbTheme.current.motion.animations.suggestions
     // A picked motion replaces the fade — except Yandex, whose whole effect
@@ -182,8 +194,12 @@ internal fun rememberStripWordFade(words: List<String>, enabled: Boolean, rowAlp
     // time and the morph derives its own curves from it. Its base follows
     // the speed setting, capped at Samsung's 300 — slower never stretches
     // the morph past what Samsung itself runs.
-    val baseDurationMs = if (style == SuggestionMotion.SAMSUNG) {
+    // The 300 ms clock is the morph's; where no morph runs (a scrolling
+    // strip) it would only overlap old and new words, so use the short fade.
+    val baseDurationMs = if (style == SuggestionMotion.SAMSUNG && morphing) {
         SamsungMorph.baseMs(LocalKbTheme.current.motion.animations.suggestionsSpeed)
+    } else if (style == SuggestionMotion.SAMSUNG) {
+        StripWordFade.WORD_FADE_MS
     } else {
         stripWordFadeMs(style)
     }

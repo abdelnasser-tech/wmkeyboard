@@ -88,6 +88,14 @@ class StripFadeTest {
         assertEquals(1f, fade.progress(run), DELTA)
     }
 
+    @Test
+    fun `rapid long runs snap instead of ghosting`() {
+        val fade = StripWordFade()
+        fade.show(listOf("the"), animate = true, baseDurationMs = 300)
+        val run = fade.show(listOf("they"), animate = true, baseDurationMs = 300)
+        assertEquals(1f, fade.progress(run), DELTA)
+    }
+
     private companion object {
         const val DELTA = 0.001f
     }
