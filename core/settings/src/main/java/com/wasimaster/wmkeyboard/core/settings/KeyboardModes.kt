@@ -75,8 +75,8 @@ enum class BarRow {
  * entry, keeping that user's keyboard exactly as it was.
  */
 val DefaultBarOrder: List<BarRow> = listOf(
-    BarRow.STICKERS, BarRow.EMOJI, BarRow.TOOLS, BarRow.MACROS, BarRow.CLIP_WRITE, BarRow.RECENT, BarRow.TOPBAR,
-    BarRow.SECOND_TOOLBAR, BarRow.SYMBOL, BarRow.DICTIONARY, BarRow.FANCY, BarRow.KEYBOARD,
+    BarRow.STICKERS, BarRow.EMOJI, BarRow.TOOLS, BarRow.MACROS, BarRow.CLIP_WRITE, BarRow.RECENT, BarRow.SECOND_TOOLBAR,
+    BarRow.TOPBAR, BarRow.SYMBOL, BarRow.DICTIONARY, BarRow.FANCY, BarRow.KEYBOARD,
 )
 
 /**

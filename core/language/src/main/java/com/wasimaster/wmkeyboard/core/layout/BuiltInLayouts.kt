@@ -770,7 +770,7 @@ private val qwertyRows = listOf(
     listOf(
         Key("a", longPress = listOf("@", "à", "á", "â", "ä", "å")),
         Key("s", longPress = listOf("#", "ß", "ś")),
-        Key("d", longPress = listOf("$")), Key("f", longPress = listOf("_")),
+        Key("d", longPress = listOf("$")), Key("f", longPress = listOf("%", "_")),
         Key("g", longPress = listOf("&")), Key("h", longPress = listOf("-")),
         Key("j", longPress = listOf("+")), Key("k", longPress = listOf("(")),
         Key("l", longPress = listOf(")")),

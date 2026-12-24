@@ -10066,6 +10066,18 @@ internal suspend fun SettingsRepository.useTheme(settings: KeyboardSettings, id:
     ) {
         setNumberRow(true)
         setSecondToolbar(true)
+        setSecondToolbarTools(
+            com.wasimaster.wmkeyboard.core.settings.DefaultSecondRowTools
+                .map { com.wasimaster.wmkeyboard.core.settings.ToolKey.Builtin(it) },
+        )
+        setBarOrder(
+            com.wasimaster.wmkeyboard.core.settings.sanitizeBarOrder(
+                listOf(
+                    com.wasimaster.wmkeyboard.core.settings.BarRow.SECOND_TOOLBAR,
+                    com.wasimaster.wmkeyboard.core.settings.BarRow.TOPBAR,
+                ) + settings.barOrder,
+            ),
+        )
         setKeyPopup(true)
         setLongPressHints(true)
         // The user's Yandex setup, matched toggle for toggle where YWM has
@@ -10099,15 +10111,9 @@ internal suspend fun SettingsRepository.useTheme(settings: KeyboardSettings, id:
         setEmojiToolbar(true)
         setSuggestionsFirst(true)
         setStripShortcuts(
-            listOf(
-                com.wasimaster.wmkeyboard.core.settings.ToolbarTool.EMOJI,
-                com.wasimaster.wmkeyboard.core.settings.ToolbarTool.VOICE,
-                com.wasimaster.wmkeyboard.core.settings.ToolbarTool.SETTINGS,
-            ),
+            listOf(com.wasimaster.wmkeyboard.core.settings.ToolbarTool.EMOJI),
         )
-        setStripToolAtEnd(com.wasimaster.wmkeyboard.core.settings.ToolbarTool.EMOJI, false)
-        setStripToolAtEnd(com.wasimaster.wmkeyboard.core.settings.ToolbarTool.VOICE, true)
-        setStripToolAtEnd(com.wasimaster.wmkeyboard.core.settings.ToolbarTool.SETTINGS, true)
+        setStripToolAtEnd(com.wasimaster.wmkeyboard.core.settings.ToolbarTool.EMOJI, true)
         updateAnimations {
             it.copy(
                 suggestions = com.wasimaster.wmkeyboard.core.settings.SuggestionMotion.YANDEX,

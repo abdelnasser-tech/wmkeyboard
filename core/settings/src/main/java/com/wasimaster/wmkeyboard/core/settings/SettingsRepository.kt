@@ -2788,8 +2788,9 @@ data class ToolbarBehavior(
  * with the strip cannot keep in reach.
  */
 val DefaultSecondRowTools: List<ToolbarTool> = listOf(
-    ToolbarTool.SELECT_ALL, ToolbarTool.CUT, ToolbarTool.COPY, ToolbarTool.PASTE,
-    ToolbarTool.CURSOR_HOME, ToolbarTool.CURSOR_END, ToolbarTool.UNDO, ToolbarTool.REDO,
+    ToolbarTool.CURSOR_HOME, ToolbarTool.SELECT_MODE, ToolbarTool.CURSOR_UP,
+    ToolbarTool.CURSOR_LEFT, ToolbarTool.SELECT_ALL, ToolbarTool.CURSOR_RIGHT,
+    ToolbarTool.CURSOR_DOWN, ToolbarTool.COPY, ToolbarTool.CLIPBOARD, ToolbarTool.CURSOR_END,
 )
 
 /**
