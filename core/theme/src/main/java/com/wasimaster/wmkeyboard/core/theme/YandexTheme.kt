@@ -37,12 +37,13 @@ private val YandexLight = ThemeSpec(
     keyBorderWidthDp = 0f,
     fontId = "default",
     // Yandex's board is tall with big letters (overlay vs YWM defaults:
-    // 48dp keys / 42dp number row / 23sp letters). +25% height, +35% type.
+    // 48dp keys / 42dp number row / 23sp letters). User's Yandex
+    // keyboard_height_multiplier_portrait = 1.5, applied to YWM defaults.
     // Theme overrides, so they apply immediately and leave with the theme.
-    keyHeightDp = 60,
-    numberRowHeightDp = 53,
+    keyHeightDp = 72,
+    numberRowHeightDp = 63,
     keyGapScale = 1.15f,
-    fontScale = 1.35f,
+    fontScale = 1.5f,
     hintFontScale = 1.2f,
     keyOverrides = mapOf(
         "SYMBOLS" to KeyOverride(label = "#1?"),
@@ -79,12 +80,13 @@ val YandexThemes: List<ThemeSpec> = listOf(
         keyBorderWidthDp = 0f,
         fontId = "default",
         // Yandex's board is tall with big letters (overlay vs YWM defaults:
-        // 48dp keys / 42dp number row / 23sp letters). +25% height, +35% type.
+        // 48dp keys / 42dp number row / 23sp letters). User's Yandex
+    // keyboard_height_multiplier_portrait = 1.5, applied to YWM defaults.
         // Theme overrides, so they apply immediately and leave with the theme.
-        keyHeightDp = 60,
-        numberRowHeightDp = 53,
+        keyHeightDp = 72,
+        numberRowHeightDp = 63,
         keyGapScale = 1.15f,
-        fontScale = 1.35f,
+        fontScale = 1.5f,
         hintFontScale = 1.2f,
         keyOverrides = mapOf(
             "SPACE" to KeyOverride(background = 0xFF000000, text = 0xFFFFFFFF, labelScale = 1.6f),
