@@ -30031,14 +30031,48 @@ open class WMKeyboardService : InputMethodService() {
 
     /**
      * The Samsung Pass tool (YWM Keyboard): Samsung Keyboard hosts Pass as a
-     * signature-gated plugin board, which no third-party keyboard can do, so
-     * this launches the Samsung Pass app itself — autofill package first,
-     * then the Pass app, then the auth framework — and says so when none of
-     * them is on the phone.
+     * signature-gated plugin board, which no third-party keyboard can do, and
+     * Android gives an IME no way to request autofill for another app's field
+     * (AutofillManager.requestAutofill only takes the caller's own views).
+     * The closest real picker is the system autofill flow itself, so:
+     *
+     * 1. Chips already on the strip are Pass's picker — surface them.
+     * 2. Pass not the chosen autofill service: ask Android to make it so
+     *    (ACTION_REQUEST_SET_AUTOFILL_SERVICE), after which its chips arrive
+     *    on login fields like Samsung Keyboard's.
+     * 3. Pass is the service but no chips yet: restart the input view
+     *    (hide + show), which re-runs the autofill request for this field.
+     * 4. Last resort: launch the Pass/Wallet app.
      */
     private fun openSamsungPass() {
+        vibrate()
+        if (_uiState.value.autofillChips.isNotEmpty()) {
+            if (_uiState.value.panel != PanelMode.NONE) onPanelChange(PanelMode.NONE)
+            return
+        }
+        val passAutofill = "com.samsung.android.samsungpassautofill"
+        val installed = runCatching { packageManager.getPackageInfo(passAutofill, 0) }.isSuccess
+        if (installed && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val manager = getSystemService(android.view.autofill.AutofillManager::class.java)
+            val current = manager?.autofillServiceComponentName?.packageName
+            if (current != passAutofill) {
+                val ask = Intent(Settings.ACTION_REQUEST_SET_AUTOFILL_SERVICE)
+                    .setData(Uri.parse("package:$passAutofill"))
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                if (runCatching { startActivity(ask) }.isSuccess) return
+            } else if (currentInputEditorInfo != null) {
+                // Re-run the field's autofill request: the platform rebuilds
+                // it when the input view restarts.
+                hideWithoutSuspending()
+                serviceScope.launch {
+                    delay(250)
+                    showSelf(summonShowFlags())
+                }
+                return
+            }
+        }
         val launch = listOf(
-            "com.samsung.android.samsungpassautofill",
+            passAutofill,
             "com.samsung.android.samsungpass",
             "com.samsung.android.authfw",
             // Samsung Wallet, where Pass lives on newer phones.
@@ -30048,7 +30082,6 @@ open class WMKeyboardService : InputMethodService() {
             Toast.makeText(this, R.string.ime_samsung_pass_missing, Toast.LENGTH_SHORT).show()
             return
         }
-        vibrate()
         runCatching { startActivity(launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
             .onFailure {
                 Toast.makeText(this, R.string.ime_samsung_pass_missing, Toast.LENGTH_SHORT).show()
