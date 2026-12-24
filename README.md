@@ -3,29 +3,22 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/media/banner-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset=".github/media/banner-light.svg">
-  <img alt="YYWM Keyboard" src=".github/media/banner-dark.svg" width="1000">
+  <img alt="YWM Keyboard" src=".github/media/banner-dark.svg" width="1000">
 </picture>
 
 ### Private. Offline. Yours.
 
-**YYWM Keyboard** is a fork of [YWM Keyboard](https://github.com/wasi-master/wmkeyboard) with Yandex and Samsung suggestion animations, a Yandex preset theme, a Samsung Pass tool, and daily upstream sync. Package `com.muse.ywmkeyboard`, arm64-v8a release builds.
+**YWM Keyboard** is a fork of [WM Keyboard](https://github.com/wasi-master/wmkeyboard) with Yandex and Samsung suggestion animations, a Yandex preset theme, a Samsung Pass tool, and daily upstream sync. Package `com.muse.ywmkeyboard`, arm64-v8a release builds.
 
 An open source multilingual Android keyboard with prediction, glide typing, transliteration,
 emoji search and an 89-tool toolbox that all run on the phone and never phone home.
 
-<a href="https://github.com/abdelnasser-tech/wmkeyboard/releases/latest"><img src="https://img.shields.io/github/v/release/abdelnasser-tech/wmkeyboard?style=flat-square&label=Release&color=3DDC84&logo=android&logoColor=white" alt="Latest release"></a>
-<a href="https://github.com/abdelnasser-tech/wmkeyboard/releases"><img src="https://img.shields.io/github/downloads/abdelnasser-tech/wmkeyboard/total?style=flat-square&label=Downloads&color=6C5CE7&logo=rolldown&logoColor=white" alt="Downloads"></a>
 <a href="https://github.com/abdelnasser-tech/wmkeyboard/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/abdelnasser-tech/wmkeyboard/ci.yml?style=flat-square&label=CI&logo=githubactions&logoColor=white" alt="CI"></a>
-<a href="https://wmkeyboard.pages.dev"><img src="https://img.shields.io/badge/Docs-wmkeyboard.pages.dev-F38020?style=flat-square&logo=cloudflarepages&logoColor=white" alt="Docs"></a>
-<a href="https://t.me/wmkeyboard"><img src="https://img.shields.io/badge/Telegram-Join%20Chat-24A1DE?style=flat-square&logo=telegram&logoColor=white" alt="Telegram Group"></a>
-<a href="https://supportkori.com/wasimaster"><img src="https://img.shields.io/badge/SupportKori-Sponsor-FFDD00?style=flat-square&logo=data%3Aimage/svg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNS41IiBmaWxsPSIjRkZERDAwIi8%2BPGNpcmNsZSBjeD0iOC44IiBjeT0iOC4yIiByPSIxLjgiIGZpbGw9IiMxMDE4MjgiLz48Y2lyY2xlIGN4PSIxNS4yIiBjeT0iOC4yIiByPSIxLjgiIGZpbGw9IiMxMDE4MjgiLz48cGF0aCBkPSJNMy40IDkuOGMuMiA1LjUgMy44IDkuMiA4LjYgOS4yczguNC0zLjcgOC42LTkuMmMuMS0uOC0uNi0xLjQtMS40LTEuMy0uOC4xLTEuMy44LTEuNCAxLjUtLjIgMy44LTIuNiA2LjMtNS44IDYuM3MtNS42LTIuNS01LjgtNi4zYy0uMS0uNy0uNi0xLjQtMS40LTEuNS0uOC0uMS0xLjUuNS0xLjQgMS4zeiIgZmlsbD0iIzEwMTgyOCIvPjwvc3ZnPg%3D%3D&labelColor=101828" alt="Sponsor on SupportKori"></a>
 <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-1f6feb?style=flat-square&logo=spdx&logoColor=white" alt="MIT license"></a>
 
-<a href="#install">Install</a> · <a href="#the-tour">Tour</a> · <a href="#languages">Languages</a> · <a href="#privacy">Privacy</a> · <a href="#builds">Builds</a> · <a href="#faq">FAQ</a> · <a href="#build-it-yourself">Build</a> · <a href="https://wmkeyboard.pages.dev"><b>Read the docs</b></a>
-
+<a href="#install">Install</a> · <a href="#the-tour">Tour</a> · <a href="#languages">Languages</a> · <a href="#privacy">Privacy</a> · <a href="#builds">Builds</a> · <a href="#faq">FAQ</a> · <a href="#build-it-yourself">Build</a> · 
 <br>
 
-<a href="https://github.com/abdelnasser-tech/wmkeyboard/releases/latest"><img src="https://cdn.jsdelivr.net/gh/JMcrafter26/badges@main/src/assets/available/github/cozy.svg" alt="Get it on GitHub" height="55"></a>
 
 
 <br>
@@ -250,7 +243,6 @@ dictionary is in every build.
 ## Install
 
 <p>
-<a href="https://github.com/abdelnasser-tech/wmkeyboard/releases/latest"><img src="https://user-images.githubusercontent.com/663460/26973090-f8fdc986-4d14-11e7-995a-e7c5e79ed925.png" alt="Get the APK from GitHub" height="72"></a>
 <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/wasi-master/wmkeyboard"><img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" alt="Get it on Obtainium" height="72"></a>
 </p>
 
@@ -345,7 +337,7 @@ The docs have a [longer FAQ](https://wmkeyboard.pages.dev/start/faq/) and a
 
 ## Documentation
 
-**<a href="https://wmkeyboard.pages.dev">wmkeyboard.pages.dev</a>** is the full manual: pages
+**** is the full manual: pages
 with screenshots, a settings reference for every screen, and a "verify every claim in code" rule
 for the people who write it. The [wiki](https://github.com/wasi-master/wmkeyboard/wiki) mirrors
 the same pages for reading on GitHub.
