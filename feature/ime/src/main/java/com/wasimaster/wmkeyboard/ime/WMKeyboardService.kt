@@ -6433,6 +6433,7 @@ open class WMKeyboardService : InputMethodService() {
             serviceScope.launch { settingsRepository.seedNewDefaultModes() }
             serviceScope.launch { settingsRepository.settleSensitiveClipDefault() }
             serviceScope.launch { settingsRepository.migratePluginTiles() }
+            serviceScope.launch { settingsRepository.migrateYwmStripButtons() }
             // Custom buttons made before they were tools get their place (#1345).
             serviceScope.launch { settingsRepository.placeCustomButtonTools() }
             watchPluginTools()
@@ -7395,6 +7396,7 @@ open class WMKeyboardService : InputMethodService() {
         loadDictionariesAndEmoji()
         serviceScope.launch { settingsRepository.seedNewDefaultModes() }
         serviceScope.launch { settingsRepository.migratePluginTiles() }
+        serviceScope.launch { settingsRepository.migrateYwmStripButtons() }
         serviceScope.launch { settingsRepository.placeCustomButtonTools() }
         watchPluginTools()
         // An enabled-subtype list written before the unlock only lived until

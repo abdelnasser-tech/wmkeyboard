@@ -2814,6 +2814,21 @@ internal fun migratedSecondRowTools(stored: List<ToolKey>): List<ToolKey> =
     if (stored == LegacySecondRowTools) DefaultSecondRowTools.toolKeys() else stored
 
 /**
+ * The strip buttons the Yandex preset used to pin beside the suggestions,
+ * removed at the user's request on 2026-12-24: Clipboard, AI reply and
+ * Translate. The grid and the emoji circle stay.
+ */
+internal val YwmRemovedStripTools: Set<ToolbarTool> = setOf(
+    ToolbarTool.CLIPBOARD,
+    ToolbarTool.AI_REPLY,
+    ToolbarTool.TRANSLATE,
+)
+
+/** [stored] strip buttons with the removed Yandex-preset trio taken out. */
+internal fun ywmStripShortcutsKept(stored: List<ToolbarTool>): List<ToolbarTool> =
+    stored.filterNot { it in YwmRemovedStripTools }
+
+/**
  * What a press and hold on a pinned tool does once the user has changed it
  * from the default. Absent from [ToolbarBehavior.holdActions] means the
  * default; see [holdActionOf].
@@ -15733,6 +15748,8 @@ class SettingsRepository(private val context: Context) {
         /** The single tool #462 stored, before the strip took a list. Read as a one-tool list. */
         private val TOOLBAR_STRIP_SHORTCUT = stringPreferencesKey("toolbar_strip_shortcut")
         private val TOOLBAR_STRIP_SHORTCUTS = stringPreferencesKey("toolbar_strip_shortcuts")
+        /** Set once [migrateYwmStripButtons] has taken the removed trio off the strip. */
+        private val YWM_STRIP_BUTTONS_REMOVED = booleanPreferencesKey("ywm_strip_buttons_removed")
         private val TOOLBAR_STRIP_OWN_SIZE = booleanPreferencesKey("toolbar_strip_own_size")
         private val TOOLBAR_STRIP_TOOL_WIDTH = intPreferencesKey("toolbar_strip_tool_width")
         private val TOOLBAR_STRIP_ICON_SIZE = intPreferencesKey("toolbar_strip_icon_size")
@@ -20207,6 +20224,35 @@ class SettingsRepository(private val context: Context) {
             prefs[TOOLBOX_ORDER] = encodeToolKeys(nextOrder)
             val encoded = encodeCustomButtons(rest)
             if (encoded == null) prefs.remove(CUSTOM_BUTTONS) else prefs[CUSTOM_BUTTONS] = encoded
+        }
+
+    /**
+     * Takes the Clipboard, AI reply and Translate buttons off the suggestion
+     * strip on installs that already stored them (YWM Keyboard, 2026-12-24).
+     * The Yandex preset stopped pinning them in 0.6.9.8, but a preset only
+     * runs when a theme is applied, so an existing install kept drawing the
+     * stored list. One-time, behind a flag, so putting one back in Settings
+     * afterwards sticks. Run on every start, beside [migratePluginTiles].
+     */
+    suspend fun migrateYwmStripButtons() =
+        editPrefs { prefs ->
+            if (prefs[YWM_STRIP_BUTTONS_REMOVED] == true) return@editPrefs
+            readStripShortcuts(prefs)?.let { stored ->
+                val kept = ywmStripShortcutsKept(stored)
+                if (kept != stored) {
+                    prefs[TOOLBAR_STRIP_SHORTCUTS] = kept.joinToString(",") { it.name }
+                }
+                prefs.remove(TOOLBAR_STRIP_SHORTCUT)
+            }
+            prefs[TOOLBAR_STRIP_END_TOOLS]?.let { csv ->
+                val end = csv.split(',')
+                    .mapNotNull { name -> runCatching { ToolbarTool.valueOf(name) }.getOrNull() }
+                val kept = ywmStripShortcutsKept(end)
+                if (kept != end) {
+                    prefs[TOOLBAR_STRIP_END_TOOLS] = kept.joinToString(",") { it.name }
+                }
+            }
+            prefs[YWM_STRIP_BUTTONS_REMOVED] = true
         }
 
     /**

@@ -370,6 +370,7 @@ class MainActivity : FragmentActivity() {
         lifecycleScope.launch { repository.settleSensitiveClipDefault() }
         // Plugin tiles made as custom buttons become tools of their own.
         lifecycleScope.launch { repository.migratePluginTiles() }
+        lifecycleScope.launch { repository.migrateYwmStripButtons() }
         // Custom buttons made before they were tools get their place (#1345),
         // and the screens that name a button as a tool read it from here.
         lifecycleScope.launch { repository.placeCustomButtonTools() }
