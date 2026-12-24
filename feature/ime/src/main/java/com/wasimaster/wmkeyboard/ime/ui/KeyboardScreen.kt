@@ -35050,7 +35050,14 @@ private fun KeyContent(visual: KeyVisual, settings: KeyboardSettings, contentCol
             // On and locked both wear the accent; locked tells itself apart by
             // its own glyph, the filled arrow over a bar. The accent patch it
             // sat on for a while read as a smaller key in poor contrast (#679).
-            val tint = if (visual.iconActive) MaterialTheme.colorScheme.primary else contentColor
+            val accent = MaterialTheme.colorScheme.primary
+            // Accent-on-accent (red shift key, red accent) made caps lock
+            // invisible; fall back to the key's own content colour then.
+            val tint = if (visual.iconActive &&
+                kotlin.math.abs(accent.red - visual.background.red) +
+                kotlin.math.abs(accent.green - visual.background.green) +
+                kotlin.math.abs(accent.blue - visual.background.blue) > 0.35f
+            ) accent else contentColor
             if (namedIcon == null && shiftLabelReplacesIcon(visual.label)) {
                 ShiftKeyLabel(visual, settings, fontScale, tint)
             } else {
@@ -35241,8 +35248,9 @@ private fun KeyContent(visual: KeyVisual, settings: KeyboardSettings, contentCol
                     // puts the name back, so "— %s —" keeps tracking the mode.
                     if (showText) Text(
                         text = visual.spaceText,
-                        fontSize = (11 * fontScale).sp,
-                        color = contentColor.copy(alpha = 0.5f),
+                        fontSize = (11 * (visual.drawnLabelScale() ?: 1f) * fontScale).sp,
+                        color = if (visual.drawnLabelScale() != null) contentColor
+                        else contentColor.copy(alpha = 0.5f),
                         maxLines = 1,
                         softWrap = false,
                         overflow = TextOverflow.Ellipsis,

@@ -10104,9 +10104,26 @@ internal suspend fun SettingsRepository.useTheme(settings: KeyboardSettings, id:
         setTypedEmailSuggestions(true)
         setContactSuggestions(false)
         setSuggestionScrollable(true)
-        setSuggestionMoreArrow(true)
+        setSuggestionMoreArrow(false)
+        setSuggestionSlotCount(3)
+        setSuggestionTintedSlots(false)
+        setNumberRowHints(false)
         setSecondaryLanguages(mapOf("en" to listOf("ar"), "ar" to listOf("en")))
         setGlobeAsEmoji(false)
+        // Yandex menu grid first: Alice, Translator, Voice, Clipboard,
+        // Emoji, Themes, Settings; the rest keep their order after.
+        run {
+            val yandexMenu = listOf(
+                com.wasimaster.wmkeyboard.core.settings.ToolbarTool.AI_REPLY,
+                com.wasimaster.wmkeyboard.core.settings.ToolbarTool.TRANSLATE,
+                com.wasimaster.wmkeyboard.core.settings.ToolbarTool.VOICE,
+                com.wasimaster.wmkeyboard.core.settings.ToolbarTool.CLIPBOARD,
+                com.wasimaster.wmkeyboard.core.settings.ToolbarTool.EMOJI,
+                com.wasimaster.wmkeyboard.core.settings.ToolbarTool.THEMES,
+                com.wasimaster.wmkeyboard.core.settings.ToolbarTool.SETTINGS,
+            ).map { com.wasimaster.wmkeyboard.core.settings.ToolKey.Builtin(it) }
+            setToolboxOrder(yandexMenu + (settings.toolboxOrder - yandexMenu.toSet()))
+        }
         setKeyFontId("default")
         setEmojiToolbar(true)
         setSuggestionsFirst(true)
