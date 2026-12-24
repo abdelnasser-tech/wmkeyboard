@@ -596,4 +596,18 @@ class SnippetStoreTest {
     fun `text without variables is untouched`() {
         assertEquals("plain text", SnippetStore.expand("plain text"))
     }
+
+    @Test fun extraSnippetsExpandAndYieldToRealOnes() {
+        val store = SnippetStore(null)
+        store.add("Real", "real text", trigger = "hai")
+        store.extraSnippets = {
+            listOf(
+                Snippet(id = -1, label = "clip", text = "clip text", trigger = "hai"),
+                Snippet(id = -2, label = "clip2", text = "other text", trigger = "uyi"),
+            )
+        }
+        store.invalidateTriggers()
+        assertEquals("real text", store.matchTrigger("hai")?.text)
+        assertEquals("other text", store.matchTrigger("uyi")?.text)
+    }
 }

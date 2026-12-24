@@ -126,9 +126,24 @@ data class ClipItem(
      * place. Show it through [shownName].
      */
     val name: String = "",
+    /**
+     * Yandex-style shortcut trigger: typing this word + space expands to
+     * [text] (via the snippet trigger index). Empty for none. Setting one
+     * pins the clip (saved), so it never expires.
+     */
+    val shortcut: String = "",
 )
 
 /** [raw], a clip's name as typed, as the clip keeps it: one line, cut to [CLIP_NAME_MAX_LENGTH]. */
+/** [raw] as a clip shortcut: one token of letters/digits/_/-, capped; "" if unusable. */
+fun parseClipShortcut(raw: String): String {
+    val token = raw.trim()
+    if (token.isEmpty() || token.length > CLIP_SHORTCUT_MAX_LENGTH) return ""
+    return if (token.all { it.isLetterOrDigit() || it == '_' || it == '-' }) token else ""
+}
+
+const val CLIP_SHORTCUT_MAX_LENGTH = 32
+
 fun parseClipName(raw: String): String {
     val line = StringBuilder()
     for (c in raw) {
@@ -200,6 +215,7 @@ fun ClipItem.searchHaystack(): String = searchParts().joinToString(" ")
 private fun ClipItem.searchParts(): List<String> = buildList {
     add(text)
     if (name.isNotEmpty()) add(name)
+    if (shortcut.isNotEmpty()) add(shortcut)
     fileName?.let(::add)
     linkPreview?.let { preview ->
         if (!preview.failed) {
@@ -1006,6 +1022,29 @@ class ClipboardStore(
         return true
     }
 
+    /**
+     * Sets [id]'s shortcut trigger (parsed), or clears it when empty.
+     * A shortcut makes the clip saved: it pins. The same shortcut on another
+     * clip moves here, so one trigger never expands two ways.
+     */
+    @Synchronized
+    fun setShortcut(id: Long, raw: String): Boolean {
+        val shortcut = parseClipShortcut(raw)
+        val index = items.indexOfFirst { it.id == id }
+        if (index < 0 || !items[index].kind.isTextual) return false
+        if (items[index].shortcut == shortcut && (shortcut.isEmpty() || items[index].pinned)) return false
+        for (i in items.indices) {
+            if (i != index && shortcut.isNotEmpty() && items[i].shortcut.equals(shortcut, ignoreCase = true)) {
+                items[i] = items[i].copy(shortcut = "")
+            }
+        }
+        items[index] = items[index].copy(
+            shortcut = shortcut,
+            pinned = items[index].pinned || shortcut.isNotEmpty(),
+        )
+        return true
+    }
+
     @Synchronized
     fun setPinned(id: Long, pinned: Boolean) {
         val index = items.indexOfFirst { it.id == id }
@@ -1057,6 +1096,7 @@ class ClipboardStore(
             tags = parseClipTags((item.tags + duplicate?.tags.orEmpty()).joinToString(",")),
             // And its name, when this clip has none.
             name = item.name.ifEmpty { duplicate?.name.orEmpty() },
+            shortcut = item.shortcut.ifEmpty { duplicate?.shortcut.orEmpty() },
             editedAt = now,
         )
         items[index] = edited

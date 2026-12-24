@@ -72,6 +72,7 @@ import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Close
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.ContentCut
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.DragHandle
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.DriveFileRenameOutline
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Keyboard
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.RadioButtonUnchecked
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Reorder
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.ContentPaste
@@ -317,6 +318,8 @@ data class ClipboardPanelActions(
     val onTags: (ClipItem) -> Unit = {},
     /** The hold popup's Name: the editor opens on what this clip is called. */
     val onName: (ClipItem) -> Unit = {},
+    /** The hold popup's Shortcut: the editor opens on this clip's shortcut trigger. */
+    val onShortcut: (ClipItem) -> Unit = {},
     /** A tag already in the history, pressed under the tags editor (#612). */
     val onTagAdd: (String) -> Unit = {},
     /** A text clip's QR code: the QR tool, on the clip's text (#766). */
@@ -4130,6 +4133,9 @@ private fun ClipHoldPopup(
     val onName: (() -> Unit)? = if (hold.picked == null) {
         { onDismiss(); callbacks.actions.onName(item) }
     } else null
+    val onShortcut: (() -> Unit)? = if (hold.picked == null && textual) {
+        { onDismiss(); callbacks.actions.onShortcut(item) }
+    } else null
     val askAi = clipAskAi(item, onDismiss)
     if (fullText) {
         ClipFullTextPopup(
@@ -4156,6 +4162,7 @@ private fun ClipHoldPopup(
                     { onDismiss(); callbacks.actions.onTags(item) }
                 } else null,
                 onName = onName,
+                onShortcut = onShortcut,
                 onQr = if (clipQrable(item) && hold.picked == null) {
                     { onDismiss(); callbacks.actions.onQr(item) }
                 } else null,
@@ -4231,6 +4238,7 @@ private fun ClipHoldPopup(
             { onDismiss(); callbacks.actions.onTags(item) }
         } else null,
         onName = onName,
+        onShortcut = onShortcut,
         onPasteNext = pasteNext,
         onPaste = { onDismiss(); callbacks.onItem(item) },
         onDismiss = onDismiss,
@@ -4312,6 +4320,8 @@ private class ClipTextActions(
     val onTags: (() -> Unit)? = null,
     /** What the clip is called, in the editor. */
     val onName: (() -> Unit)? = null,
+    /** The clip's shortcut trigger, in the editor. */
+    val onShortcut: (() -> Unit)? = null,
     /** The clip as a QR code (#766). */
     val onQr: (() -> Unit)? = null,
     /** The clip searched for on the web, or on Wikipedia (#914). */
@@ -4578,6 +4588,9 @@ private fun ClipTextActionButton(action: ClipHoldAction, item: ClipItem, actions
         }
         ClipHoldAction.NAME -> actions.onName?.let {
             ClipTextActionIcon(Icons.Outlined.DriveFileRenameOutline, stringResource(R.string.ime_clip_name), tint, it)
+        }
+        ClipHoldAction.SHORTCUT -> actions.onShortcut?.let {
+            ClipTextActionIcon(Icons.Outlined.Keyboard, stringResource(R.string.ime_clip_shortcut), tint, it)
         }
         ClipHoldAction.QR -> actions.onQr?.let {
             ClipTextActionIcon(Icons.Outlined.QrCode2, stringResource(R.string.ime_clip_qr), tint, it)
@@ -5362,9 +5375,15 @@ private fun ClipNameText(
     maxLines: Int = 1,
 ) {
     val name = item.shownName
-    if (name.isEmpty()) return
-    val description = stringResource(R.string.ime_clip_name_desc, name)
-    ClipTitleText(name, modifier.clearAndSetSemantics { contentDescription = description }, color, maxLines)
+    // Yandex-style: the shortcut rides on the card as a small chip label.
+    val title = when {
+        name.isNotEmpty() && item.shortcut.isNotEmpty() -> "$name  ·  ${item.shortcut}"
+        name.isNotEmpty() -> name
+        else -> item.shortcut
+    }
+    if (title.isEmpty()) return
+    val description = stringResource(R.string.ime_clip_name_desc, title)
+    ClipTitleText(title, modifier.clearAndSetSemantics { contentDescription = description }, color, maxLines)
 }
 
 /** A clip's name or a note's title, over its body. */
@@ -5584,7 +5603,7 @@ internal fun ClipEditDialog(
     // any clip, and its text unless it has none, or a secret's.
     val clip = state.clipboardItems.firstOrNull { it.id == edit.id }
     // None beside a name, which is one line and done.
-    val switchable = clip != null && !edit.name && (!edit.tags || clip.clipEditable)
+    val switchable = clip != null && !edit.name && !edit.shortcut && (!edit.tags || clip.clipEditable)
     // Saving an empty list takes the tags off (#612), and an empty name the
     // name; an empty clip is never saved.
     val savable = !edit.text || edit.draft.isNotBlank()
@@ -5627,6 +5646,7 @@ internal fun ClipEditDialog(
                                 when {
                                     edit.tags -> R.string.ime_clip_tags_title
                                     edit.name -> R.string.ime_clip_name_title
+                                    edit.shortcut -> R.string.ime_clip_shortcut_title
                                     edit.fresh -> R.string.ime_clip_new_title
                                     else -> R.string.ime_clip_edit_title
                                 },
@@ -5681,6 +5701,7 @@ internal fun ClipEditDialog(
                                 when {
                                     edit.tags -> R.string.ime_clip_tags_placeholder
                                     edit.name -> R.string.ime_clip_name_placeholder
+                                    edit.shortcut -> R.string.ime_clip_shortcut_placeholder
                                     else -> R.string.ime_clip_edit_placeholder
                                 },
                             ),

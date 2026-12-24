@@ -819,4 +819,24 @@ class ClipboardStoreTest {
         val store = ClipboardStore(file, expiryMillis = 0)
         assertEquals(long.length, store.items(now = 2000).single().text.length)
     }
+
+    @Test fun shortcutPinsMovesAndClears() {
+        val store = ClipboardStore(null)
+        val a = store.add("long text a", now = 1000)!!
+        val b = store.add("long text b", now = 2000)!!
+        assertTrue(store.setShortcut(a.id, "hai"))
+        var items = store.items(now = 3000)
+        assertEquals("hai", items.first { it.id == a.id }.shortcut)
+        assertTrue(items.first { it.id == a.id }.pinned)
+        // Same shortcut moves, never doubles.
+        assertTrue(store.setShortcut(b.id, "HAI"))
+        items = store.items(now = 3000)
+        assertEquals("", items.first { it.id == a.id }.shortcut)
+        assertEquals("HAI", items.first { it.id == b.id }.shortcut)
+        // Unusable shortcut clears.
+        assertTrue(store.setShortcut(b.id, "two words!"))
+        assertEquals("", store.items(now = 3000).first { it.id == b.id }.shortcut)
+        assertEquals("hai", parseClipShortcut(" hai "))
+        assertEquals("", parseClipShortcut("a b!"))
+    }
 }

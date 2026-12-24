@@ -1243,6 +1243,8 @@ open class WMKeyboardService : InputMethodService() {
      * pushes while the user is typing.
      */
     private fun saveClipboardSoon() {
+        // Saved-clip shortcuts feed the snippet trigger index; re-read them.
+        if (::snippetStore.isInitialized) snippetStore.invalidateTriggers()
         serviceScope.launch(persistDispatcher) { clipboardStore.save() }
     }
 
@@ -7286,7 +7288,22 @@ open class WMKeyboardService : InputMethodService() {
         }
         publishNotes()
         snippetsFile = store("snippets/snippets.json")
-        snippetStore = SnippetStore(snippetsFile)
+        snippetStore = SnippetStore(snippetsFile).also { store ->
+            // Yandex-style clipboard shortcuts: saved clips with a shortcut
+            // expand on trigger+space through the snippet index.
+            store.extraSnippets = {
+                clipboardStore.items()
+                    .filter { it.shortcut.isNotEmpty() && it.kind.isTextual && !it.sensitive }
+                    .map { clip ->
+                        com.wasimaster.wmkeyboard.core.snippets.Snippet(
+                            id = -clip.id,
+                            label = clip.shownName.ifEmpty { clip.shortcut },
+                            text = clip.text,
+                            trigger = clip.shortcut,
+                        )
+                    }
+            }
+        }
         snippetValues = com.wasimaster.wmkeyboard.core.snippets.SnippetValues(
             store(com.wasimaster.wmkeyboard.core.snippets.SnippetValues.FILE_PATH),
         )
@@ -73457,6 +73474,7 @@ open class WMKeyboardService : InputMethodService() {
         onInsertImages = ::onClipboardInsertImages,
         onTags = ::onClipTagsStart,
         onName = ::onClipNameStart,
+        onShortcut = ::onClipShortcutStart,
         onTagAdd = ::onClipTagAdd,
         onQr = ::onClipboardQr,
         onSearch = ::onClipboardSearch,
@@ -74269,6 +74287,27 @@ open class WMKeyboardService : InputMethodService() {
         }
     }
 
+    /** Opens the editor on [item]'s shortcut trigger; saving pins the clip (saved). */
+    fun onClipShortcutStart(item: com.wasimaster.wmkeyboard.core.clipboard.ClipItem) {
+        if (!isClipboardAccessible() || item.isNote || !item.kind.isTextual || item.sensitive) return
+        val current = clipboardStore.items().firstOrNull { it.id == item.id } ?: return
+        vibrate()
+        _uiState.update {
+            it.copy(
+                clipEdit = ClipEdit(
+                    id = current.id,
+                    original = current.shortcut,
+                    draft = current.shortcut,
+                    shortcut = true,
+                    returnQuery = it.clipboardQuery.takeIf { _ -> it.clipboardSearchActive },
+                ),
+                clipboardSearchActive = false,
+                clipboardQuery = "",
+                panelFocus = null,
+            )
+        }
+    }
+
     /**
      * One of the tags already in the history, pressed under the tags editor
      * (#612): in place of what is typed of the tag at the caret, or in front
@@ -74332,7 +74371,7 @@ open class WMKeyboardService : InputMethodService() {
     fun onClipEditSwitch() {
         if (!isClipboardAccessible()) return
         // A name has no other editor beside it.
-        val edit = _uiState.value.clipEdit?.takeIf { !it.name } ?: return
+        val edit = _uiState.value.clipEdit?.takeIf { !it.name && !it.shortcut } ?: return
         val id = saveClipEdit() ?: return
         val clip = clipboardStore.items().firstOrNull { it.id == id } ?: return
         if (edit.tags) onClipEditStart(clip) else onClipTagsStart(clip)
@@ -74347,7 +74386,9 @@ open class WMKeyboardService : InputMethodService() {
     private fun saveClipEdit(): Long? {
         val edit = _uiState.value.clipEdit ?: return null
         if (!edit.text) {
-            val changed = if (edit.name) {
+            val changed = if (edit.shortcut) {
+                clipboardStore.setShortcut(edit.id, edit.draft)
+            } else if (edit.name) {
                 clipboardStore.setName(edit.id, edit.draft)
             } else {
                 clipboardStore.setTags(edit.id, com.wasimaster.wmkeyboard.core.clipboard.parseClipTags(edit.draft))

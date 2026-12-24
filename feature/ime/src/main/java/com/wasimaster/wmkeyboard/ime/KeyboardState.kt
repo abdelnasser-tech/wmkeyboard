@@ -3263,6 +3263,8 @@ data class ClipEdit(
      * saving it empty takes the name off.
      */
     val name: Boolean = false,
+    /** The editor is editing the clip's shortcut trigger. One token; Enter saves, empty clears. */
+    val shortcut: Boolean = false,
     /**
      * The clipboard search this editor was opened from (#612), to go back
      * to when it closes, saved or not; null when it was not opened from one.
@@ -3275,12 +3277,13 @@ data class ClipEdit(
     val fresh: Boolean = false,
 ) {
     /** The editor is on the clip's text, which is never saved blank and takes line breaks. */
-    val text: Boolean get() = !tags && !name
+    val text: Boolean get() = !tags && !name && !shortcut
 
     /** Whether saving would change anything. Blank never saves a text. */
     val canSave: Boolean get() = when {
         tags -> draft.trim().trimEnd(',').trim() != original
         name -> parseClipName(draft) != original
+        shortcut -> com.wasimaster.wmkeyboard.core.clipboard.parseClipShortcut(draft) != original
         else -> draft.isNotBlank() && draft.trim() != original
     }
 

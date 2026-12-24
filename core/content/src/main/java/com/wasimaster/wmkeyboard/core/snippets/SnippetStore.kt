@@ -845,6 +845,17 @@ class SnippetStore(private val storageFile: File?) {
     @Volatile
     var triggersPaused: Boolean = false
 
+    /**
+     * Extra trigger snippets owned elsewhere (saved clipboard shortcuts),
+     * read when the index is built. Not persisted here. Call
+     * [invalidateTriggers] when they change.
+     */
+    @Volatile
+    var extraSnippets: () -> List<Snippet> = { emptyList() }
+
+    /** Drops the trigger index so [extraSnippets] is re-read. */
+    fun invalidateTriggers() { lookup = null }
+
     private val noTriggers by lazy { SnippetIndex.of(emptyList(), MultiExpandMode.CHIPS_ONLY) }
 
     /**
@@ -1134,8 +1145,12 @@ class SnippetStore(private val storageFile: File?) {
      */
     private fun armed(): List<Snippet> {
         val off = folders.mapNotNullTo(HashSet()) { if (it.enabled) null else it.id }
-        if (off.isEmpty()) return snippets.toList()
-        return snippets.filter { it.folderId !in off }
+        val own = if (off.isEmpty()) snippets.toList() else snippets.filter { it.folderId !in off }
+        val extra = runCatching { extraSnippets() }.getOrDefault(emptyList())
+        // A real snippet's trigger wins over a clipboard shortcut.
+        if (extra.isEmpty()) return own
+        val taken = own.flatMapTo(HashSet()) { it.spellings().map { s -> s.lowercase() } }
+        return own + extra.filter { s -> s.spellings().none { it.lowercase() in taken } }
     }
 
     private fun normalizeTrigger(trigger: String?): String? =

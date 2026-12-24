@@ -9988,6 +9988,9 @@ enum class ClipHoldAction {
      * rest.
      */
     ASK_AI,
+
+    /** The clip's shortcut trigger, in the editor: typing it + space expands the clip. */
+    SHORTCUT,
     ;
 
     companion object {
@@ -10420,7 +10423,7 @@ data class ClipboardSettings(
      * so the clips kept for good are not scrolled past on the way to a fresh
      * copy. Off by default. A search looks through both tabs.
      */
-    val pinnedTabs: Boolean = false,
+    val pinnedTabs: Boolean = true,
     /**
      * Draw a thin accent border around every pinned clip (#371), so a pinned
      * clip reads as one from the whole card and not only from its pin. Off by

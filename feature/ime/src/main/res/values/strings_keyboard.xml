@@ -1177,6 +1177,9 @@
     <string name="ime_clip_name_title">Name this clip</string>
     <string name="ime_clip_name_placeholder">A name for this clip. Save it empty to have none.</string>
     <string name="ime_clip_name_desc">Clip named %1$s</string>
+    <string name="ime_clip_shortcut">Shortcut</string>
+    <string name="ime_clip_shortcut_title">Shortcut for this clip</string>
+    <string name="ime_clip_shortcut_placeholder">Optional. Type this word + space to insert the clip. Save empty for none.</string>
     <!-- The hold popup's action and the clip shortcut button that open the QR code tool on a text clip (#766). -->
     <string name="ime_clip_qr">QR code</string>
     <!-- Clipboard hold menu: search for the clip's text with the web search tool, or on Wikipedia. -->
@@ -1234,10 +1237,10 @@
         <item quantity="other">Delete %1$d unpinned clips? Pinned clips stay.</item>
     </plurals>
     <!-- The two tabs of the clipboard history, when the tabs setting is on. -->
-    <string name="ime_clipboard_tab_unpinned">Unpinned</string>
-    <string name="ime_clipboard_tab_pinned">Pinned</string>
-    <string name="ime_clipboard_tab_unpinned_empty">No unpinned clips.\nNew copies show here.</string>
-    <string name="ime_clipboard_tab_pinned_empty">No pinned clips.\nPin a clip to keep it here.</string>
+    <string name="ime_clipboard_tab_unpinned">Recent</string>
+    <string name="ime_clipboard_tab_pinned">Saved</string>
+    <string name="ime_clipboard_tab_unpinned_empty">No recent clips.\nNew copies show here.</string>
+    <string name="ime_clipboard_tab_pinned_empty">No saved clips.\nPin a clip or give it a shortcut to keep it here.</string>
     <!-- A clip pinned or unpinned while the tabs are on moves to the other tab; this says where it went (#612). -->
     <string name="ime_clip_pinned_notice">Pinned. It is in the Pinned tab now</string>
     <string name="ime_clip_unpinned_notice">Unpinned. It is in the Unpinned tab now</string>

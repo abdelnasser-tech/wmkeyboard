@@ -40870,6 +40870,8 @@ internal fun ClipInfoPopup(
     onTags: (() -> Unit)? = null,
     /** What the clip is called, in the editor. */
     onName: (() -> Unit)? = null,
+    /** The clip's shortcut trigger, in the editor. */
+    onShortcut: (() -> Unit)? = null,
     /** Paste next (#1178): what pastes next, the history left as it is. */
     onPasteNext: (() -> Unit)? = null,
     /** Pastes the clip, as a tap on it does; at the end of the action row (#612). */
@@ -40951,6 +40953,9 @@ internal fun ClipInfoPopup(
                         if (item.shownName.isNotEmpty()) {
                             ClipInfoRow(stringResource(R.string.ime_clip_name), item.shownName, kb.popupText)
                         }
+                        if (item.shortcut.isNotEmpty()) {
+                            ClipInfoRow(stringResource(R.string.ime_clip_shortcut), item.shortcut, kb.popupText)
+                        }
                         ClipInfoRow(
                             stringResource(R.string.ime_clip_info_copied),
                             "$relative\n$exact",
@@ -41013,6 +41018,9 @@ internal fun ClipInfoPopup(
                                         }
                                         com.wasimaster.wmkeyboard.core.settings.ClipHoldAction.NAME -> onName?.let {
                                             ClipTextActionIcon(Icons.Outlined.DriveFileRenameOutline, stringResource(R.string.ime_clip_name), tint, it)
+                                        }
+                                        com.wasimaster.wmkeyboard.core.settings.ClipHoldAction.SHORTCUT -> onShortcut?.let {
+                                            ClipTextActionIcon(Icons.Outlined.Keyboard, stringResource(R.string.ime_clip_shortcut), tint, it)
                                         }
                                         com.wasimaster.wmkeyboard.core.settings.ClipHoldAction.PASTE_NEXT -> onPasteNext?.let {
                                             ClipTextActionIcon(Icons.Outlined.ContentPaste, stringResource(R.string.ime_clip_paste_next), tint, it)
