@@ -99,6 +99,7 @@ import com.wasimaster.wmkeyboard.core.script.LanguageDef
 import com.wasimaster.wmkeyboard.core.script.LanguageRegistry
 import com.wasimaster.wmkeyboard.core.settings.DefaultToolOrder
 import com.wasimaster.wmkeyboard.core.settings.EverythingTools
+import com.wasimaster.wmkeyboard.core.settings.OptInOnlyTools
 import com.wasimaster.wmkeyboard.core.settings.RecommendedTools
 import com.wasimaster.wmkeyboard.core.settings.SettingsRepository
 import com.wasimaster.wmkeyboard.core.settings.ThemeMode
@@ -1257,7 +1258,7 @@ internal fun ToolsPage(
             icon = Icons.Outlined.SelectAll,
             label = stringResource(R.string.onboarding_tools_everything_action),
             modifier = Modifier.weight(1f),
-        ) { scope.launch { repository.setEnabledTools(EverythingTools) } }
+        ) { scope.launch { repository.setEnabledTools(EverythingTools + OptInOnlyTools) } }
     }
     // Most-used-by-most-people first — same order the toolbox itself opens with.
     for (tool in DefaultToolOrder.filter(::isSupportedTool)) {

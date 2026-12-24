@@ -20303,8 +20303,19 @@ class SettingsRepository(private val context: Context) {
     /** Replaces the whole enabled set at once (the onboarding tools page). */
     suspend fun setEnabledTools(enabled: Collection<ToolbarTool>) =
         editPrefs { prefs ->
+            val on = enabled.toSet()
             prefs[DISABLED_TOOLS] =
-                (ToolbarTool.entries - enabled.toSet()).joinToString(",") { it.name }
+                (ToolbarTool.entries - on).joinToString(",") { it.name }
+            // The bundles follow the preset (#1067): a tool whose bundle is
+            // off reads as disabled everywhere, so "Everything" that left
+            // bundles off activated only part of the list.
+            val bundles = Extension.entries
+                .filter { ext -> ext.tools.any { it in on } }
+                .toSet()
+            prefs[EXTENSIONS_ENABLED] = bundles.mapTo(LinkedHashSet()) { it.name }
+            Extension.entries.forEach { ext ->
+                extensionMasterSwitch(ext)?.let { prefs[it] = ext in bundles }
+            }
         }
 
     suspend fun setToolboxOrder(order: List<ToolKey>) =
