@@ -123,12 +123,12 @@ internal object SamsungMorph {
         val sections = mutableListOf<Section>()
         var p = 0
         var n = 0
-        var first = true
+        var firstRun = true
         for ((pr, nr) in runs) {
             if (pr.first > p || nr.first > n) {
-                sections += Section(p, pr.first - 1, n, nr.first - 1, rightAligned = first)
+                sections += Section(p, pr.first - 1, n, nr.first - 1, rightAligned = firstRun)
             }
-            first = false
+            firstRun = false
             p = pr.last + 1
             n = nr.last + 1
         }
