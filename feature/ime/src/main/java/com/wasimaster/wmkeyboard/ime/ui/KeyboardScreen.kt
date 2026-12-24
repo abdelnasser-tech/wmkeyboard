@@ -13542,12 +13542,37 @@ internal fun ToolCircle(
 ) {
     val kb = LocalKbTheme.current
     val shape = kb.toolShape()
+    // Pressed feedback for the bar/strip/editor buttons: the cell around a
+    // non-interactive button owns the gesture, so this only watches the
+    // pointer (Initial pass, never consuming) and lights the button with
+    // the theme's pressed colour while the finger is on it.
+    var pressed by remember { mutableStateOf(false) }
+    val pressObserver = Modifier.pointerInput(Unit) {
+        awaitPointerEventScope {
+            while (true) {
+                val event = awaitPointerEvent(PointerEventPass.Initial)
+                val change = event.changes.firstOrNull()
+                pressed = change != null && change.pressed &&
+                    change.position.x in 0f..size.width.toFloat() &&
+                    change.position.y in 0f..size.height.toFloat()
+            }
+        }
+    }
+    val pressScale by animateFloatAsState(
+        if (pressed && !ghost && !kb.reduceMotion) 0.88f else 1f,
+        animationSpec = if (kb.reduceMotion) snap() else tween(90),
+        label = "toolPress",
+    )
     val restingBackground = when {
         ghost -> kb.toolCircleActive.copy(alpha = 0.22f)
+        pressed -> kb.pressedKey
         active -> kb.toolCircleActive
         kb.toolRadiusDp > 0 -> kb.toolCircle
         else -> Color.Transparent
     }
+    // A bare-icon theme has no resting circle; the press still needs a
+    // shape to light, so it borrows a circle for as long as it lasts.
+    val fillShape = if (pressed && kb.toolRadiusDp == 0) CircleShape else shape
     // Only a morphing button pays for the colour animation; the rest of the
     // bar's buttons (and every grid of them) keep the plain value.
     val background = if (morph) {
@@ -13612,6 +13637,7 @@ internal fun ToolCircle(
         Column(
             modifier = modifier
                 .then(if (labelMaxWidthDp != null) Modifier.widthIn(max = labelMaxWidthDp.dp) else Modifier)
+                .then(pressObserver)
                 .then(click),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
@@ -13622,9 +13648,10 @@ internal fun ToolCircle(
                         width = (if (wide) (kb.toolWidthDp - 8).coerceAtLeast(30) else 30).dp,
                         height = 30.dp,
                     )
-                    .clip(shape)
+                    .graphicsLayer { scaleX = pressScale; scaleY = pressScale }
+                    .clip(fillShape)
                     .then(if (kb.toolRadiusDp > 0) Modifier.frostGlass(kb, shape, FrostSurface.TOOLS) else Modifier)
-                    .background(background, shape)
+                    .background(background, fillShape)
                     .then(outline),
                 contentAlignment = Alignment.Center,
             ) {
@@ -13674,12 +13701,14 @@ internal fun ToolCircle(
                 // never taller than the bar, whose height caps the size.
                 height = (if (wide && !compact && widthDp == null) kb.toolHeightDp else side).dp,
             )
-            .clip(shape)
+            .graphicsLayer { scaleX = pressScale; scaleY = pressScale }
+            .clip(fillShape)
             // Glass under the tool's own fill; a bare-icon theme (radius 0)
             // has no background to be glass.
             .then(if (kb.toolRadiusDp > 0) Modifier.frostGlass(kb, shape, FrostSurface.TOOLS) else Modifier)
-            .background(background, shape)
+            .background(background, fillShape)
             .then(outline)
+            .then(pressObserver)
             .then(click),
         contentAlignment = Alignment.Center,
     ) {
