@@ -54,6 +54,7 @@
     <string name="animations_zoom_pop_label">Zoom pop</string>
     <string name="animations_wobble_label">Wobble</string>
     <string name="animations_slide_wave_label">Slide wave</string>
+    <string name="animations_yandex_label">Yandex fade</string>
     <string name="animations_spring_label">Spring launch</string>
     <string name="animations_domino_label">Domino</string>
     <string name="animations_shockwave_label">Shockwave</string>

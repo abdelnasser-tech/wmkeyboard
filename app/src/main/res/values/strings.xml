@@ -1,8 +1,8 @@
 <resources>
-    <string name="app_name">WM Keyboard</string>
+    <string name="app_name">YWM Keyboard</string>
     <!-- The launcher label when About › Short app name is on (#140). A name,
          not a word, so no language translates it. -->
-    <string name="app_name_short" translatable="false">WMK</string>
+    <string name="app_name_short" translatable="false">YWM</string>
     <!-- Digital Asset Links statement read by Chrome for
          navigator.getInstalledRelatedApps() on the docs site. The site is
          DOCS_URL in AboutScreens.kt; change both together.
@@ -15,10 +15,10 @@
          this app vouching for itself and Chrome reports the app as missing.
          The site file stays where it is; it answers the other direction. -->
     <string name="asset_statements" translatable="false">[{\"relation\": [\"delegate_permission/common.handle_all_urls\"], \"target\": {\"namespace\": \"web\", \"site\": \"https://wmkeyboard.pages.dev\"}}, {\"relation\": [\"delegate_permission/common.handle_all_urls\"], \"target\": {\"namespace\": \"web\", \"site\": \"https://wmkeyboard.app\"}}]</string>
-    <string name="ime_name">WM Keyboard</string>
+    <string name="ime_name">YWM Keyboard</string>
     <!-- Android's name for the keyboard as a spell checker (#511), under the
          system's spell checker setting. -->
-    <string name="spell_checker_name">WM Keyboard spell checker</string>
+    <string name="spell_checker_name">YWM Keyboard spell checker</string>
     <!-- Play's name for the on-demand AI-runtime module (:feature:llm);
          surfaces in Play's download UI and settings. Lives here because a
          dist:title must resolve from the BASE module's resources. -->
@@ -111,7 +111,7 @@
     <string name="touch_mouse_service_description">When the Trackpad tool is in mouse mode and you click, scroll or drag on it, this service touches the screen where the keyboard\'s pointer is: a tap for a click, a long press for a right click, a swipe for a scroll and a held touch for a drag.\n\nThe service does nothing at any other time. It does not read the screen, does not watch what you type and keeps nothing.</string>
     <!-- The single entry that stands in for the five services above, when
          the user picks Privacy › Permissions › One accessibility entry. -->
-    <string name="combined_accessibility_service_label">WM Keyboard</string>
+    <string name="combined_accessibility_service_label">YWM Keyboard</string>
     <string name="combined_accessibility_service_summary">Keeps the keyboard gestures with a screen reader, and lets the floating button, the app launcher and the Trackpad tool use the features listed below</string>
     <string name="combined_accessibility_service_description">This one service does the work of WM Keyboard\'s five separate accessibility services. Each part acts only when you use its feature.\n\n• Gestures: marks the keyboard window to pass touches straight through while a screen reader runs.\n• Ask AI, Look up and Translate the screen: read the text on screen once when you use them on the floating button. Translate the screen sends that text to your Translate services, except the ones on your phone. Password fields are skipped.\n• Split screen: presses Android\'s split screen switch when you open an app in split screen from the app launcher.\n• System buttons: presses a screenshot, Back, Home, recent apps and the other system buttons when you press the tool or floating button action for one.\n• Touch mouse: touches the screen where the Trackpad tool\'s pointer is while you click, scroll or drag in mouse mode.\n\nIt does nothing at any other time, does not watch what you type and keeps nothing. To give the keyboard only some of these powers, turn off One accessibility entry in WM Keyboard\'s Privacy › Permissions.</string>
     <string name="split_screen_helper_service_label">WM Keyboard split screen</string>

@@ -374,6 +374,7 @@ private const val WHOLE_FADE_MS = 145f
 /** How long a word of the strip takes to come in with [style]. */
 internal fun wordMs(style: SuggestionMotion): Int = when (style) {
     SuggestionMotion.OFF -> 0
+    SuggestionMotion.YANDEX -> 200
     SuggestionMotion.BOUNCE -> 300
     SuggestionMotion.WOBBLE -> 310
     SuggestionMotion.WAVE, SuggestionMotion.SHRINK_POP, SuggestionMotion.ZOOM_POP, SuggestionMotion.SLIDE_WAVE -> 290
@@ -433,6 +434,21 @@ internal fun GraphicsLayerScope.wordPose(style: SuggestionMotion, p: Float, slot
             val e = SoftOut.transform(p.coerceIn(0f, 1f))
             alpha = e
             translationX = 10f * density * (1f - e)
+        }
+        SuggestionMotion.YANDEX -> {
+            // Yandex: the 100 ms fade is the strip cross-fade (StripFade,
+            // old words dissolving into new); this pose is the 200 ms
+            // ChangeBounds half — a slight grow from 94% and rise settling
+            // over the whole run. No alpha here, or the fade would double.
+            val e = SoftOut.transform(p.coerceIn(0f, 1f))
+            scaleX = 0.94f + 0.06f * e
+            scaleY = scaleX
+            translationY = 1.5f * density * (1f - e)
+            // Samsung Keyboard's strip does the same dissolve with the words
+            // drifting out from the centre slot as they settle; borrow that
+            // drift (side words start 6dp toward the centre) so the swap
+            // reads as one strip rearranging, not three words popping.
+            translationX = (1 - slot.coerceIn(0, 2)) * 6f * density * (1f - e)
         }
     }
 }
