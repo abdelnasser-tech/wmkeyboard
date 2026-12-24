@@ -1,5 +1,8 @@
 package com.wasimaster.wmkeyboard.ime.ui
 
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.Easing
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
@@ -56,7 +59,7 @@ internal class StripFade(initial: Float) {
      * down. Written inside the frame callback, so each step is drawn by the
      * frame that made it.
      */
-    suspend fun fadeTo(target: Float, durationMs: Int) {
+    suspend fun fadeTo(target: Float, durationMs: Int, easing: Easing = LinearEasing) {
         val from = value
         if (from == target) return
         val touches = KeyTouches.count
@@ -66,7 +69,7 @@ internal class StripFade(initial: Float) {
                 // The first frame already moves: one that repeats the value it
                 // started from is a frame spent on nothing.
                 if (startedAt < 0L) startedAt = now - FIRST_STEP_MS
-                value = stripFadeAt(from, target, now - startedAt, durationMs, KeyTouches.count != touches)
+                value = stripFadeAt(from, target, now - startedAt, durationMs, KeyTouches.count != touches, easing)
             }
         }
     }
@@ -77,11 +80,18 @@ internal class StripFade(initial: Float) {
 }
 
 /** Where a fade [from] one value to [target] is [elapsedMs] in; at its end once [touched]. */
-internal fun stripFadeAt(from: Float, target: Float, elapsedMs: Long, durationMs: Int, touched: Boolean): Float =
+internal fun stripFadeAt(
+    from: Float,
+    target: Float,
+    elapsedMs: Long,
+    durationMs: Int,
+    touched: Boolean,
+    easing: Easing = LinearEasing,
+): Float =
     if (touched || elapsedMs >= durationMs) {
         target
     } else {
-        from + (target - from) * (elapsedMs.coerceAtLeast(0L).toFloat() / durationMs)
+        from + (target - from) * easing.transform(elapsedMs.coerceAtLeast(0L).toFloat() / durationMs)
     }
 
 /**
@@ -117,8 +127,8 @@ internal class StripWordFade {
     /** How far in the words that changed in [changedIn] are, 0 to 1. */
     fun progress(changedIn: Int): Float = if (changedIn == run) fade.value else 1f
 
-    suspend fun play(which: Int, durationMs: Int = WORD_FADE_MS) {
-        if (which == run) fade.fadeTo(1f, durationMs)
+    suspend fun play(which: Int, durationMs: Int = WORD_FADE_MS, easing: Easing = LinearEasing) {
+        if (which == run) fade.fadeTo(1f, durationMs, easing)
     }
 
     companion object {
@@ -128,8 +138,8 @@ internal class StripWordFade {
         /** The Yandex suggestion panel's fade: old words out, new words in, over 100 ms. */
         const val YANDEX_WORD_FADE_MS = 100
 
-        /** Samsung's candidate fade-out: its 300 ms run minus 50 ms. */
-        const val SAMSUNG_WORD_FADE_MS = 250
+        /** Samsung's candidate fade-in: the full 300 ms run (fade-out is 50 ms shorter). */
+        const val SAMSUNG_WORD_FADE_MS = 300
     }
 }
 
@@ -161,6 +171,10 @@ internal fun rememberStripWordFade(words: List<String>, enabled: Boolean, rowAlp
         SuggestionMotion.SAMSUNG -> StripWordFade.SAMSUNG_WORD_FADE_MS
         else -> StripWordFade.WORD_FADE_MS
     }
-    LaunchedEffect(fade, run) { fade.play(run, durationMs) }
+    val easing = if (style == SuggestionMotion.SAMSUNG) SamsungMain else LinearEasing
+    LaunchedEffect(fade, run) { fade.play(run, durationMs, easing) }
     return fade
 }
+
+/** Samsung Keyboard's candidate fade/scale curve, from its renderer. */
+private val SamsungMain = CubicBezierEasing(0.33f, 0f, 0.3f, 1f)

@@ -23,7 +23,7 @@ import com.wasimaster.wmkeyboard.core.theme.keyPressMotionOrNull
  */
 data class AnimationSettings(
     /** How the words of the suggestion strip come in when they change. */
-    val suggestions: SuggestionMotion = SuggestionMotion.YANDEX,
+    val suggestions: SuggestionMotion = SuggestionMotion.SAMSUNG,
     /** How the keys come in when the keyboard opens. One of [OpeningMotions]. */
     val opening: BoardMotion = BoardMotion.OFF,
     /**
@@ -91,15 +91,15 @@ enum class SuggestionMotion {
      * The Yandex Keyboard suggestion motion: every word fades in over the
      * first 100 ms while its bounds settle over 200 ms, all together with no
      * stagger — the Fade 100 ms + ChangeBounds 200 ms its suggestion panel
-     * runs when a banner replaces the words. YWM Keyboard's default.
+     * runs when a banner replaces the words.
      */
     YANDEX,
 
     /**
      * The Samsung Keyboard candidate motion: the old set dissolves into the
-     * new over 250 ms while the words drift out from the centre slot and
-     * settle over 300 ms (its CandidateTextView renderer runs 300 ms, with
-     * the fade-out 50 ms shorter).
+     * new over 300 ms while the words drift out from the centre slot and
+     * settle (its CandidateTextView renderer runs 300 ms, with the fade-out
+     * and slide 50 ms shorter and delayed 50 ms). YWM Keyboard's default.
      */
     SAMSUNG,
 }

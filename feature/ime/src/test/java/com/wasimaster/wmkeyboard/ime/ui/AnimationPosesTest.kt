@@ -137,8 +137,8 @@ class AnimationPosesTest {
     @Test
     fun `nothing is picked to begin with`() {
         val animations = KeyboardSettings().accessibility.animations
-        // YWM Keyboard: the Yandex suggestion motion is the one default pick.
-        assertEquals(SuggestionMotion.YANDEX, animations.suggestions)
+        // YWM Keyboard: the Samsung suggestion motion is the one default pick.
+        assertEquals(SuggestionMotion.SAMSUNG, animations.suggestions)
         assertEquals(BoardMotion.OFF, animations.opening)
         assertEquals(BoardMotion.OFF, animations.layers)
         assertEquals(KeyPopupMotion.OFF, animations.keyPopup)
