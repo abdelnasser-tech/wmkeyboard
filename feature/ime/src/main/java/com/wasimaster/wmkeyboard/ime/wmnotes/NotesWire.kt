@@ -18,7 +18,7 @@ object NotesWire {
     /** Served by WM Notes to any app, asked first. */
     const val API_AUTHORITY = "com.wasimaster.wmnotes.api"
     const val APP_PACKAGE = "com.wasimaster.wmnotes"
-    const val KEYBOARD_PACKAGE = "com.abdelnasser.ywmkeyboard"
+    const val KEYBOARD_PACKAGE = "com.muse.ywmkeyboard"
     /** WM Notes' FileProvider, for pictures it lends the keyboard. */
     const val FILES_AUTHORITY = "com.wasimaster.wmnotes.files"
 

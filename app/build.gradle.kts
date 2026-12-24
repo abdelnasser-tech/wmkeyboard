@@ -300,7 +300,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.abdelnasser.ywmkeyboard"
+        applicationId = "com.muse.ywmkeyboard"
         minSdk = 24
         targetSdk = 36
         // Both from gradle.properties so :core:config stamps the same numbers on
