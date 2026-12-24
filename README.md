@@ -3,19 +3,19 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/media/banner-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset=".github/media/banner-light.svg">
-  <img alt="WM Keyboard" src=".github/media/banner-dark.svg" width="1000">
+  <img alt="YYWM Keyboard" src=".github/media/banner-dark.svg" width="1000">
 </picture>
 
 ### Private. Offline. Yours.
 
+**YYWM Keyboard** is a fork of [YWM Keyboard](https://github.com/wasi-master/wmkeyboard) with Yandex and Samsung suggestion animations, a Yandex preset theme, a Samsung Pass tool, and daily upstream sync. Package `com.muse.ywmkeyboard`, arm64-v8a release builds.
+
 An open source multilingual Android keyboard with prediction, glide typing, transliteration,
 emoji search and an 89-tool toolbox that all run on the phone and never phone home.
 
-<a href="https://github.com/wasi-master/wmkeyboard/releases/latest"><img src="https://img.shields.io/github/v/release/wasi-master/wmkeyboard?style=flat-square&label=Release&color=3DDC84&logo=android&logoColor=white" alt="Latest release"></a>
-<a href="https://play.google.com/store/apps/details?id=com.wasimaster.wmkeyboard"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fwasi-master%2Fwmkeyboard%2Fbadges%2Fplay.json&style=flat-square&logo=googleplay&logoColor=white" alt="Google Play"></a>
-<a href="https://f-droid.org/packages/com.wasimaster.wmkeyboard/"><img src="https://img.shields.io/f-droid/v/com.wasimaster.wmkeyboard?style=flat-square&label=F-Droid&color=1976D2&logo=fdroid&logoColor=white" alt="F-Droid"></a>
-<a href="https://github.com/wasi-master/wmkeyboard/releases"><img src="https://img.shields.io/github/downloads/wasi-master/wmkeyboard/total?style=flat-square&label=Downloads&color=6C5CE7&logo=rolldown&logoColor=white" alt="Downloads"></a>
-<a href="https://github.com/wasi-master/wmkeyboard/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/wasi-master/wmkeyboard/ci.yml?style=flat-square&label=CI&logo=githubactions&logoColor=white" alt="CI"></a>
+<a href="https://github.com/abdelnasser-tech/wmkeyboard/releases/latest"><img src="https://img.shields.io/github/v/release/abdelnasser-tech/wmkeyboard?style=flat-square&label=Release&color=3DDC84&logo=android&logoColor=white" alt="Latest release"></a>
+<a href="https://github.com/abdelnasser-tech/wmkeyboard/releases"><img src="https://img.shields.io/github/downloads/abdelnasser-tech/wmkeyboard/total?style=flat-square&label=Downloads&color=6C5CE7&logo=rolldown&logoColor=white" alt="Downloads"></a>
+<a href="https://github.com/abdelnasser-tech/wmkeyboard/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/abdelnasser-tech/wmkeyboard/ci.yml?style=flat-square&label=CI&logo=githubactions&logoColor=white" alt="CI"></a>
 <a href="https://wmkeyboard.pages.dev"><img src="https://img.shields.io/badge/Docs-wmkeyboard.pages.dev-F38020?style=flat-square&logo=cloudflarepages&logoColor=white" alt="Docs"></a>
 <a href="https://t.me/wmkeyboard"><img src="https://img.shields.io/badge/Telegram-Join%20Chat-24A1DE?style=flat-square&logo=telegram&logoColor=white" alt="Telegram Group"></a>
 <a href="https://supportkori.com/wasimaster"><img src="https://img.shields.io/badge/SupportKori-Sponsor-FFDD00?style=flat-square&logo=data%3Aimage/svg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNS41IiBmaWxsPSIjRkZERDAwIi8%2BPGNpcmNsZSBjeD0iOC44IiBjeT0iOC4yIiByPSIxLjgiIGZpbGw9IiMxMDE4MjgiLz48Y2lyY2xlIGN4PSIxNS4yIiBjeT0iOC4yIiByPSIxLjgiIGZpbGw9IiMxMDE4MjgiLz48cGF0aCBkPSJNMy40IDkuOGMuMiA1LjUgMy44IDkuMiA4LjYgOS4yczguNC0zLjcgOC42LTkuMmMuMS0uOC0uNi0xLjQtMS40LTEuMy0uOC4xLTEuMy44LTEuNCAxLjUtLjIgMy44LTIuNiA2LjMtNS44IDYuM3MtNS42LTIuNS01LjgtNi4zYy0uMS0uNy0uNi0xLjQtMS40LTEuNS0uOC0uMS0xLjUuNS0xLjQgMS4zeiIgZmlsbD0iIzEwMTgyOCIvPjwvc3ZnPg%3D%3D&labelColor=101828" alt="Sponsor on SupportKori"></a>
@@ -25,12 +25,8 @@ emoji search and an 89-tool toolbox that all run on the phone and never phone ho
 
 <br>
 
-<a href="https://play.google.com/store/apps/details?id=com.wasimaster.wmkeyboard"><img src="https://cdn.jsdelivr.net/gh/JMcrafter26/badges@main/src/assets/available/google-play/cozy.svg" alt="Get it on Google Play" height="55"></a>
-<a href="https://f-droid.org/packages/com.wasimaster.wmkeyboard/"><img src="https://cdn.jsdelivr.net/gh/JMcrafter26/badges@main/src/assets/available/f-droid/cozy.svg" alt="Get it on F-Droid" height="55"></a>
-<a href="https://github.com/wasi-master/wmkeyboard/releases/latest"><img src="https://cdn.jsdelivr.net/gh/JMcrafter26/badges@main/src/assets/available/github/cozy.svg" alt="Get it on GitHub" height="55"></a>
+<a href="https://github.com/abdelnasser-tech/wmkeyboard/releases/latest"><img src="https://cdn.jsdelivr.net/gh/JMcrafter26/badges@main/src/assets/available/github/cozy.svg" alt="Get it on GitHub" height="55"></a>
 
-<a href="https://fmhy.net/mobile#keyboard-tools"><img src="https://cdn.jsdelivr.net/gh/JMcrafter26/badges@main/src/assets/available/fmhy/cozy.svg" alt="Featured on FMHY" height="55"></a>
-<a href="https://trendshift.io/repositories/241479?utm_source=repository-badge&amp;utm_medium=badge&amp;utm_campaign=badge-repository-241479"><img src="https://trendshift.io/api/badge/repositories/241479" alt="wasi-master%2Fwmkeyboard | Trendshift" width="250" height="55"></a>
 
 <br>
 
@@ -254,9 +250,7 @@ dictionary is in every build.
 ## Install
 
 <p>
-<a href="https://play.google.com/store/apps/details?id=com.wasimaster.wmkeyboard"><img src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" alt="Get it on Google Play" height="72"></a>
-<a href="https://f-droid.org/packages/com.wasimaster.wmkeyboard/"><img src="https://fdroid.gitlab.io/artwork/badge/get-it-on.png" alt="Get it on F-Droid" height="72"></a>
-<a href="https://github.com/wasi-master/wmkeyboard/releases/latest"><img src="https://user-images.githubusercontent.com/663460/26973090-f8fdc986-4d14-11e7-995a-e7c5e79ed925.png" alt="Get the APK from GitHub" height="72"></a>
+<a href="https://github.com/abdelnasser-tech/wmkeyboard/releases/latest"><img src="https://user-images.githubusercontent.com/663460/26973090-f8fdc986-4d14-11e7-995a-e7c5e79ed925.png" alt="Get the APK from GitHub" height="72"></a>
 <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/wasi-master/wmkeyboard"><img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" alt="Get it on Obtainium" height="72"></a>
 </p>
 
@@ -473,7 +467,7 @@ first for anything larger than a fix so we can agree on the shape of it.
 
 ## Credits
 
-WM Keyboard stands on a lot of open work. The in-app About screen carries the full licence text
+YWM Keyboard stands on a lot of open work. The in-app About screen carries the full licence text
 for each of these, and [`app/src/main/assets/licenses/`](app/src/main/assets/licenses/) holds
 the same files.
 
