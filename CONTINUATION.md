@@ -62,3 +62,6 @@ Goal: 1:1 parity with user's Yandex Keyboard setup + Samsung suggestion animatio
 - Waiting on user: Samsung morph animation verdict (video) on 0.6.9.7; height check vs Yandex overlay (residual ~6dp).
 - Next after .7: "Listen" subtype label fix, onboarding icon, close-clipboard-after-paste, smart dash, About/Site links, upstream-sync cron body update, baseline profile/perf.
 - AH2 chat parallel: 4.1-95 merged, 96 PR CI, round 14 running (auto-scroll, copy timestamps, shell pre-check). AH2 continuation summary also requested for GitHub.
+
+## Update log
+- 2026-12-24 14:51 CST: 0.6.9.7 delivered in YWM chat (run 51661995625, main 6cb6699) + import 62 settings. User rule: update this summary after each update/build. Waiting user verdict: Samsung morph feel, height overlay vs Yandex.
