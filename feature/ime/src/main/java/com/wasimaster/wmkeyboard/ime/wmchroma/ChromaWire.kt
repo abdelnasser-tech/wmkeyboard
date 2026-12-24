@@ -25,7 +25,7 @@ object ChromaWire {
     /** Served by WM Chroma, asked by the keyboard. */
     const val APP_AUTHORITY = "com.wasimaster.wmchroma.keyboard"
     const val APP_PACKAGE = "com.wasimaster.wmchroma"
-    const val KEYBOARD_PACKAGE = "com.wasimaster.wmkeyboard"
+    const val KEYBOARD_PACKAGE = "com.abdelnasser.ywmkeyboard"
     const val PICK_ACTIVITY = "com.wasimaster.wmchroma.ScreenPickActivity"
     const val EXTRA_TOKEN = "com.wasimaster.suite.extra.PICK_TOKEN"
 
