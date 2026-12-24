@@ -165,7 +165,16 @@ fun SuggestionMotionTile(
                     maxLines = 1,
                     softWrap = false,
                     modifier = Modifier.graphicsLayer {
-                        wordPose(style, clock.along(wordMs(style), speed, wordWaitMs(index)), index)
+                        val p = clock.along(wordMs(style), speed, wordWaitMs(style, index))
+                        wordPose(style, p, index)
+                        // Yandex/Samsung fade in the strip cross-fade, which a
+                        // tile has no old word set for; envelope the alpha here
+                        // only, never in wordPose, or the strip fade doubles.
+                        alpha *= when (style) {
+                            SuggestionMotion.YANDEX -> (p * 2f).coerceIn(0f, 1f)
+                            SuggestionMotion.SAMSUNG -> (p * 300f / 250f).coerceIn(0f, 1f)
+                            else -> 1f
+                        }
                     },
                 )
             }

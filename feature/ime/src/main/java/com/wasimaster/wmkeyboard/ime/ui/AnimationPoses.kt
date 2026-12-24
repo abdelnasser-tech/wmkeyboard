@@ -384,6 +384,10 @@ internal fun wordMs(style: SuggestionMotion): Int = when (style) {
 /** How much later the word [slot] places along starts than the first: a moment each, for the first four. */
 internal fun wordWaitMs(slot: Int): Int = slot.coerceIn(0, MAX_WAITING_SLOT) * WORD_STAGGER_MS
 
+/** Yandex and Samsung run every word together; the other styles stagger. */
+internal fun wordWaitMs(style: SuggestionMotion, slot: Int): Int =
+    if (style == SuggestionMotion.YANDEX || style == SuggestionMotion.SAMSUNG) 0 else wordWaitMs(slot)
+
 private const val WORD_STAGGER_MS = 30
 private const val MAX_WAITING_SLOT = 3
 
