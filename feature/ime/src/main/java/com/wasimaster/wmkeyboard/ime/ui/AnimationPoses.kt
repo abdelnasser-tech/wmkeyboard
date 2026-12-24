@@ -436,11 +436,11 @@ internal fun GraphicsLayerScope.wordPose(style: SuggestionMotion, p: Float, slot
             translationX = 10f * density * (1f - e)
         }
         SuggestionMotion.YANDEX -> {
-            // Yandex: fade over the first 100 ms of the 200 ms run, bounds
-            // (a slight grow from 94% and rise) settling over the whole run.
-            val q = p.coerceIn(0f, 1f)
-            alpha = SoftOut.transform((q * 2f).coerceIn(0f, 1f))
-            val e = SoftOut.transform(q)
+            // Yandex: the 100 ms fade is the strip cross-fade (StripFade,
+            // old words dissolving into new); this pose is the 200 ms
+            // ChangeBounds half — a slight grow from 94% and rise settling
+            // over the whole run. No alpha here, or the fade would double.
+            val e = SoftOut.transform(p.coerceIn(0f, 1f))
             scaleX = 0.94f + 0.06f * e
             scaleY = scaleX
             translationY = 1.5f * density * (1f - e)

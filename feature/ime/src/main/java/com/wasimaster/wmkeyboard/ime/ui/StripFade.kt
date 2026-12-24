@@ -117,13 +117,16 @@ internal class StripWordFade {
     /** How far in the words that changed in [changedIn] are, 0 to 1. */
     fun progress(changedIn: Int): Float = if (changedIn == run) fade.value else 1f
 
-    suspend fun play(which: Int) {
-        if (which == run) fade.fadeTo(1f, WORD_FADE_MS)
+    suspend fun play(which: Int, durationMs: Int = WORD_FADE_MS) {
+        if (which == run) fade.fadeTo(1f, durationMs)
     }
 
-    private companion object {
+    companion object {
         /** Four frames at 60 Hz: long enough to soften the swap, over before the next key. */
         const val WORD_FADE_MS = 70
+
+        /** The Yandex suggestion panel's fade: old words out, new words in, over 100 ms. */
+        const val YANDEX_WORD_FADE_MS = 100
     }
 }
 
@@ -140,12 +143,21 @@ internal class StripWordFade {
 @Composable
 internal fun rememberStripWordFade(words: List<String>, enabled: Boolean, rowAlpha: () -> Float): StripWordFade {
     val fade = remember { StripWordFade() }
+    val style = LocalKbTheme.current.motion.animations.suggestions
+    // A picked motion replaces the fade — except Yandex, whose whole effect
+    // is this cross-fade (old set dissolving into the new) plus the bounds
+    // settle in its word pose, so the fade stays and runs at Yandex's 100 ms.
     val animate = enabled && !stripFadesCut() &&
-        LocalKbTheme.current.motion.animations.suggestions == SuggestionMotion.OFF &&
+        (style == SuggestionMotion.OFF || style == SuggestionMotion.YANDEX) &&
         // Unobserved: the row's own fade moves it every frame, and none of
         // those is a reason to compose the strip again.
         Snapshot.withoutReadObservation { rowAlpha() } > 0f
     val run = fade.show(words, animate)
-    LaunchedEffect(fade, run) { fade.play(run) }
+    val durationMs = if (style == SuggestionMotion.YANDEX) {
+        StripWordFade.YANDEX_WORD_FADE_MS
+    } else {
+        StripWordFade.WORD_FADE_MS
+    }
+    LaunchedEffect(fade, run) { fade.play(run, durationMs) }
     return fade
 }
