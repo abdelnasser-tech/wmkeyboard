@@ -10105,9 +10105,9 @@ internal suspend fun SettingsRepository.useTheme(settings: KeyboardSettings, id:
         setContactSuggestions(false)
         setSuggestionScrollable(true)
         setSuggestionMoreArrow(false)
-        setSuggestionSlotCount(3)
+        setSuggestionSlotCount(6)
         setSuggestionTintedSlots(false)
-        setNumberRowHints(false)
+        setNumberRowHints(true)
         setSecondaryLanguages(mapOf("en" to listOf("ar"), "ar" to listOf("en")))
         setGlobeAsEmoji(false)
         // Yandex menu grid first: Alice, Translator, Voice, Clipboard,
