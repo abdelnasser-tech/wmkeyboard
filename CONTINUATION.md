@@ -65,3 +65,4 @@ Goal: 1:1 parity with user's Yandex Keyboard setup + Samsung suggestion animatio
 
 ## Update log
 - 2026-12-24 14:51 CST: 0.6.9.7 delivered in YWM chat (run 51661995625, main 6cb6699) + import 62 settings. User rule: update this summary after each update/build. Waiting user verdict: Samsung morph feel, height overlay vs Yandex.
+- 2026-12-24 14:53 CST: user removed strip Clipboard/Alice/Translator buttons (keep grid + emoji); preset + import updated (import now 63 settings, `toolbar_strip_shortcuts=EMOJI`). Editor Paste: tap pastes latest, long-press opens clipboard panel — already the default pairing (`DefaultToolHoldActions` PASTE->CLIPBOARD, runs on lift via `runToolFromHold`), now also pinned in preset (`setToolHoldAction`) and import (`toolbar_hold_actions=PASTE=CLIPBOARD`) so a stored override can't break it. Not yet built/delivered; next build bumps to 0.6.9.8, re-import needed for existing install.

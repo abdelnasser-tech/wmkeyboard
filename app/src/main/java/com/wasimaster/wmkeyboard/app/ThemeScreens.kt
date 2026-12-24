@@ -10155,22 +10155,24 @@ internal suspend fun SettingsRepository.useTheme(settings: KeyboardSettings, id:
         setKeyFontId("default")
         setEmojiToolbar(true)
         setSuggestionsFirst(true)
-        // Yandex's strip: a pill at the start — Clipboard, Alice,
-        // Translator, then the grid (the toolbox button) — words in the
-        // middle, emoji in its own circle at the end. No chevron: the
-        // pill's grid is the way to the tools, as on Yandex.
+        // The strip: just the grid (the toolbox button) in its pill at
+        // the start, words in the middle, emoji in its own circle at the
+        // end. No Clipboard/Alice/Translator buttons (user removed them
+        // 2026-12-24) and no chevron: the grid is the way to the tools.
+        // The clipboard lives on the editor panel instead: tap Paste
+        // pastes the latest clip, holding Paste opens the clipboard.
         setStripShortcuts(
             listOf(
-                com.wasimaster.wmkeyboard.core.settings.ToolbarTool.CLIPBOARD,
-                com.wasimaster.wmkeyboard.core.settings.ToolbarTool.AI_REPLY,
-                com.wasimaster.wmkeyboard.core.settings.ToolbarTool.TRANSLATE,
                 com.wasimaster.wmkeyboard.core.settings.ToolbarTool.EMOJI,
             ),
         )
-        setStripToolAtEnd(com.wasimaster.wmkeyboard.core.settings.ToolbarTool.CLIPBOARD, false)
-        setStripToolAtEnd(com.wasimaster.wmkeyboard.core.settings.ToolbarTool.AI_REPLY, false)
-        setStripToolAtEnd(com.wasimaster.wmkeyboard.core.settings.ToolbarTool.TRANSLATE, false)
         setStripToolAtEnd(com.wasimaster.wmkeyboard.core.settings.ToolbarTool.EMOJI, true)
+        setToolHoldAction(
+            com.wasimaster.wmkeyboard.core.settings.ToolbarTool.PASTE,
+            com.wasimaster.wmkeyboard.core.settings.ToolHoldAction.Run(
+                com.wasimaster.wmkeyboard.core.settings.ToolbarTool.CLIPBOARD,
+            ),
+        )
         setStripToolbox(true)
         setStripToolboxAtEnd(false)
         setToolbarToolsArrow(false)
