@@ -4733,7 +4733,7 @@ data class KeyboardSettings(
     val language: LanguageDef = LanguageRegistry.byId("en"),
     /** The script [language] writes in — direction, letter-case, composer, font. */
     val script: ScriptDef = ScriptRegistry[ScriptId.LATIN],
-    val themeMode: ThemeMode = ThemeMode.SYSTEM,
+    val themeMode: ThemeMode = ThemeMode.DARK,
     /**
      * Whether the Default theme and the settings app take their palette from
      * the wallpaper (Material You) instead of the app's own.
