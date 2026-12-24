@@ -277,12 +277,14 @@ object IconDefaults {
         ToolbarTool.PAGE_DOWN -> Icons.Outlined.KeyboardDoubleArrowDown
         ToolbarTool.SELECT_WORD -> Icons.Outlined.HighlightAlt
         ToolbarTool.SELECT_LINE -> Icons.Outlined.ViewHeadline
-        // Not Outlined.SelectAll, which Selection mode already draws: the two
-        // sit side by side in the same toolbox group, so they cannot share a
-        // glyph. This is the text box with handles.
-        ToolbarTool.SELECT_ALL -> Icons.Outlined.FormatShapes
+        // Select all wears the SelectAll glyph its name promises. Selection
+        // mode used to, and in the editor row (mode second, all fifth) that
+        // read as Select all: taps toggled the mode, a double tap selected
+        // the word, and Select all looked broken. The mode gets the text
+        // box with handles instead.
+        ToolbarTool.SELECT_ALL -> Icons.Outlined.SelectAll
         ToolbarTool.CLEAR_FIELD -> Icons.Outlined.DeleteSweep
-        ToolbarTool.SELECT_MODE -> Icons.Outlined.SelectAll
+        ToolbarTool.SELECT_MODE -> Icons.Outlined.FormatShapes
         ToolbarTool.COPY -> Icons.Outlined.ContentCopy
         ToolbarTool.CUT -> Icons.Outlined.ContentCut
         ToolbarTool.PASTE -> Icons.Outlined.ContentPaste

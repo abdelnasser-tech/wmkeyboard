@@ -5818,18 +5818,17 @@ internal fun CachedTextLine(
                 }
                 val old = swap.leaving
                 val plan = swap.plan
-                if (morph && fade != null && old != null && plan != null &&
-                    with(SamsungMorph) { plan.worthMorphing() } && morphable(old, line)
-                ) {
+                if (morph && fade != null && old != null && plan != null && morphable(old, line)) {
                     with(SamsungMorph) {
                         drawMorph(plan, old, line, color, fade.elapsedMs(swap.run), fade.runDurationMs)
                     }
                     return@drawBehind
                 }
-                // A Samsung-length clock with no morph to run (fallback,
-                // unrelated words, squeezed fit) must not cross-fade for
-                // 300 ms — old and new ghost over each other. Snap.
-                if (fade != null && fade.runDurationMs > StripWordFade.RAPID_SNAP_MS) {
+                // A Samsung-length clock with no morph to run (a slot past
+                // the first three, a squeezed or over-long word) swaps
+                // instantly, as Samsung binds those slots; it must not
+                // cross-fade for 300 ms and ghost old over new.
+                if (fade != null && fade.runDurationMs > StripWordFade.YANDEX_WORD_FADE_MS) {
                     drawText(line, color = color)
                     return@drawBehind
                 }
@@ -5867,11 +5866,13 @@ private class LineSwap {
 /**
  * Whether two layouts may morph character by character: plain text with no
  * spans (a glide expansion label or rank mark is not one word), neither
- * ellipsized, so a character's bounding box is that character.
+ * ellipsized, so a character's bounding box is that character, and both
+ * under Samsung's 20-character renderer limit.
  */
 private fun morphable(old: TextLayoutResult, new: TextLayoutResult): Boolean =
     old.layoutInput.text.spanStyles.isEmpty() &&
         new.layoutInput.text.spanStyles.isEmpty() &&
+        old.layoutInput.text.length < 20 && new.layoutInput.text.length < 20 &&
         !old.isLineEllipsized(0) && !new.isLineEllipsized(0)
 
 /** Names of the two Chinese scripts that, as a candidate, bring up the 繁 button (#962). */
@@ -7505,7 +7506,7 @@ internal fun RowScope.LatinSuggestionChips(
     fadeWords: Boolean = false,
 ) {
     val kb = LocalKbTheme.current
-    val wordFade = rememberStripWordFade(candidates, fadeWords, alpha, morphing = !scrollable)
+    val wordFade = rememberStripWordFade(candidates, fadeWords, alpha)
     // Appearance › Toolbar › Long words: how a word too long for its slot fits.
     val fitting = LocalTextFitting.current
     // The theme's pill fills (#510): its own colours, or the accent washed thin.
@@ -7958,9 +7959,10 @@ internal fun RowScope.LatinSuggestionChips(
                         SuggestionOverflow.END -> TextOverflow.Ellipsis
                     },
                     fade = wordFade,
-                    // Samsung morphs inside a fixed slot; a scrolling strip
-                    // has no fixed centre to slide about, so it cross-fades.
-                    morph = samsungStrip && !scrollable && fit.fontScale == 1f && !fit.condensed,
+                    // Samsung's renderer animates only the first three
+                    // slots, scrolling strip included; the rest swap
+                    // instantly. A squeezed fit has no true char boxes.
+                    morph = samsungStrip && index < 3 && fit.fontScale == 1f && !fit.condensed,
                 )
             }
         }
@@ -22621,7 +22623,7 @@ internal fun keyVisual(
         // A bracket key draws its own glyph on a right-to-left board too, and
         // types the character that shows as that glyph there (#689, #1683):
         // see the service's keyOutput.
-        label = displayLabel(key, state),
+        label = override?.label?.takeIf { it.isNotBlank() } ?: displayLabel(key, state),
         spoken = spokenLabel(key, state),
         latch = latch,
         background = background,

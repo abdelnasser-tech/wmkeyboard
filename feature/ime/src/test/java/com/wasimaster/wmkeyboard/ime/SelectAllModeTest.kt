@@ -1,7 +1,11 @@
 package com.wasimaster.wmkeyboard.ime
 
+import android.os.Looper
 import android.text.InputType
+import android.view.KeyEvent
 import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.ExtractedText
+import android.view.inputmethod.ExtractedTextRequest
 import com.wasimaster.wmkeyboard.core.layout.ClipboardKeyAction
 import com.wasimaster.wmkeyboard.core.settings.SettingsRepository
 import com.wasimaster.wmkeyboard.core.settings.TextEditAction
@@ -12,6 +16,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
+import java.time.Duration
 
 /**
  * #40: Select all, from Ctrl+A, a held A or Cmd+A as from the panel's key,
@@ -33,6 +39,42 @@ class SelectAllModeTest {
     private fun keyboard(state: KeyboardUiState = glideReadyState()): Pair<GlideKeyboard, MenuEditor> {
         val editor = MenuEditor()
         return glideKeyboard(state = state, editor = editor).first to editor
+    }
+
+    /**
+     * An editor that hands over its whole text, so Select all takes the
+     * direct setSelection path. [honours] false answers true and selects
+     * nothing, the editor the confirm check exists for.
+     */
+    private class DirectEditor(private val honours: Boolean) :
+        RecordingEditor(initial = "hello there") {
+        val selections = mutableListOf<Pair<Int, Int>>()
+        val menu = mutableListOf<Int>()
+
+        override fun getExtractedText(request: ExtractedTextRequest?, flags: Int): ExtractedText =
+            ExtractedText().also {
+                it.text = "hello there"
+                it.startOffset = 0
+                it.partialStartOffset = -1
+                it.partialEndOffset = -1
+                it.selectionStart = 11
+                it.selectionEnd = 11
+            }
+
+        override fun setSelection(start: Int, end: Int): Boolean {
+            selections += start to end
+            return true
+        }
+
+        override fun getTextBeforeCursor(n: Int, flags: Int): CharSequence =
+            if (honours) "" else "e"
+
+        override fun getTextAfterCursor(n: Int, flags: Int): CharSequence = ""
+
+        override fun performContextMenuAction(id: Int): Boolean {
+            menu += id
+            return true
+        }
     }
 
     /** A keyboard that can be shown for a field, as [onStartInputView] needs. */
@@ -85,5 +127,44 @@ class SelectAllModeTest {
         service.onStartInputView(field(), true)
         assertTrue(service.uiState.value.textEditSelecting)
         assertTrue(service.uiState.value.selectionMode)
+    }
+
+    @Test
+    fun `select all sets the whole field directly when the editor hands it over`() {
+        val editor = DirectEditor(honours = true)
+        val service = glideKeyboard(editor = editor).first
+        service.onTextEdit(TextEditAction.SELECT_ALL, haptic = false)
+        assertEquals(listOf(0 to 11), editor.selections)
+        assertTrue(editor.menu.isEmpty())
+        // The confirm check passes: nothing left outside the selection, so
+        // no Ctrl+A follows.
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(300))
+        assertFalse(editor.keys.contains(KeyEvent.KEYCODE_A))
+    }
+
+    @Test
+    fun `an editor that ignores setSelection still gets Ctrl+A`() {
+        val editor = DirectEditor(honours = false)
+        val service = glideKeyboard(editor = editor).first
+        service.onTextEdit(TextEditAction.SELECT_ALL, haptic = false)
+        assertEquals(listOf(0 to 11), editor.selections)
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(300))
+        assertTrue(editor.keys.contains(KeyEvent.KEYCODE_A))
+    }
+
+    @Test
+    fun `select all wears the select-all glyph, not selection mode`() {
+        // The editor row puts mode second and all fifth; when mode wore
+        // this glyph, taps on it read as a broken Select all.
+        assertEquals(
+            "Outlined.SelectAll",
+            com.wasimaster.wmkeyboard.ime.ui.IconDefaults.forTool(
+                com.wasimaster.wmkeyboard.core.settings.ToolbarTool.SELECT_ALL).name,
+        )
+        assertEquals(
+            "Outlined.FormatShapes",
+            com.wasimaster.wmkeyboard.ime.ui.IconDefaults.forTool(
+                com.wasimaster.wmkeyboard.core.settings.ToolbarTool.SELECT_MODE).name,
+        )
     }
 }

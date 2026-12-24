@@ -36,6 +36,10 @@ private val YandexLight = ThemeSpec(
     keyCornerRadiusDp = 6,
     keyBorderWidthDp = 0f,
     fontId = "default",
+    keyOverrides = mapOf(
+        "SYMBOLS" to KeyOverride(label = "#1?"),
+        "SYMBOLS_MORE" to KeyOverride(label = "=\\<"),
+    ),
 )
 
 val YandexThemes: List<ThemeSpec> = listOf(
@@ -66,7 +70,11 @@ val YandexThemes: List<ThemeSpec> = listOf(
         keyCornerRadiusDp = 6,
         keyBorderWidthDp = 0f,
         fontId = "default",
-        keyOverrides = mapOf("SPACE" to KeyOverride(background = 0xFF000000, text = 0xFFFFFFFF, labelScale = 1.6f)),
+        keyOverrides = mapOf(
+            "SPACE" to KeyOverride(background = 0xFF000000, text = 0xFFFFFFFF, labelScale = 1.6f),
+            "SYMBOLS" to KeyOverride(label = "#1?"),
+            "SYMBOLS_MORE" to KeyOverride(label = "=\\<"),
+        ),
         variants = listOf(YandexLight),
     ),
 )

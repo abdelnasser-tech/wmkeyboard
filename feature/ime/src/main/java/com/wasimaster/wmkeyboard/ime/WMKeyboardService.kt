@@ -27961,6 +27961,13 @@ open class WMKeyboardService : InputMethodService() {
         if (state.composer.isTransliterating || state.composer.isConversion || state.layouts.ambiguousKeys) return null
         val head = suggestions.first()
         if (head.equals(typed, ignoreCase = true) || head.any { it.isWhitespace() } || '@' in head) return null
+        // A secondary language's word must not replace a word typed in
+        // another script: with EN+AR paired, an Arabic strip head once
+        // stood ready to swallow an English typo whole.
+        fun scriptOf(text: String) = text.firstOrNull { it.isLetter() }
+            ?.let { Character.UnicodeScript.of(it.code) }
+        val typedScript = scriptOf(typed)
+        if (typedScript != null && scriptOf(head) != typedScript) return null
         if (EmojiGraphemes.isEmojiOnly(head)) return null
         val engine = suggestionEngine ?: return null
         if (engine.isKnownWord(typed) || engine.keepsOldSpelling(typed)) return null
@@ -69270,9 +69277,19 @@ open class WMKeyboardService : InputMethodService() {
         val et = runCatching { ic.getExtractedText(ExtractedTextRequest(), 0) }.getOrNull()
         val text = et?.text
         if (et != null && text != null && et.partialStartOffset < 0 && text.isNotEmpty()) {
-            if (runCatching { ic.setSelection(et.startOffset, et.startOffset + text.length) }
-                    .getOrDefault(false)
-            ) {
+            val start = et.startOffset
+            val end = start + text.length
+            if (runCatching { ic.setSelection(start, end) }.getOrDefault(false)) {
+                // Record it like selectWholeField does: until the editor's
+                // echo lands, the cached caret still said "collapsed at the
+                // end", and paths reading it (auto-capitalize, suggestions)
+                // acted on a caret that no longer existed.
+                expectedSelStart = start
+                expectedSelEnd = end
+                // And verify it, the same check the menu action gets: an
+                // editor can answer setSelection true and select nothing,
+                // which left no fallback at all on this path.
+                confirmSelectAll()
                 return
             }
         }
@@ -77570,6 +77587,24 @@ open class WMKeyboardService : InputMethodService() {
         if (state.shiftPressedByUser && expectedSelStart >= 0 && expectedSelEnd >= 0 &&
             expectedSelStart != expectedSelEnd
         ) {
+            return
+        }
+        // A range selection is not a caret, and getCursorCapsMode answers
+        // for its start: select all in a one-word field reported a sentence
+        // start and the whole board flipped to capitals, which read as
+        // Select all toggling caps. While a range is live the auto shift
+        // stands down instead of arming; a user shift and caps lock above
+        // are untouched.
+        if (expectedSelStart >= 0 && expectedSelEnd >= 0 && expectedSelStart != expectedSelEnd) {
+            if (state.shiftState == ShiftState.ON && !state.shiftPressedByUser) {
+                _uiState.update {
+                    if (it.shiftState == ShiftState.ON && !it.shiftPressedByUser) {
+                        it.copy(shiftState = ShiftState.OFF)
+                    } else {
+                        it
+                    }
+                }
+            }
             return
         }
         // [caretAfterLetter]: the caller has seen a letter right before the

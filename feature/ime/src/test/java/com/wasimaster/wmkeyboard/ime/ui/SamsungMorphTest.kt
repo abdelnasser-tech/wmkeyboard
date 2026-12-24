@@ -9,10 +9,12 @@ import org.junit.Test
 class SamsungMorphTest {
 
     @Test
-    fun `growth at the end is a single segment`() {
+    fun `growth at the end is not single segment`() {
+        // Samsung's gate: an append cascades multi-section; only a prepend
+        // or a suffix delete takes the single-segment regime.
         val plan = SamsungMorph.plan("the", "they")
         assertFalse(plan.fallback)
-        assertTrue(plan.singleSegment)
+        assertFalse(plan.singleSegment)
         assertEquals(listOf(0 to 0, 1 to 1, 2 to 2), plan.indelibles.map { it.prev to it.next })
         assertEquals(1, plan.sections.size)
         assertEquals(0, plan.sections[0].prevLen)
@@ -25,6 +27,8 @@ class SamsungMorphTest {
         assertTrue(plan.singleSegment)
         assertEquals(1, plan.sections[0].prevLen)
         assertEquals(0, plan.sections[0].nextLen)
+        assertTrue(SamsungMorph.plan("abc", "xabc").singleSegment)
+        assertFalse(SamsungMorph.plan("hell", "hello").singleSegment)
     }
 
     @Test
@@ -80,7 +84,9 @@ class SamsungMorphTest {
             val lastEnd = (len - 1) * charMs * 0.3f + charMs
             assertTrue("len $len ends at $lastEnd", lastEnd <= total + 0.01f)
         }
-        assertEquals(300f / 1.9f, SamsungMorph.charMs(300f, 3, 3), DELTA)
+        // Samsung truncates jMin: 300 / 1.9 = 157.89 -> 157.
+        assertEquals(157f, SamsungMorph.charMs(300f, 3, 3), DELTA)
+        assertEquals(230f, SamsungMorph.charMs(300f, 1, 1), DELTA)
     }
 
     @Test
@@ -107,13 +113,26 @@ class SamsungMorphTest {
     }
 
     @Test
-    fun `unrelated words do not morph`() {
-        with(SamsungMorph) {
-            assertTrue(plan("the", "they").worthMorphing())
-            assertTrue(plan("sorry", "sore").worthMorphing())
-            assertFalse(plan("salam", "she").worthMorphing())
-            assertFalse(plan("hello", "thanks").worthMorphing())
-        }
+    fun `unrelated words still morph as one section`() {
+        // Samsung has no similarity gate: no shared letters is one
+        // whole-word section cascading per character.
+        val plan = SamsungMorph.plan("hello", "thanks")
+        assertFalse(plan.fallback)
+        assertEquals(1, plan.sections.size)
+    }
+
+    @Test
+    fun `fallback sides are whole-word only when complex empty or far apart`() {
+        val emoji = SamsungMorph.plan("win", "🏆")
+        assertTrue(emoji.fallback)
+        assertFalse(emoji.prevWhole)
+        assertTrue(emoji.nextWhole)
+        val fromEmpty = SamsungMorph.plan("", "word")
+        assertTrue(fromEmpty.prevWhole)
+        assertFalse(fromEmpty.nextWhole)
+        val farApart = SamsungMorph.plan("a", "abcdefghijklmnopq")
+        assertTrue(farApart.prevWhole)
+        assertTrue(farApart.nextWhole)
     }
 
     private companion object {

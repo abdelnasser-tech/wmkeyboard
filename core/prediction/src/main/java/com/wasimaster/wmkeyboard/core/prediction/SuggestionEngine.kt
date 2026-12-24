@@ -4199,7 +4199,7 @@ class SuggestionEngine(
          * runner-up by this factor; anything closer is ambiguous and only
          * suggested, never forced.
          */
-        const val DEFAULT_AUTOCORRECT_CONFIDENCE = 4.0
+        const val DEFAULT_AUTOCORRECT_CONFIDENCE = 2.0
 
         /**
          * How far, in nats, the best whole reading must lead the buffer as

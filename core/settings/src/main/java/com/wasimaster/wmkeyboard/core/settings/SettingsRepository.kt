@@ -3606,16 +3606,17 @@ data class AutocorrectSettings(
      * `SuggestionEngine.DEFAULT_AUTOCORRECT_CONFIDENCE`, spelled out here
      * because prediction already depends on this package.
      */
-    val confidence: Float = 4f,
+    val confidence: Float = 2f,
     /**
      * Whether the word that ends a word (space, Enter, a mark) puts in the
      * strip's best word whenever the confidence gate turns down a correction,
      * the way SwiftKey's middle suggestion goes in: a typo or a half-typed
      * word becomes the word the strip ranked first. A word the keyboard
-     * already knows still goes in as typed. Off, as before: only a fix the
-     * gate is sure of is applied.
+     * already knows still goes in as typed. On by default, the way Samsung
+     * and Yandex correct: an unknown word becomes the strip's best reading
+     * instead of surviving as gibberish when the gate is unsure.
      */
-    val spaceTakesTop: Boolean = false,
+    val spaceTakesTop: Boolean = true,
     /**
      * Whether the spacebar shows the word a space will put in, in place of its
      * label, while that word differs from the one typed. Only a change that is
@@ -3663,10 +3664,10 @@ data class AutocorrectSettings(
     val readWholePhrases: Boolean = true,
     /**
      * Whether a two-letter word is corrected by the ordinary rules too, once
-     * the short-word readings find nothing (#1541). Off, as before: two
-     * letters are as often a whole word as a slip of one.
+     * the short-word readings find nothing (#1541). On by default, as Samsung
+     * corrects them; a known two-letter word still stands as typed.
      */
-    val twoLetterWords: Boolean = false,
+    val twoLetterWords: Boolean = true,
     /**
      * How many typos one correction may fix, as a percentage of the word's
      * length, at least one and at most three (#1541). 0 keeps the built-in

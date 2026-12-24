@@ -89,11 +89,17 @@ class StripFadeTest {
     }
 
     @Test
-    fun `rapid long runs snap instead of ghosting`() {
+    fun `rapid Samsung runs animate and halve when interrupted early`() {
+        // Samsung never snaps a run for arriving quickly: a change in the
+        // first half of the previous run halves the new one to 150 ms.
         val fade = StripWordFade()
         fade.show(listOf("the"), animate = true, baseDurationMs = 300)
         val run = fade.show(listOf("they"), animate = true, baseDurationMs = 300)
-        assertEquals(1f, fade.progress(run), DELTA)
+        assertEquals(0f, fade.progress(run), DELTA)
+        assertEquals(300, fade.runDurationMs)
+        val interrupted = fade.show(listOf("them"), animate = true, baseDurationMs = 300)
+        assertEquals(0f, fade.progress(interrupted), DELTA)
+        assertEquals(150, fade.runDurationMs)
     }
 
     private companion object {

@@ -1060,6 +1060,8 @@ data class KeyOverride(
      * more specific answer, and a theme is worn by every layout.
      */
     val labelScale: Float? = null,
+    /** This key's label text instead of the layout's (Yandex `#1?` for `?123`); null keeps the layout's. */
+    val label: String? = null,
     /**
      * Whether this key's label draws bold; null follows the board (the theme's
      * [ThemeSpec.boldKeyLabels] and the accessibility switch under it).
@@ -1135,7 +1137,7 @@ data class KeyOverride(
             popupBackground == null && popupText == null && hint == null &&
             texture == null && pressedTexture == null && effect == null && effectParam == null &&
             pressedBackground == null &&
-            labelScale == null && bold == null && shape == null &&
+            labelScale == null && label == null && bold == null && shape == null &&
             gradient == null && glow == null && glowDp == null && cornerRadiusDp == null &&
             glass == null && pressedText == null &&
             glowSpill == null && pressedGlow == null && pressedGlowStrength == null

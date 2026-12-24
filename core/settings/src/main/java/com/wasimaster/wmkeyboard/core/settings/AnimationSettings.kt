@@ -96,10 +96,10 @@ enum class SuggestionMotion {
     YANDEX,
 
     /**
-     * The Samsung Keyboard candidate motion: the old set dissolves into the
-     * new over 300 ms while the words drift out from the centre slot and
-     * settle (its CandidateTextView renderer runs 300 ms, with the fade-out
-     * and slide 50 ms shorter and delayed 50 ms). YWM Keyboard's default.
+     * The Samsung Keyboard candidate motion: shared letters slide to their
+     * new places while changed stretches cascade per character, over
+     * 300 ms (150 interrupted early or on a medium/low device), first
+     * three slots only. YWM Keyboard's default.
      */
     SAMSUNG,
 }
