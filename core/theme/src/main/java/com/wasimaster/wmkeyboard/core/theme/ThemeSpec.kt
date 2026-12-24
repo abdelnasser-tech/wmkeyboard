@@ -2374,7 +2374,7 @@ val BuiltInThemes: List<ThemeSpec> = listOf(
     ExpressiveWidgetTheme,
     FrostTheme,
     SwellTheme,
-) + ExpressiveThemes + PaletteThemes
+) + ExpressiveThemes + PaletteThemes + YandexThemes
 
 
 /**

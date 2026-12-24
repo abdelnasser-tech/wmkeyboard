@@ -109,6 +109,8 @@
     <!-- every language.                                                    -->
     <!-- ================================================================== -->
 
+    <string name="core_theme_builtin_yandex_label" translatable="false">Yandex</string>
+    <string name="core_theme_builtin_yandex_light_label" translatable="false">Yandex Light</string>
     <string name="core_theme_builtin_dracula_label" translatable="false">Dracula</string>
     <string name="core_theme_builtin_alucard_label" translatable="false">Alucard</string>
     <string name="core_theme_builtin_nord_label" translatable="false">Nord</string>
@@ -142,6 +144,7 @@
     <string name="core_theme_family_blocks_label">Blocks</string>
     <string name="core_theme_family_droplet_label">Droplet</string>
     <!-- The names of these three families are project names. Keep in English. -->
+    <string name="core_theme_family_yandex_label" translatable="false">Yandex</string>
     <string name="core_theme_family_dracula_label" translatable="false">Dracula</string>
     <string name="core_theme_family_solarized_label" translatable="false">Solarized</string>
     <string name="core_theme_family_catppuccin_label" translatable="false">Catppuccin</string>

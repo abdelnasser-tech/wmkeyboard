@@ -44,7 +44,7 @@ internal val BuiltInThemeNameRes: Map<String, Int> = mapOf(
     "builtin_frost_wallpaper" to R.string.core_theme_builtin_frost_wallpaper_label,
     "builtin_frost_light" to R.string.core_theme_builtin_frost_light_label,
     "builtin_frost_liquid" to R.string.core_theme_builtin_frost_liquid_label,
-) + WidgetThemeNameRes + ExpressiveThemeNameRes + PaletteThemeNameRes
+) + WidgetThemeNameRes + ExpressiveThemeNameRes + PaletteThemeNameRes + YandexThemeNameRes
 
 /**
  * The family label of every built-in theme that heads one, keyed by the
@@ -56,4 +56,4 @@ internal val BuiltInThemeFamilyNameRes: Map<String, Int> = mapOf(
     "builtin_snow" to R.string.core_theme_family_snow_label,
     "builtin_deep_sea" to R.string.core_theme_family_gradient_label,
     "builtin_frost" to R.string.core_theme_family_frost_label,
-) + WidgetThemeFamilyNameRes + ExpressiveThemeFamilyNameRes + PaletteThemeFamilyNameRes
+) + WidgetThemeFamilyNameRes + ExpressiveThemeFamilyNameRes + PaletteThemeFamilyNameRes + YandexThemeFamilyNameRes

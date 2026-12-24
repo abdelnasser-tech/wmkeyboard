@@ -10052,6 +10052,35 @@ internal fun KeyboardSettings.autoDarkSlotNow(): Boolean {
  * selection it is, as before.
  */
 internal suspend fun SettingsRepository.useTheme(settings: KeyboardSettings, id: String) {
+    // YWM Keyboard: the Yandex theme is a preset, not just a look — applying
+    // it also lays the board out the Yandex way (extra numbers row, editor
+    // hints, popup, Yandex toolbar row, Yandex fade). Only on an actual
+    // change, so re-tapping the card never stomps later tweaks.
+    if ((id == "builtin_yandex" || id == "builtin_yandex_light") &&
+        settings.keyboardThemeId != id
+    ) {
+        setNumberRow(true)
+        setLongPressHints(true)
+        setGlobeAsEmoji(false)
+        setKeyFontId("default")
+        setEmojiToolbar(true)
+        setSuggestionsFirst(true)
+        setStripShortcuts(
+            listOf(
+                com.wasimaster.wmkeyboard.core.settings.ToolbarTool.EMOJI,
+                com.wasimaster.wmkeyboard.core.settings.ToolbarTool.VOICE,
+                com.wasimaster.wmkeyboard.core.settings.ToolbarTool.SETTINGS,
+            ),
+        )
+        setStripToolAtEnd(com.wasimaster.wmkeyboard.core.settings.ToolbarTool.EMOJI, false)
+        setStripToolAtEnd(com.wasimaster.wmkeyboard.core.settings.ToolbarTool.VOICE, true)
+        setStripToolAtEnd(com.wasimaster.wmkeyboard.core.settings.ToolbarTool.SETTINGS, true)
+        updateAnimations {
+            it.copy(
+                suggestions = com.wasimaster.wmkeyboard.core.settings.SuggestionMotion.YANDEX,
+            )
+        }
+    }
     val darkSlot = settings.autoTheme.enabled && settings.autoDarkSlotNow()
     when (settings.themeSelectionTarget(darkSlot, modeOwnsTheme = false)) {
         com.wasimaster.wmkeyboard.core.settings.ThemeSelectionTarget.AUTO_DARK -> setAutoThemeDarkId(id)
