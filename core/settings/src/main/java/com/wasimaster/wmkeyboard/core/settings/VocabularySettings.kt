@@ -21,9 +21,9 @@ import com.wasimaster.wmkeyboard.core.vocab.VocabWordInterval
  */
 data class VocabularySettings(
     /** The strip chip: "hate → abhor" when a plainer word with a stronger alternative is typed. */
-    val nudges: Boolean = true,
+    val nudges: Boolean = false,
     /** Also open a card when the vocabulary word itself is typed. */
-    val nudgeOnVocabWord: Boolean = true,
+    val nudgeOnVocabWord: Boolean = false,
     val nudgeScope: VocabNudgeScope = VocabNudgeScope.UNLEARNT,
     val nudgeLevel: VocabNudgeLevel = VocabNudgeLevel.MEDIUM,
     val cooldown: VocabCooldown = VocabCooldown.ONCE_PER_FIELD,
@@ -36,7 +36,7 @@ data class VocabularySettings(
     /** The word-of-the-day card on the settings home. */
     val wordOfTheDayCard: Boolean = true,
     /** The word-of-the-day chip on the strip. */
-    val wordOfTheDayChip: Boolean = true,
+    val wordOfTheDayChip: Boolean = false,
     /** How often the word changes: a day, or a fraction of one for the impatient. */
     val wordInterval: VocabWordInterval = VocabWordInterval.DAILY,
     /**

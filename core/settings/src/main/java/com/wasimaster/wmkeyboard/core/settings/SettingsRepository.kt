@@ -7376,7 +7376,7 @@ data class SmartChipSettings(
      */
     val dateFormats: List<String> = emptyList(),
     /** "will it rain" → the forecast on the strip. */
-    val weather: Boolean = true,
+    val weather: Boolean = false,
     /**
      * "define X" / "who is X" → the dictionary or Wikipedia lookup. Off by
      * default: ordinary questions ("what are these symbols above") trigger
@@ -7384,9 +7384,9 @@ data class SmartChipSettings(
      */
     val lookups: Boolean = false,
     /** "how do you say" / "in spanish" → a translator hint. */
-    val intents: Boolean = true,
+    val intents: Boolean = false,
     /** "happy birthday" → a GIF search. */
-    val gifs: Boolean = true,
+    val gifs: Boolean = false,
     /** "1234567" → the same digits grouped, "1,234,567". */
     val numbers: Boolean = true,
     /** "#3b82f6" → its name and the same colour in another format, asked of WM Chroma. Silent without it. */
@@ -7415,7 +7415,7 @@ data class SmartChipSettings(
      */
     val keepTextOnOpen: Boolean = false,
     /** "no no no" → the Text repeat tool, opened on that text. */
-    val repeats: Boolean = true,
+    val repeats: Boolean = false,
     /** How many copies in a row before that chip shows. */
     val repeatAfter: Int = TextRepeat.DEFAULT_REPEAT_AFTER,
     /** "@gif cats" → a GIF search for "cats" (#1242); see [SearchTriggers]. */

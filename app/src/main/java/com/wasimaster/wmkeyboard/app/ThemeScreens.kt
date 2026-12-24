@@ -10120,6 +10120,15 @@ internal suspend fun SettingsRepository.useTheme(settings: KeyboardSettings, id:
         setNumberRowHints(false)
         // Yandex never offers a Wikipedia lookup over the suggestions.
         setSmartChipLookups(false)
+        // No vocabulary synonym nudges ("better -> ameliorate") or other
+        // phrase-triggered chips over the suggestions.
+        setVocabNudges(false)
+        setVocabNudgeOnVocabWord(false)
+        setVocabWordOfTheDayChip(false)
+        setSmartChipWeather(false)
+        setSmartChipIntents(false)
+        setSmartChipGifs(false)
+        setSmartChipRepeats(false)
         // Yandex has no symbol strip above the numbers.
         setSymbolRowEnabled(false)
         setSecondaryLanguages(mapOf("en" to listOf("ar"), "ar" to listOf("en")))
