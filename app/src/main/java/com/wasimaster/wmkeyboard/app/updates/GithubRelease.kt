@@ -53,7 +53,7 @@ internal object GithubReleases {
      * rather than introducing a second spelling of the same repository.
      */
     // YWM Keyboard fork: updates come from the fork, never upstream WM Keyboard.
-    const val REPO = "abdelnasser-tech/wmkeyboard"
+    const val REPO = "abdelnasser-tech/ywmkeyboard"
 
     /**
      * The five most recent releases.

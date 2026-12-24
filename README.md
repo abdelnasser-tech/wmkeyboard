@@ -13,7 +13,7 @@
 An open source multilingual Android keyboard with prediction, glide typing, transliteration,
 emoji search and an 89-tool toolbox that all run on the phone and never phone home.
 
-<a href="https://github.com/abdelnasser-tech/wmkeyboard/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/abdelnasser-tech/wmkeyboard/ci.yml?style=flat-square&label=CI&logo=githubactions&logoColor=white" alt="CI"></a>
+<a href="https://github.com/abdelnasser-tech/ywmkeyboard/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/abdelnasser-tech/ywmkeyboard/ci.yml?style=flat-square&label=CI&logo=githubactions&logoColor=white" alt="CI"></a>
 <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-1f6feb?style=flat-square&logo=spdx&logoColor=white" alt="MIT license"></a>
 
 <a href="#install">Install</a> · <a href="#the-tour">Tour</a> · <a href="#languages">Languages</a> · <a href="#privacy">Privacy</a> · <a href="#builds">Builds</a> · <a href="#faq">FAQ</a> · <a href="#build-it-yourself">Build</a> · 
