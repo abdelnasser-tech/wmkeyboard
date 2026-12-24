@@ -99,6 +99,7 @@ import com.wasimaster.wmkeyboard.core.script.LanguageDef
 import com.wasimaster.wmkeyboard.core.script.LanguageRegistry
 import com.wasimaster.wmkeyboard.core.settings.DefaultToolOrder
 import com.wasimaster.wmkeyboard.core.settings.EverythingTools
+import com.wasimaster.wmkeyboard.core.settings.ActionOnlyTools
 import com.wasimaster.wmkeyboard.core.settings.OptInOnlyTools
 import com.wasimaster.wmkeyboard.core.settings.RecommendedTools
 import com.wasimaster.wmkeyboard.core.settings.SettingsRepository
@@ -1261,7 +1262,9 @@ internal fun ToolsPage(
         ) { scope.launch { repository.setEnabledTools(EverythingTools + OptInOnlyTools) } }
     }
     // Most-used-by-most-people first — same order the toolbox itself opens with.
-    for (tool in DefaultToolOrder.filter(::isSupportedTool)) {
+    // Action-only tools are never "enabled" (they live in gesture bindings),
+    // so listing them here showed switches that could not turn on.
+    for (tool in DefaultToolOrder.filter { isSupportedTool(it) && it !in ActionOnlyTools }) {
         ListItem(
             leadingContent = {
                 SlotIcon(
