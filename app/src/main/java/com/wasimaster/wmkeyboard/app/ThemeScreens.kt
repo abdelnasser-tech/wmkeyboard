@@ -10094,6 +10094,11 @@ internal suspend fun SettingsRepository.useTheme(settings: KeyboardSettings, id:
         setAutocorrectSpaceTakesTop(true)
         setAutocorrectTwoLetterWords(true)
         setClipboardSuggestRecent(true)
+        // Yandex's editor panel: Selection mode is a plain toggle (no
+        // double-tap word / triple-tap line ladder), and Copy with nothing
+        // selected does nothing instead of taking the whole field.
+        setSelectionModeMultiTap(false)
+        setCopyCutWholeField(false)
         setDeleteHoldDeletesWords(false)
         setLongPressFollowsSystem(false)
         setLongPressDelayMs(250)

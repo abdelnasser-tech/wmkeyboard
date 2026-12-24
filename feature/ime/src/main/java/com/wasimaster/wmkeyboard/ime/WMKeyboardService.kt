@@ -46127,13 +46127,23 @@ open class WMKeyboardService : InputMethodService() {
             ToolbarTool.CURSOR_WORD_RIGHT -> onCursorTool(TextEditAction.WORD_RIGHT)
             ToolbarTool.CURSOR_UP -> onCursorTool(TextEditAction.UP)
             ToolbarTool.CURSOR_DOWN -> onCursorTool(TextEditAction.DOWN)
-            ToolbarTool.CURSOR_HOME -> onCursorTool(TextEditAction.HOME)
-            ToolbarTool.CURSOR_END -> onCursorTool(TextEditAction.END)
+            // Yandex's editor panel ends are the beginning and end of the
+            // whole text (Ctrl+Home / Ctrl+End), not of the line. The line
+            // moves stay on the text-editing panel's Home and End keys.
+            ToolbarTool.CURSOR_HOME -> onCursorTool(TextEditAction.DOC_START)
+            ToolbarTool.CURSOR_END -> onCursorTool(TextEditAction.DOC_END)
             ToolbarTool.PAGE_UP -> onCursorTool(TextEditAction.PAGE_UP)
             ToolbarTool.PAGE_DOWN -> onCursorTool(TextEditAction.PAGE_DOWN)
             ToolbarTool.SELECT_WORD -> onTextEdit(TextEditAction.SELECT_WORD)
             ToolbarTool.SELECT_LINE -> onTextEdit(TextEditAction.SELECT_LINE)
-            ToolbarTool.SELECT_ALL -> onTextEdit(TextEditAction.SELECT_ALL)
+            // Yandex's Select all also switches Selection mode on and lights
+            // it, so the arrows then trim the selection. The panel key and
+            // the Ctrl+A shortcut still select and nothing else (#40): this
+            // arming belongs to the editor-row button.
+            ToolbarTool.SELECT_ALL -> {
+                onTextEdit(TextEditAction.SELECT_ALL)
+                armSelectionMode()
+            }
             ToolbarTool.CLEAR_FIELD -> onTextEdit(TextEditAction.CLEAR_FIELD)
             ToolbarTool.SELECT_MODE -> onSelectModeTap()
             // The same three operations the text-edit panel's keys run, so the
@@ -62759,15 +62769,20 @@ open class WMKeyboardService : InputMethodService() {
      * what the shift key's double tap does too and is the price of a mode that
      * comes on the instant it is asked for.
      *
-     * Turning the mode off does not touch the selection. Only the extending
-     * stops; what is selected stays selected, ready for copy or for typing over.
+     * Turning the mode off removes the selection, as Yandex's panel does:
+     * the caret lands at the selection's end. Copy first, then switch off.
      */
     private fun onSelectModeTap() {
         val multiTap = _uiState.value.settings.textEditing.selectionModeMultiTap
         when (selectionTaps.tap(SystemClock.uptimeMillis(), multiTap)) {
             SelectionTap.TOGGLE -> {
                 vibrate()
-                if (_uiState.value.selectingText) clearSelectionArm() else armSelectionMode()
+                if (_uiState.value.selectingText) {
+                    clearSelectionArm()
+                    collapseSelection()
+                } else {
+                    armSelectionMode()
+                }
             }
             // These two buzz and commit through onTextEdit, the same path the
             // Select word and Select line tools take.
@@ -66270,6 +66285,19 @@ open class WMKeyboardService : InputMethodService() {
         _uiState.update {
             it.copy(textEditSelecting = false, selectionMode = false, selectionHold = false)
         }
+    }
+
+    /**
+     * Drops a live selection to a caret at its end, for Selection mode
+     * switching off. The editor's last reported range is the one to drop;
+     * with none reported there is nothing to do, and asking the field for
+     * its text just to collapse would cost an IPC for a no-op.
+     */
+    private fun collapseSelection() {
+        val start = expectedSelStart
+        val end = expectedSelEnd
+        if (start < 0 || end < 0 || start == end) return
+        currentInputConnection?.setSelection(end, end)
     }
 
     // ---- selection macros ----

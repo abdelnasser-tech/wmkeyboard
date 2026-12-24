@@ -277,11 +277,10 @@ object IconDefaults {
         ToolbarTool.PAGE_DOWN -> Icons.Outlined.KeyboardDoubleArrowDown
         ToolbarTool.SELECT_WORD -> Icons.Outlined.HighlightAlt
         ToolbarTool.SELECT_LINE -> Icons.Outlined.ViewHeadline
-        // Select all wears the SelectAll glyph its name promises. Selection
-        // mode used to, and in the editor row (mode second, all fifth) that
-        // read as Select all: taps toggled the mode, a double tap selected
-        // the word, and Select all looked broken. The mode gets the text
-        // box with handles instead.
+        // Yandex's editor row: Select all second, wearing the dotted box
+        // with a box inside it; Selection mode fifth, in the middle, the
+        // same dotted box with a T inside. Material's SelectAll and
+        // FormatShapes are those two glyphs.
         ToolbarTool.SELECT_ALL -> Icons.Outlined.SelectAll
         ToolbarTool.CLEAR_FIELD -> Icons.Outlined.DeleteSweep
         ToolbarTool.SELECT_MODE -> Icons.Outlined.FormatShapes

@@ -153,9 +153,21 @@ class SelectAllModeTest {
     }
 
     @Test
+    fun `the editor row is Yandex's panel button for button`() {
+        assertEquals(
+            listOf(
+                "CURSOR_HOME", "SELECT_ALL", "CURSOR_UP", "CURSOR_LEFT",
+                "SELECT_MODE", "CURSOR_RIGHT", "CURSOR_DOWN", "COPY",
+                "PASTE", "CURSOR_END",
+            ),
+            com.wasimaster.wmkeyboard.core.settings.DefaultSecondRowTools.map { it.name },
+        )
+    }
+
+    @Test
     fun `select all wears the select-all glyph, not selection mode`() {
-        // The editor row puts mode second and all fifth; when mode wore
-        // this glyph, taps on it read as a broken Select all.
+        // Yandex's editor row puts Select all second and Selection mode
+        // fifth; each wears its own dotted-box glyph.
         assertEquals(
             "Outlined.SelectAll",
             com.wasimaster.wmkeyboard.ime.ui.IconDefaults.forTool(

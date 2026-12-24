@@ -2783,15 +2783,35 @@ data class ToolbarBehavior(
 )
 
 /**
- * What the second toolbar (#1217) holds until the user picks its tools: the
- * text editing the issue asked for, which is also what a toolbar that changes
- * with the strip cannot keep in reach.
+ * What the second toolbar (#1217) holds until the user picks its tools:
+ * Yandex's editor panel, button for button — to the beginning of the text,
+ * Select all, up, left, Selection mode in the middle, right, down, Copy,
+ * paste from the clipboard, to the end of the text. Select all is second
+ * and Selection mode fifth; the other way round every tap does the other
+ * button's job for anyone coming from Yandex.
  */
 val DefaultSecondRowTools: List<ToolbarTool> = listOf(
+    ToolbarTool.CURSOR_HOME, ToolbarTool.SELECT_ALL, ToolbarTool.CURSOR_UP,
+    ToolbarTool.CURSOR_LEFT, ToolbarTool.SELECT_MODE, ToolbarTool.CURSOR_RIGHT,
+    ToolbarTool.CURSOR_DOWN, ToolbarTool.COPY, ToolbarTool.PASTE, ToolbarTool.CURSOR_END,
+)
+
+/**
+ * The editor row as it shipped before it was matched to Yandex's panel:
+ * Select mode second and Select all in the middle, and a Clipboard button
+ * that opened the panel where Yandex pastes. A stored row that is exactly
+ * this was never chosen tool by tool, so it reads as the new default; any
+ * other stored row is the user's own and is left alone.
+ */
+private val LegacySecondRowTools: List<ToolKey> = listOf(
     ToolbarTool.CURSOR_HOME, ToolbarTool.SELECT_MODE, ToolbarTool.CURSOR_UP,
     ToolbarTool.CURSOR_LEFT, ToolbarTool.SELECT_ALL, ToolbarTool.CURSOR_RIGHT,
     ToolbarTool.CURSOR_DOWN, ToolbarTool.COPY, ToolbarTool.CLIPBOARD, ToolbarTool.CURSOR_END,
-)
+).toolKeys()
+
+/** [stored] second-row tools, with the pre-Yandex default read as the new one. */
+internal fun migratedSecondRowTools(stored: List<ToolKey>): List<ToolKey> =
+    if (stored == LegacySecondRowTools) DefaultSecondRowTools.toolKeys() else stored
 
 /**
  * What a press and hold on a pinned tool does once the user has changed it
@@ -17099,7 +17119,16 @@ class SettingsRepository(private val context: Context) {
             // every toolbar, toolbox, picker and panel goes through, so none of
             // them has to know about bundles; the user's own on/off choice for
             // those tools stays stored and comes back with the bundle.
-            enabledTools = (ToolbarTool.entries - decodeDisabledTools(p[DISABLED_TOOLS]) - ActionOnlyTools)
+            // A migrated editor row gains Paste, which onboarding may have
+            // left off; a row button that is switched off draws nowhere.
+            enabledTools = (ToolbarTool.entries - decodeDisabledTools(p[DISABLED_TOOLS]).let { disabled ->
+                val storedRow = p[TOOLBAR_SECOND_ROW_TOOLS]?.let(::decodeToolKeys)
+                if (storedRow != null && migratedSecondRowTools(storedRow) != storedRow) {
+                    disabled - ToolbarTool.PASTE
+                } else {
+                    disabled
+                }
+            } - ActionOnlyTools)
                 .let { tools ->
                     val bundles = p[EXTENSIONS_ENABLED]?.let(Extension::decode) ?: Extension.All
                     tools.filter(bundles::allows)
@@ -18819,6 +18848,7 @@ class SettingsRepository(private val context: Context) {
             secondRow = p[TOOLBAR_SECOND_ROW] ?: defaults.toolbarBehavior.secondRow,
             // Enum names before plugins could go on it, which decode the same.
             secondRowTools = p[TOOLBAR_SECOND_ROW_TOOLS]?.let(::decodeToolKeys)
+                ?.let(::migratedSecondRowTools)
                 ?: defaults.toolbarBehavior.secondRowTools,
             secondRowHeightDp = p[TOOLBAR_SECOND_ROW_HEIGHT] ?: defaults.toolbarBehavior.secondRowHeightDp,
             statusIcons = StatusIconPrefs.read(p, defaults.toolbarBehavior.statusIcons),
