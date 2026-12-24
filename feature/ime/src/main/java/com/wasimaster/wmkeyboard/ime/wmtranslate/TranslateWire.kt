@@ -18,7 +18,7 @@ object TranslateWire {
     const val KEYBOARD_AUTHORITY = "com.wasimaster.wmkeyboard.translate"
 
     const val APP_PACKAGE = "com.wasimaster.wmtranslate"
-    const val KEYBOARD_PACKAGE = "com.wasimaster.wmkeyboard"
+    const val KEYBOARD_PACKAGE = "com.abdelnasser.ywmkeyboard"
 
     // Methods.
     const val STATUS = "status"
