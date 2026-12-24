@@ -10065,6 +10065,8 @@ internal suspend fun SettingsRepository.useTheme(settings: KeyboardSettings, id:
         settings.keyboardThemeId != id
     ) {
         setNumberRow(true)
+        setSecondToolbar(true)
+        setKeyPopup(true)
         setLongPressHints(true)
         setGlobeAsEmoji(false)
         setKeyFontId("default")
