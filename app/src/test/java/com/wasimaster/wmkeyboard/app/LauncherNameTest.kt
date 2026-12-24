@@ -101,8 +101,8 @@ class LauncherNameTest {
         assertEquals("@string/app_name_short", attribute(alias(LauncherName.SHORT_ALIAS).first, "label"))
         val strings = File("src/main/res/values/strings.xml").readText()
         assertTrue(
-            "app_name_short must read WMK",
-            Regex("""<string name="app_name_short"[^>]*>WMK</string>""").containsMatchIn(strings),
+            "app_name_short must read YWM",
+            Regex("""<string name="app_name_short"[^>]*>YWM</string>""").containsMatchIn(strings),
         )
     }
 

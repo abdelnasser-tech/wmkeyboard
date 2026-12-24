@@ -24,7 +24,7 @@ import android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED
  */
 object AppName {
     /** The short name, as the manifest's `app_name_short` has it. A name, so never translated. */
-    const val SHORT = "WMK"
+    const val SHORT = "YWM"
 
     /** `LauncherName.SHORT_ALIAS`: off its default exactly while the short name is on. */
     private const val LAUNCHER_SHORT_ALIAS = "com.wasimaster.wmkeyboard.app.LauncherShortName"
