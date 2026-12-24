@@ -127,6 +127,9 @@ internal class StripWordFade {
 
         /** The Yandex suggestion panel's fade: old words out, new words in, over 100 ms. */
         const val YANDEX_WORD_FADE_MS = 100
+
+        /** Samsung's candidate fade-out: its 300 ms run minus 50 ms. */
+        const val SAMSUNG_WORD_FADE_MS = 250
     }
 }
 
@@ -148,15 +151,15 @@ internal fun rememberStripWordFade(words: List<String>, enabled: Boolean, rowAlp
     // is this cross-fade (old set dissolving into the new) plus the bounds
     // settle in its word pose, so the fade stays and runs at Yandex's 100 ms.
     val animate = enabled && !stripFadesCut() &&
-        (style == SuggestionMotion.OFF || style == SuggestionMotion.YANDEX) &&
+        (style == SuggestionMotion.OFF || style == SuggestionMotion.YANDEX || style == SuggestionMotion.SAMSUNG) &&
         // Unobserved: the row's own fade moves it every frame, and none of
         // those is a reason to compose the strip again.
         Snapshot.withoutReadObservation { rowAlpha() } > 0f
     val run = fade.show(words, animate)
-    val durationMs = if (style == SuggestionMotion.YANDEX) {
-        StripWordFade.YANDEX_WORD_FADE_MS
-    } else {
-        StripWordFade.WORD_FADE_MS
+    val durationMs = when (style) {
+        SuggestionMotion.YANDEX -> StripWordFade.YANDEX_WORD_FADE_MS
+        SuggestionMotion.SAMSUNG -> StripWordFade.SAMSUNG_WORD_FADE_MS
+        else -> StripWordFade.WORD_FADE_MS
     }
     LaunchedEffect(fade, run) { fade.play(run, durationMs) }
     return fade

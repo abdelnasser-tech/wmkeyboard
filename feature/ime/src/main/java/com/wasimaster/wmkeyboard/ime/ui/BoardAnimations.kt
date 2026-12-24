@@ -15,6 +15,11 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.GraphicsLayerScope
@@ -294,15 +299,22 @@ internal class MotionRun {
     var progress by mutableFloatStateOf(0f)
         private set
 
-    suspend fun play(durationMs: Float, waitMs: Float) {
+    suspend fun play(durationMs: Float, waitMs: Float, endOnKeyTouch: Boolean = false) {
         try {
             var last = -1L
             var elapsed = 0f
+            val touches = KeyTouches.count
             while (progress < 1f) {
                 withFrameMillis { now ->
                     if (last >= 0L) elapsed += (now - last).coerceIn(0L, MAX_STEP_MS)
                     last = now
-                    progress = if (durationMs <= 0f) 1f else ((elapsed - waitMs) / durationMs).coerceIn(0f, 1f)
+                    // The strip fades end on the next key; the Yandex/Samsung
+                    // poses do too, so fast typing never queues frames.
+                    progress = if (durationMs <= 0f || (endOnKeyTouch && KeyTouches.count != touches)) {
+                        1f
+                    } else {
+                        ((elapsed - waitMs) / durationMs).coerceIn(0f, 1f)
+                    }
                 }
             }
         } finally {
@@ -319,15 +331,34 @@ internal class MotionRun {
  */
 @Composable
 internal fun suggestionMotion(word: String, slot: Int): Modifier {
-    val animations = LocalKbTheme.current.motion.animations
+    val kb = LocalKbTheme.current
+    val animations = kb.motion.animations
     val style = animations.suggestions
     if (style == SuggestionMotion.OFF || slot >= MOVING_WORDS) return Modifier
+    val stripStyle = style == SuggestionMotion.YANDEX || style == SuggestionMotion.SAMSUNG
+    if (stripStyle && stripFadesCut()) return Modifier
     val speed = animations.suggestionsSpeed.coerceAtLeast(0.1f)
     val run = remember(word, style) { MotionRun() }
-    // Yandex runs every word together; the other styles stagger slot by slot.
-    val waitMs = if (style == SuggestionMotion.YANDEX) 0 else wordWaitMs(slot)
-    LaunchedEffect(run) { run.play(wordMs(style) / speed, waitMs / speed) }
-    return Modifier.graphicsLayer { wordPose(style, run.progress, slot) }
+    val waitMs = wordWaitMs(style, slot)
+    LaunchedEffect(run) { run.play(wordMs(style) / speed, waitMs / speed, endOnKeyTouch = stripStyle) }
+    val pose = Modifier.graphicsLayer { wordPose(style, run.progress, slot) }
+    // Samsung marks the centre candidate with a pill; slot 1 is the centre
+    // in the default three-word strip.
+    return if (style == SuggestionMotion.SAMSUNG && slot == 1) {
+        val pill = kb.primarySuggestionPill
+        pose.drawBehind {
+            val padX = 6.dp.toPx()
+            val padY = 2.dp.toPx()
+            drawRoundRect(
+                color = pill,
+                topLeft = Offset(-padX, -padY),
+                size = Size(size.width + padX * 2, size.height + padY * 2),
+                cornerRadius = CornerRadius(10.dp.toPx()),
+            )
+        }
+    } else {
+        pose
+    }
 }
 
 private const val MOVING_WORDS = 6

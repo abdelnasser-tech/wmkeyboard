@@ -52,7 +52,8 @@ internal object GithubReleases {
      * deliberately matches [com.wasimaster.wmkeyboard.core.support.Support.SOURCE_URL]
      * rather than introducing a second spelling of the same repository.
      */
-    const val REPO = "wasi-master/WMKeyboard"
+    // YWM Keyboard fork: updates come from the fork, never upstream WM Keyboard.
+    const val REPO = "abdelnasser-tech/wmkeyboard"
 
     /**
      * The five most recent releases.
