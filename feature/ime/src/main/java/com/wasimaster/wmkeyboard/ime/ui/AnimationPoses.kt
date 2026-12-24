@@ -375,6 +375,7 @@ private const val WHOLE_FADE_MS = 145f
 internal fun wordMs(style: SuggestionMotion): Int = when (style) {
     SuggestionMotion.OFF -> 0
     SuggestionMotion.YANDEX -> 200
+    SuggestionMotion.SAMSUNG -> 300
     SuggestionMotion.BOUNCE -> 300
     SuggestionMotion.WOBBLE -> 310
     SuggestionMotion.WAVE, SuggestionMotion.SHRINK_POP, SuggestionMotion.ZOOM_POP, SuggestionMotion.SLIDE_WAVE -> 290
@@ -449,6 +450,14 @@ internal fun GraphicsLayerScope.wordPose(style: SuggestionMotion, p: Float, slot
             // drift (side words start 6dp toward the centre) so the swap
             // reads as one strip rearranging, not three words popping.
             translationX = (1 - slot.coerceIn(0, 2)) * 6f * density * (1f - e)
+        }
+        SuggestionMotion.SAMSUNG -> {
+            // Samsung: 250 ms cross-fade (StripFade) plus this 300 ms
+            // centre-out drift and settle; no alpha, or the fade doubles.
+            val e = SoftOut.transform(p.coerceIn(0f, 1f))
+            scaleX = 0.96f + 0.04f * e
+            scaleY = scaleX
+            translationX = (1 - slot.coerceIn(0, 2)) * 10f * density * (1f - e)
         }
     }
 }

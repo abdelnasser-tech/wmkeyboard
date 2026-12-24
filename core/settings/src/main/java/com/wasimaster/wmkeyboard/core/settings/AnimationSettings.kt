@@ -94,6 +94,14 @@ enum class SuggestionMotion {
      * runs when a banner replaces the words. YWM Keyboard's default.
      */
     YANDEX,
+
+    /**
+     * The Samsung Keyboard candidate motion: the old set dissolves into the
+     * new over 250 ms while the words drift out from the centre slot and
+     * settle over 300 ms (its CandidateTextView renderer runs 300 ms, with
+     * the fade-out 50 ms shorter).
+     */
+    SAMSUNG,
 }
 
 /** How the keys of the board come in, when it opens or when it changes layer. */
