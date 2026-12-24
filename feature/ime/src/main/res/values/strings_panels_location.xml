@@ -19,7 +19,7 @@
     <string name="ime_location_intro_title">Share where you are</string>
     <string name="ime_location_intro_body">Android asks you first. The keyboard reads your position one time, only when you tap. It keeps nothing unless you save a place.</string>
     <string name="ime_location_locate_action">Locate me</string>
-    <string name="ime_location_no_permission_build">This build of WM Keyboard cannot read your location. Your saved places still work.</string>
+    <string name="ime_location_no_permission_build">This build of YWM Keyboard cannot read your location. Your saved places still work.</string>
     <string name="ime_location_no_permission_build_toast">This build cannot read your location</string>
     <string name="ime_location_services_off">Location is off on this phone.</string>
     <string name="ime_location_services_on_action">Turn it on</string>

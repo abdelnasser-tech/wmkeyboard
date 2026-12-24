@@ -5,7 +5,7 @@
     <string name="onboarding_finish_action">Finish</string>
 
     <!-- Onboarding, welcome page. -->
-    <string name="onboarding_welcome_title">Welcome to WM Keyboard</string>
+    <string name="onboarding_welcome_title">Welcome to YWM Keyboard</string>
     <string name="onboarding_welcome_subtitle">Two steps and you are typing.</string>
     <!-- Shown under the setup card while the keyboard is not yet turned on and
          selected. The Next button waits for both. -->

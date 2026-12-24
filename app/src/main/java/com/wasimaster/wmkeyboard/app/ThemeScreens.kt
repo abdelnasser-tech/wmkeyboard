@@ -10063,6 +10063,9 @@ internal suspend fun SettingsRepository.useTheme(settings: KeyboardSettings, id:
         setLongPressHints(true)
         setGlobeAsEmoji(false)
         setKeyFontId("default")
+        // Key-press popup follows the theme (black), not a stored white.
+        setKeyPopupBackgroundColor(null)
+        setKeyPopupTextColor(null)
         setEmojiToolbar(true)
         setSuggestionsFirst(true)
         setStripShortcuts(

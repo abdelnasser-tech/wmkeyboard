@@ -272,7 +272,7 @@
     <string name="tooldetail_camera_mirror_subtitle">Save front camera photos the way the preview shows them</string>
     <string name="tooldetail_camera_mirror_info">Camera sensors record selfies without a mirror. The text then reads correctly, but the photo looks turned around next to the preview. On: the saved photo matches what you saw while you framed it. Off: the keyboard keeps the true orientation of the sensor.</string>
     <string name="tooldetail_camera_gallery_title">Save to the gallery</string>
-    <string name="tooldetail_camera_gallery_subtitle">Also keep photos in Pictures/WM Keyboard</string>
+    <string name="tooldetail_camera_gallery_subtitle">Also keep photos in Pictures/YWM Keyboard</string>
     <string name="tooldetail_camera_gallery_info">This setting is off by default, because photos that you take here are normally one-time sends and not photos to keep. On: the keyboard copies every photo into the gallery and also sends it.</string>
     <!-- Search by photo (#349): the camera tool's Search button. -->
     <string name="tooldetail_camera_search_group">Search by photo</string>
@@ -1024,8 +1024,8 @@
 
     <!-- Document scanner tool. -->
     <string name="tooldetail_doc_scan_gallery_title">Save to the gallery</string>
-    <string name="tooldetail_doc_scan_gallery_subtitle">Also keep scanned pages in Pictures/WM Keyboard</string>
-    <string name="tooldetail_doc_scan_gallery_info">Also saves each scanned page to Pictures/WM Keyboard, so you keep a copy after it is sent. This setting is off by default.</string>
+    <string name="tooldetail_doc_scan_gallery_subtitle">Also keep scanned pages in Pictures/YWM Keyboard</string>
+    <string name="tooldetail_doc_scan_gallery_info">Also saves each scanned page to Pictures/YWM Keyboard, so you keep a copy after it is sent. This setting is off by default.</string>
     <string name="tooldetail_doc_scan_info">This opens the document scanner of Google, which is part of Google Play services, with edge detection, crop and shadow cleanup. Turn on the built-in scanner below to use the keyboard\'s own instead. Scanned pages come back as images. The keyboard puts them into the chat like a camera photo when it opens again. The processing runs on your device.</string>
     <string name="tooldetail_doc_scan_builtin_info">This opens the keyboard\'s own document scanner. It finds the page in the camera picture or a photo, lets you move its corners, flattens it, and can clean it up to white paper in colour, grey or black and white. It opens in the keyboard, in place of the keys, and Send puts the pages straight into the chat like a camera photo. Turned to full screen, the keyboard puts them in when it opens again. Everything runs on your device, without Google Play services.</string>
     <string name="tooldetail_doc_scan_builtin_title">Use the built-in scanner</string>
@@ -1065,7 +1065,7 @@
     <string name="tooldetail_grammar_delivery_info">How the writing reads for its audience: spacing and formatting, a form that is standard in one region but not another, an informal turn of phrase.</string>
     <string name="tooldetail_grammar_system_group">System-wide</string>
     <string name="tooldetail_grammar_system_title">Use Harper everywhere</string>
-    <string name="tooldetail_grammar_system_subtitle">Set WM Keyboard as the spell checker of Android</string>
+    <string name="tooldetail_grammar_system_subtitle">Set YWM Keyboard as the spell checker of Android</string>
     <string name="tooldetail_grammar_no_suggestions_title">Underline only, no fix popup</string>
     <string name="tooldetail_grammar_no_suggestions_subtitle">Mark the spelling mistakes but offer no corrections</string>
     <string name="tooldetail_grammar_no_suggestions_info">Spelling mistakes are underlined, and a tap on one shows no popup with corrections. Use this if you only want to see the mistakes and fix them yourself. This setting is off by default.</string>
@@ -1087,7 +1087,7 @@
     <string name="tooldetail_grammar_giella_delete_desc">Delete the grammar checker</string>
     <string name="tooldetail_grammar_giella_module_info">GiellaLT grammar checking is an extra part of the keyboard. It is fetched with the first grammar checker you download.</string>
     <string name="tooldetail_grammar_providers_info">Who checks your writing, in order. A check goes to the first checker that is on and knows the language you are typing in, and to the next one when that one cannot answer.\n\nHarper runs on the phone, works offline, and checks English only. Nothing you type leaves the phone with it.\n\nLanguageTool checks more than 30 languages, but it runs on a server, so the text in the field is sent there each time it is checked: to api.languagetool.org, LanguageTool\'s public server, unless you enter the address of a server you run yourself. It is off until you switch it on. It is never sent a password field or text typed in incognito. The public server takes 20 checks a minute, so a long note is checked a piece at a time.</string>
-    <string name="tooldetail_grammar_info">Harper, the grammar engine built into the keyboard, can also act as the system spell checker of Android. It runs on your device, works offline and uploads nothing that you type, whatever the Checkers list above says. The underlines and correction menus inside other apps then come from it as well. The button above opens the system Spell checker screen. Select WM Keyboard there. It follows the dialect that you select above. If your device hides that screen, the button opens the input method settings instead.</string>
+    <string name="tooldetail_grammar_info">Harper, the grammar engine built into the keyboard, can also act as the system spell checker of Android. It runs on your device, works offline and uploads nothing that you type, whatever the Checkers list above says. The underlines and correction menus inside other apps then come from it as well. The button above opens the system Spell checker screen. Select YWM Keyboard there. It follows the dialect that you select above. If your device hides that screen, the button opens the input method settings instead.</string>
 
     <!-- Wikipedia tool. -->
     <string name="tooldetail_wiki_language_label">Wikipedia language</string>
@@ -1210,8 +1210,8 @@
     <string name="tooldetail_qr_gen_send_sticker_desc">Offers the WhatsApp sticker type, where the app supports it</string>
     <string name="tooldetail_qr_gen_send_info">Some chat apps draw a plain incoming image with no bubble. That can look like a sticker, even though it was sent as an image. Sticker mode offers the WhatsApp sticker type instead, where the app supports it.</string>
     <string name="tooldetail_qr_gen_gallery_title">Save to the gallery</string>
-    <string name="tooldetail_qr_gen_gallery_subtitle">Also keep generated codes in Pictures/WM Keyboard</string>
-    <string name="tooldetail_qr_gen_gallery_info">Also saves each code you make to Pictures/WM Keyboard. This setting is off by default.</string>
+    <string name="tooldetail_qr_gen_gallery_subtitle">Also keep generated codes in Pictures/YWM Keyboard</string>
+    <string name="tooldetail_qr_gen_gallery_info">Also saves each code you make to Pictures/YWM Keyboard. This setting is off by default.</string>
     <string name="tooldetail_qr_gen_ecc_header">Error correction</string>
     <!-- Descriptions of the four error correction levels. The percentage is
          how much of a damaged code the scanner can still read. -->
@@ -1414,8 +1414,8 @@
     <string name="tooldetail_launcher_float_fallback_info">Most phones without a floating window of their own can\'t be given one. The emulated window draws the app inside a window of the keyboard\'s, the way Mi-FreeForm does, and passes your touches through to it. It needs Shizuku and Display over other apps. Typing inside it may bring the keyboard up on the main screen or not at all, apps that block screenshots show black, and some apps refuse to open in it. Expand puts the app back on the main screen.</string>
     <string name="tooldetail_launcher_shizuku_title">Shizuku</string>
     <string name="tooldetail_launcher_shizuku_on">Allowed. Floating windows and split screen can use it where nothing else works</string>
-    <string name="tooldetail_launcher_shizuku_allow">Running. Tap to allow WM Keyboard</string>
-    <string name="tooldetail_launcher_shizuku_denied">Shizuku was told not to ask again. Allow WM Keyboard in Shizuku\'s list of apps.</string>
+    <string name="tooldetail_launcher_shizuku_allow">Running. Tap to allow YWM Keyboard</string>
+    <string name="tooldetail_launcher_shizuku_denied">Shizuku was told not to ask again. Allow YWM Keyboard in Shizuku\'s list of apps.</string>
     <string name="tooldetail_launcher_shizuku_start">Installed, not running. Tap to open it and start it</string>
     <string name="tooldetail_launcher_shizuku_get">Lets apps open floating or split on phones that refuse it. Tap to get Shizuku</string>
     <string name="tooldetail_launcher_root_title">Use root</string>
@@ -1623,7 +1623,7 @@
     <string name="tooldetail_mediactl_access_title">Notification access</string>
     <string name="tooldetail_mediactl_access_granted">Granted. The media tool can read and steer what is playing</string>
     <string name="tooldetail_mediactl_access_missing">Needed before the keyboard can see what is playing. Tap to grant</string>
-    <string name="tooldetail_mediactl_info">Android only lets an app read other apps\' playback through a notification listener. The listener WM Keyboard registers reads no notifications at all. It exists so the media tool can find the session it steers.</string>
+    <string name="tooldetail_mediactl_info">Android only lets an app read other apps\' playback through a notification listener. The listener YWM Keyboard registers reads no notifications at all. It exists so the media tool can find the session it steers.</string>
 
     <!-- Vocabulary tool page. -->
     <string name="tooldetail_vocab_manage_group">Your vocabulary</string>
@@ -1804,7 +1804,7 @@
     <string name="tooldetail_wmpass_get_title">Get WM Pass</string>
     <string name="tooldetail_wmpass_get_subtitle">This tool is built on WM Pass, a separate password manager, which is not installed. Opens its page on Google Play</string>
     <string name="tooldetail_wmchroma_open_title">Open WM Chroma</string>
-    <string name="tooldetail_wmchroma_open_subtitle">The palettes, recent colours and screen picks come from WM Chroma. Its Work with WM Keyboard switch, under Settings, System, turns the link on and off</string>
+    <string name="tooldetail_wmchroma_open_subtitle">The palettes, recent colours and screen picks come from WM Chroma. Its Work with YWM Keyboard switch, under Settings, System, turns the link on and off</string>
     <string name="tooldetail_wmchroma_get_title">Get WM Chroma</string>
     <string name="tooldetail_wmchroma_get_subtitle">This tool is built on WM Chroma, a separate colour picker, which is not installed</string>
 

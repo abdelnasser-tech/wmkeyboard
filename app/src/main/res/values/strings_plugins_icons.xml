@@ -194,12 +194,12 @@
     <string name="plugins_install_confirm_title">Install “%1$s”?</string>
     <string name="plugins_install_unreadable_title">The app cannot read that plugin</string>
     <!-- Stands in for the description when the file gives none. -->
-    <string name="plugins_install_default_description">A WM Keyboard plugin.</string>
+    <string name="plugins_install_default_description">A YWM Keyboard plugin.</string>
     <string name="plugins_install_no_permissions">It does not ask for anything outside its own panel.</string>
     <!-- Introduces the list of permissions the plugin declares. -->
     <string name="plugins_install_permissions_intro">It can:</string>
 
-    <string name="plugins_not_a_plugin_error">That file is not a WM Keyboard plugin.</string>
+    <string name="plugins_not_a_plugin_error">That file is not a YWM Keyboard plugin.</string>
     <!-- %1$s is the name of the plugin the app just installed. -->
     <string name="plugins_install_done_message">The app installed %1$s.</string>
     <!-- %1$d is the largest number of plugins the app keeps. -->
@@ -217,7 +217,7 @@
 
     <string name="plugins_icons_pack_title">Icon pack</string>
     <string name="plugins_icons_pack_builtin_name">Built-in icons</string>
-    <string name="plugins_icons_pack_builtin_supporting">Material Symbols (outlined), the set that comes with WM Keyboard</string>
+    <string name="plugins_icons_pack_builtin_supporting">Material Symbols (outlined), the set that comes with YWM Keyboard</string>
 
     <!-- Row subtitle: how many icons a pack holds. -->
     <plurals name="plugins_icons_pack_icon_count">
@@ -266,7 +266,7 @@
     </plurals>
     <!-- Introduces the list of parts of a pack the app had to change or drop. -->
     <string name="plugins_icons_import_repairs_intro">The app changed this on the way in:</string>
-    <string name="plugins_icons_import_not_a_pack_error">That file is not a WM Keyboard icon pack.</string>
+    <string name="plugins_icons_import_not_a_pack_error">That file is not a YWM Keyboard icon pack.</string>
     <!-- %1$d is the largest number of icon packs the app keeps. -->
     <plurals name="plugins_icons_import_too_many_error">
         <item quantity="one">You already have %1$d icon pack. Delete it first.</item>

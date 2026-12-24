@@ -13,7 +13,7 @@
     <string name="ime_wmchroma_missing_title">WM Chroma isn\'t installed</string>
     <string name="ime_wmchroma_missing_body">This tool shows the palettes and colours you keep in WM Chroma, a separate colour picker.</string>
     <string name="ime_wmchroma_off_title">Turned off in WM Chroma</string>
-    <string name="ime_wmchroma_off_body">Turn on Work with WM Keyboard in WM Chroma, under Settings, System.</string>
+    <string name="ime_wmchroma_off_body">Turn on Work with YWM Keyboard in WM Chroma, under Settings, System.</string>
     <string name="ime_wmchroma_failed_title">WM Chroma didn\'t answer</string>
     <string name="ime_wmchroma_failed_body">Open WM Chroma once, then try again.</string>
     <string name="ime_wmchroma_empty_title">No colours yet</string>

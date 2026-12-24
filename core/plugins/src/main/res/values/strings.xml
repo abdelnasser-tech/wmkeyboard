@@ -73,15 +73,15 @@
     <!-- so it has to say what is wrong with the plugin file.               -->
     <!-- ================================================================== -->
 
-    <string name="core_plugins_reject_newer_version">This plugin needs a newer version of WM Keyboard.</string>
+    <string name="core_plugins_reject_newer_version">This plugin needs a newer version of YWM Keyboard.</string>
     <string name="core_plugins_reject_bad_id">This plugin has an id that is not valid. An id is 3 to 64 characters long. An id can contain lowercase letters, numbers, dots, dashes and underscores.</string>
     <string name="core_plugins_reject_no_name">This plugin does not have a name.</string>
     <!-- %1$s is the name of the plugin. -->
     <string name="core_plugins_reject_no_version">“%1$s” does not say which version it is.</string>
     <!-- %1$s is the permission the manifest asked for. %2$s is the name of the plugin. -->
     <!-- %1$s is the name of the plugin. Lua and Python are programming languages. -->
-    <string name="core_plugins_reject_lua">“%1$s” is written in Lua, which WM Keyboard no longer runs. Look for its Python version.</string>
-    <string name="core_plugins_reject_unknown_language">“%1$s” is written in a language this version of WM Keyboard cannot run. Plugins are written in Python.</string>
+    <string name="core_plugins_reject_lua">“%1$s” is written in Lua, which YWM Keyboard no longer runs. Look for its Python version.</string>
+    <string name="core_plugins_reject_unknown_language">“%1$s” is written in a language this version of YWM Keyboard cannot run. Plugins are written in Python.</string>
     <!-- %1$s is the name of the plugin. An action is a button on the bar over selected text. -->
     <string name="core_plugins_reject_actions_need_selection">“%1$s” adds actions for selected text but does not ask permission to change it.</string>
     <!-- %1$s is the name of the plugin. -->
@@ -95,13 +95,13 @@
     <!-- %1$s is the name of the plugin. -->
     <string name="core_plugins_reject_action_no_name">“%1$s” has an action without a name.</string>
     <!-- %1$s is the name of the plugin. -->
-    <string name="core_plugins_reject_action_input">“%1$s” has an action that asks for text this version of WM Keyboard cannot give it.</string>
+    <string name="core_plugins_reject_action_input">“%1$s” has an action that asks for text this version of YWM Keyboard cannot give it.</string>
     <!-- %1$s is the permission. %2$s is the name of the plugin. -->
     <string name="core_plugins_reject_permission_needs_api_5">“%2$s” asks for “%1$s”, which only plugins written for API 5 can use.</string>
     <!-- %1$s is the name of the plugin. -->
     <string name="core_plugins_reject_network_without_hosts">“%1$s” asks to connect to the internet but does not list any websites.</string>
     <!-- %1$s is the website as the plugin wrote it. %2$s is the name of the plugin. -->
-    <string name="core_plugins_reject_bad_host">“%2$s” lists a website this version of WM Keyboard cannot allow: “%1$s”. Websites are names like api.example.com or *.example.com.</string>
+    <string name="core_plugins_reject_bad_host">“%2$s” lists a website this version of YWM Keyboard cannot allow: “%1$s”. Websites are names like api.example.com or *.example.com.</string>
     <!-- %1$s is the name of the plugin. -->
     <string name="core_plugins_reject_bad_setting">“%1$s” has a setting that is missing its key or label, repeats a key, or has a type this version cannot draw.</string>
     <string name="core_plugins_reject_bad_provider">“%1$s” offers a provider for a list this version does not know, repeats one, or offers more than eight.</string>
@@ -114,10 +114,10 @@
     <string name="core_plugins_reject_bad_tool">“%1$s” has a tool keyword that is not valid. A keyword is up to 16 lowercase letters and numbers.</string>
     <!-- %1$s is the name of the plugin. -->
     <string name="core_plugins_reject_bad_locale">“%1$s” has a translation file the keyboard cannot read: %2$s. Each file under locales/ must be a language tag such as bn.json or pt-BR.json, holding a JSON object of text, at most 64 KB.</string>
-    <string name="core_plugins_reject_bad_module">“%1$s” has a file this version of WM Keyboard cannot load.</string>
+    <string name="core_plugins_reject_bad_module">“%1$s” has a file this version of YWM Keyboard cannot load.</string>
     <!-- %1$s is the name of the plugin. %2$d is the size limit in kilobytes. -->
     <string name="core_plugins_reject_archive_too_large" tools:ignore="PluralsCandidate">“%1$s” is larger than %2$d KB.</string>
-    <string name="core_plugins_reject_unknown_permission">This version of WM Keyboard does not know the permission “%1$s”. The app cannot tell you what “%2$s” is allowed to do.</string>
+    <string name="core_plugins_reject_unknown_permission">This version of YWM Keyboard does not know the permission “%1$s”. The app cannot tell you what “%2$s” is allowed to do.</string>
 
     <!-- ================================================================== -->
     <!-- Install refused: the script inside the plugin file.                -->

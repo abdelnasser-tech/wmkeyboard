@@ -8,7 +8,7 @@
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
 
     <!-- Menu entries. Other apps' menus list them among their own, so each names the keyboard. -->
-    <string name="text_actions_menu_label">WM Keyboard</string>
+    <string name="text_actions_menu_label">YWM Keyboard</string>
     <string name="text_actions_translate_menu_label">WM Translate</string>
 
     <!-- The sheet. -->
@@ -32,11 +32,11 @@
     <!-- Settings > Advanced > Selection actions. -->
     <string name="text_actions_settings_group">In other apps\' selection menus</string>
     <string name="text_actions_settings_info">Select text in any app, and the menu that offers Copy and Paste can offer the keyboard\'s actions too. You do not have to be typing with this keyboard, or copy the text anywhere first.\n\nEach switch here is one entry in every app\'s menu, so turn on the ones you use.</string>
-    <string name="text_actions_settings_actions_title">WM Keyboard in the selection menu</string>
+    <string name="text_actions_settings_actions_title">YWM Keyboard in the selection menu</string>
     <string name="text_actions_settings_actions_subtitle">Translate, AI and these actions on text selected in any app</string>
     <string name="text_actions_settings_actions_info">Opens a sheet over the app with the text you selected. Translate it, run an AI action on it, or rewrite it with the actions from the list below (case, lines, the converters), one after another. Undo steps back.\n\nWhen the text is in a box you can edit, Replace puts the result in place of your selection. When it is not, such as a web page, Copy takes it instead.\n\nThis works whether the keyboard\'s own bar is on or off.</string>
     <string name="text_actions_save_note">Save as note</string>
-    <string name="text_actions_settings_show_subtitle">Show this button on the sheet that WM Keyboard opens from the selection menu</string>
+    <string name="text_actions_settings_show_subtitle">Show this button on the sheet that YWM Keyboard opens from the selection menu</string>
     <string name="text_actions_settings_show_translate">Translate on the sheet</string>
     <string name="text_actions_settings_show_ask_ai">Ask AI on the sheet</string>
     <string name="text_actions_settings_show_look_up">Look up on the sheet</string>

@@ -8,8 +8,8 @@
 -->
 <resources>
     <!-- The full-screen tool, before the keyboard has started or while another keyboard is the current one. -->
-    <string name="tool_screen_starting">Starting WM Keyboard…</string>
-    <string name="tool_screen_not_current">This tool runs inside WM Keyboard. Make WM Keyboard your keyboard to open it here.</string>
+    <string name="tool_screen_starting">Starting YWM Keyboard…</string>
+    <string name="tool_screen_not_current">This tool runs inside YWM Keyboard. Make YWM Keyboard your keyboard to open it here.</string>
 
     <!-- %1$s is the tool's name. -->
     <string name="home_shortcut_tool_screen_subtitle">Put %1$s on your home screen. It opens full screen, with no text box to type in first</string>
@@ -27,7 +27,7 @@
     <string name="tool_app_list_title">Show in the app list</string>
     <string name="tool_app_list_subtitle">An icon of its own among your apps, which opens the tool</string>
     <string name="tool_icon_menu_title">In the app icon\'s menu</string>
-    <string name="tool_icon_menu_subtitle">A line in the menu a press and hold on the WM Keyboard icon opens</string>
+    <string name="tool_icon_menu_subtitle">A line in the menu a press and hold on the YWM Keyboard icon opens</string>
 
     <!-- Tools › Shortcuts to tools. -->
     <string name="app_shortcuts_title">Shortcuts to tools</string>
@@ -38,7 +38,7 @@
     <string name="app_shortcuts_home_add_subtitle">Pick a tool, then confirm where your launcher puts it</string>
     <string name="app_shortcuts_menu_group">App icon menu</string>
     <!-- %1$d is how many lines Android keeps for one icon; launchers draw fewer. -->
-    <string name="app_shortcuts_menu_info">What a press and hold on the WM Keyboard icon shows, top line first. Android keeps up to %1$d here, and most launchers draw four or five of them.</string>
+    <string name="app_shortcuts_menu_info">What a press and hold on the YWM Keyboard icon shows, top line first. Android keeps up to %1$d here, and most launchers draw four or five of them.</string>
     <string name="app_shortcuts_menu_empty">The menu is empty. A press and hold on the icon shows only what your launcher adds itself.</string>
     <string name="app_shortcuts_menu_add_title">Add to the menu</string>
     <string name="app_shortcuts_menu_add_subtitle">A settings page or a tool</string>

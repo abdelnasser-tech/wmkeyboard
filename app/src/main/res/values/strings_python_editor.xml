@@ -19,7 +19,7 @@
     <string name="py_diag_mixed_indentation">This indentation mixes tabs and spaces.</string>
     <string name="py_diag_syntax_expected">“%1$s” is not expected here. Expected %2$s.</string>
     <string name="py_diag_syntax_at_end">This line ends too soon. Expected %1$s.</string>
-    <string name="py_diag_unsupported">WM Keyboard plugins cannot use %1$s.</string>
+    <string name="py_diag_unsupported">YWM Keyboard plugins cannot use %1$s.</string>
     <string name="py_diag_will_not_run">This plugin will not run. %2$s: %1$s</string>
     <string name="py_diag_undefined_name">“%1$s” is not defined.</string>
     <string name="py_diag_name_typo">“%1$s” is not defined. Did you mean “%2$s”?</string>

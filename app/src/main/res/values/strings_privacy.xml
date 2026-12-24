@@ -121,7 +121,7 @@
     <string name="privacy_native_downloads_title">Download feature libraries</string>
     <string name="privacy_native_downloads_on_subtitle">On: a feature downloads its library from GitHub the first time you use it</string>
     <string name="privacy_native_downloads_off_subtitle">Off: features that need a library say so instead of downloading it</string>
-    <string name="privacy_native_downloads_info">This F-Droid build leaves out the native libraries behind some features, such as offline voice typing and grammar checking. With this setting on, the keyboard downloads a library the first time its feature needs it, from the WM Keyboard data repository on GitHub. By turning this on, you choose to bypass F-Droid\'s checks: F-Droid did not build or review these files. Before the keyboard uses a file, it compares the file with a checksum that is built into this app. You can also import the files yourself from Settings › About › Storage.</string>
+    <string name="privacy_native_downloads_info">This F-Droid build leaves out the native libraries behind some features, such as offline voice typing and grammar checking. With this setting on, the keyboard downloads a library the first time its feature needs it, from the YWM Keyboard data repository on GitHub. By turning this on, you choose to bypass F-Droid\'s checks: F-Droid did not build or review these files. Before the keyboard uses a file, it compares the file with a checksum that is built into this app. You can also import the files yourself from Settings › About › Storage.</string>
     <string name="privacy_native_downloads_confirm_title">Download files that F-Droid has not checked?</string>
     <string name="privacy_native_downloads_confirm_action">Turn on</string>
     <string name="privacy_native_import_title">Feature libraries</string>
@@ -132,7 +132,7 @@
     <string name="privacy_qualcomm_licence_accepted">Licence accepted. The NPU runtime downloads from Maven Central.</string>
     <string name="privacy_qualcomm_licence_not_accepted">Not accepted. On-device AI can\'t use the NPU.</string>
     <string name="privacy_qualcomm_licence_dialog_title">Qualcomm\'s licence</string>
-    <string name="privacy_qualcomm_licence_dialog_body">To run AI on the NPU, the keyboard needs Qualcomm\'s QNN runtime for your phone\'s chip (about <xliff:g id="size" example="29 MB">%1$s</xliff:g>). The keyboard downloads it from Qualcomm\'s own package on Maven Central, so Qualcomm gives you these files under its AI Stack License, not WM Keyboard. The licence says that you must be 18 or older and that you accept its terms.</string>
+    <string name="privacy_qualcomm_licence_dialog_body">To run AI on the NPU, the keyboard needs Qualcomm\'s QNN runtime for your phone\'s chip (about <xliff:g id="size" example="29 MB">%1$s</xliff:g>). The keyboard downloads it from Qualcomm\'s own package on Maven Central, so Qualcomm gives you these files under its AI Stack License, not YWM Keyboard. The licence says that you must be 18 or older and that you accept its terms.</string>
     <string name="privacy_qualcomm_licence_accept">Accept and download</string>
     <string name="privacy_qualcomm_licence_view">View licence</string>
     <string name="privacy_download_mirror_title">GitHub mirror</string>
@@ -349,9 +349,9 @@
     <string name="privacy_permissions_full_screen_subtitle">A ringing clock alarm shows its screen over the lock screen</string>
 
     <string name="privacy_permissions_one_entry_title">One accessibility entry</string>
-    <string name="privacy_permissions_one_entry_subtitle">List WM Keyboard once in Android\'s accessibility settings, instead of once per feature</string>
-    <string name="privacy_permissions_one_entry_info">The keyboard has five accessibility services: screen reader gestures, AI screen reading, split screen, system buttons and the touch mouse. Each one is separate so you can give it only the power it needs. With this on, Android lists one WM Keyboard service instead, and turning it on gives the keyboard all five powers at once. Each part still acts only when you use its feature.\n\nSwitching hides the old entries, so turn the new one on in Android\'s accessibility settings afterwards. With Write secure settings granted through Shizuku or root, the keyboard does that for you.</string>
-    <string name="privacy_permissions_one_entry_turn_on">Turn on the WM Keyboard entry in Android\'s accessibility settings</string>
+    <string name="privacy_permissions_one_entry_subtitle">List YWM Keyboard once in Android\'s accessibility settings, instead of once per feature</string>
+    <string name="privacy_permissions_one_entry_info">The keyboard has five accessibility services: screen reader gestures, AI screen reading, split screen, system buttons and the touch mouse. Each one is separate so you can give it only the power it needs. With this on, Android lists one YWM Keyboard service instead, and turning it on gives the keyboard all five powers at once. Each part still acts only when you use its feature.\n\nSwitching hides the old entries, so turn the new one on in Android\'s accessibility settings afterwards. With Write secure settings granted through Shizuku or root, the keyboard does that for you.</string>
+    <string name="privacy_permissions_one_entry_turn_on">Turn on the YWM Keyboard entry in Android\'s accessibility settings</string>
     <string name="privacy_permissions_accessibility_title">Accessibility service</string>
     <string name="privacy_permissions_accessibility_subtitle">Keep the keyboard gestures while TalkBack is on</string>
     <string name="privacy_permissions_screen_content_title">Accessibility service for the AI button</string>

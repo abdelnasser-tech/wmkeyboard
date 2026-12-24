@@ -14,6 +14,6 @@
     <string name="musicapps_search_more"><xliff:g id="count" example="40">%1$d</xliff:g> more matches. Type a little more to narrow them down.</string>
     <string name="musicapps_uninstalled_subtitle">Ticked, but not installed on this phone</string>
     <string name="musicapps_reset_title">Reset to the shipped list</string>
-    <string name="musicapps_reset_subtitle">Puts back the players WM Keyboard ticks on a fresh install</string>
+    <string name="musicapps_reset_subtitle">Puts back the players YWM Keyboard ticks on a fresh install</string>
     <string name="musicapps_loading">Reading the installed apps…</string>
 </resources>

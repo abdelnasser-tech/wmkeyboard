@@ -108,7 +108,7 @@
 
     <!-- Debug log screen: what the user sees outside the app once the report leaves it. -->
     <!-- Subject of the shared report, and the name the clipboard gives it. -->
-    <string name="shell_debug_log_report_subject">WM Keyboard diagnostics</string>
+    <string name="shell_debug_log_report_subject">YWM Keyboard diagnostics</string>
     <string name="shell_debug_log_copied_info">The app copied the report.</string>
     <!-- Shown after the user presses and holds one line of the log. -->
     <string name="shell_debug_log_line_copied_info">The app copied that line.</string>

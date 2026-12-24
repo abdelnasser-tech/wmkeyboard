@@ -142,7 +142,7 @@
     <string name="addon_detail_not_found">The app cannot find that add-on. The repository possibly changed.</string>
     <string name="addon_uninstalled_body">The app uninstalled this add-on.</string>
     <string name="addon_detail_offline_body">This screen shows the data that the app saved at install time. The app cannot read the repository now, so it cannot check for updates.</string>
-    <string name="addon_detail_needs_newer_app">This add-on needs a newer version of WM Keyboard.</string>
+    <string name="addon_detail_needs_newer_app">This add-on needs a newer version of YWM Keyboard.</string>
     <!-- Shown before the Install button when the plugin system is off. The
          quoted words are the name of a setting on another screen. -->
     <string name="addon_detail_plugins_off_body">Plugins are off. Turn on “Allow plugins” under Tools › Plugins. Then install this add-on.\nThe Plugins tool on the toolbar is a different setting. It only controls where the panel opens.</string>

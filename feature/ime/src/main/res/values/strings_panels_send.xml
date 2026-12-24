@@ -121,7 +121,7 @@
     <string name="ime_send_wrong_password">That is not the password</string>
     <string name="ime_send_password_enter">Enter the password</string>
     <string name="ime_send_saved_title">Saved to Downloads</string>
-    <string name="ime_send_saved_where">In the WM Keyboard folder</string>
+    <string name="ime_send_saved_where">In the YWM Keyboard folder</string>
     <string name="ime_send_open">Open</string>
     <string name="ime_send_insert_file">Insert</string>
     <string name="ime_send_share_file">Share</string>
@@ -197,7 +197,7 @@
     <string name="ime_send_nearby_sent_to">Sent to %1$s</string>
     <string name="ime_send_nearby_connected">Connected</string>
     <string name="ime_send_nearby_unreachable">Not in reach</string>
-    <string name="ime_send_nearby_empty_body">Phones and computers with WM Keyboard or KDE Connect on this Wi-Fi show up here.</string>
+    <string name="ime_send_nearby_empty_body">Phones and computers with YWM Keyboard or KDE Connect on this Wi-Fi show up here.</string>
     <string name="ime_send_direct_body">One phone opens a Wi-Fi, the other scans its code. Nothing goes through the internet.</string>
     <string name="ime_send_direct_host">Receive here</string>
     <string name="ime_send_direct_scan">Scan a code</string>
@@ -289,5 +289,5 @@
         <item quantity="one">%1$d file saved</item>
         <item quantity="other">%1$d files saved</item>
     </plurals>
-    <string name="ime_send_notify_received_body">In Downloads, in the WM Keyboard folder. Tap to open.</string>
+    <string name="ime_send_notify_received_body">In Downloads, in the YWM Keyboard folder. Tap to open.</string>
 </resources>

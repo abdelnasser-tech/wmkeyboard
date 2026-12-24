@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The Send files tool (#729): its settings pages, its two screens, and the share sheet entry. -->
 <resources>
-    <string name="send_share_label">Send with WM Keyboard</string>
+    <string name="send_share_label">Send with YWM Keyboard</string>
     <!-- The same entry while About › Short app name is on. WMK is a name: do not translate it. -->
     <string name="send_share_label_short">Send with WMK</string>
 
@@ -61,8 +61,8 @@
     <string name="send_nearby_permission_allow">Allow</string>
     <string name="send_sharing_group">Sharing and history</string>
     <string name="send_share_sheet_title">Show in other apps\' share sheets</string>
-    <string name="send_share_sheet_subtitle">Send with WM Keyboard, beside the apps you share to.</string>
-    <string name="send_share_sheet_info">Adds Send with WM Keyboard to the share sheet of other apps, beside the apps you share to. This setting is on by default.</string>
+    <string name="send_share_sheet_subtitle">Send with YWM Keyboard, beside the apps you share to.</string>
+    <string name="send_share_sheet_info">Adds Send with YWM Keyboard to the share sheet of other apps, beside the apps you share to. This setting is on by default.</string>
     <string name="send_history_title">Keep a history</string>
     <string name="send_history_subtitle">Links you made, with how long they have left, and files you received.</string>
     <string name="send_history_info">Keeps a list of the links you made, with the time each one has left, and of the files you received.</string>
@@ -115,7 +115,7 @@
     </plurals>
 
     <!-- Share sheet -->
-    <string name="send_share_title">Send with WM Keyboard</string>
+    <string name="send_share_title">Send with YWM Keyboard</string>
     <plurals name="send_share_files">
         <item quantity="one">%1$d file, %2$s</item>
         <item quantity="other">%1$d files, %2$s</item>

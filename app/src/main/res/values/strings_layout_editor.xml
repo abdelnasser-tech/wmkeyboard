@@ -82,7 +82,7 @@
     <string name="layout_editor_export_done_message">The app saved <xliff:g id="layout_name" example="Probhat">%1$s</xliff:g>.</string>
     <string name="layout_editor_import_done_message">The app imported <xliff:g id="layout_name" example="Probhat">%1$s</xliff:g>.</string>
     <string name="layout_editor_export_error">The app could not write that file.</string>
-    <string name="layout_editor_import_wrong_file_error">That file is not a WM Keyboard layout.</string>
+    <string name="layout_editor_import_wrong_file_error">That file is not a YWM Keyboard layout.</string>
 
     <!-- Layouts made for a different keyboard app. The app reads the file and
          writes a layout of its own from it. -->

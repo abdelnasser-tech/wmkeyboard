@@ -14,7 +14,7 @@
     <string name="import_telegram_row_subtitle">Adds a sticker set or an emoji set from Telegram to your packs</string>
 
     <string name="import_telegram_section_title">Add a Telegram set</string>
-    <string name="import_telegram_caption">Telegram gives its sticker sets to other apps only through a bot. A bot is a free Telegram account for programs, and you make one in a minute. WM Keyboard uses your bot to get a set. It does not use your own Telegram account, and it does nothing else with the bot. Animated and video stickers become animated stickers that you can send in every app. A set that you add becomes one of your own packs. The stickers stay the work of the person who made them, so add only sets that you may use.</string>
+    <string name="import_telegram_caption">Telegram gives its sticker sets to other apps only through a bot. A bot is a free Telegram account for programs, and you make one in a minute. YWM Keyboard uses your bot to get a set. It does not use your own Telegram account, and it does nothing else with the bot. Animated and video stickers become animated stickers that you can send in every app. A set that you add becomes one of your own packs. The stickers stay the work of the person who made them, so add only sets that you may use.</string>
 
     <!-- The group with the token. -->
     <string name="import_telegram_bot_section_title">Your bot</string>
@@ -33,7 +33,7 @@
     <string name="import_telegram_open_set">Show the set</string>
 
     <!-- The label in the "Open with" list when a Telegram set link is opened. -->
-    <string name="import_telegram_chooser_label">Add stickers to WM Keyboard</string>
+    <string name="import_telegram_chooser_label">Add stickers to YWM Keyboard</string>
 
     <!-- The preview of one set. -->
     <string name="import_telegram_pack_title">Telegram sticker set</string>
@@ -56,6 +56,6 @@
     <string name="import_telegram_open_settings">Open Telegram sticker sets</string>
 
     <!-- Import from a link: the confirm for a Telegram set link. %1$s is a server name. -->
-    <string name="import_link_confirm_telegram">This link is a Telegram sticker set. WM Keyboard will get the set from %1$s with your bot token and show it to you. Nothing is added until you confirm it.</string>
+    <string name="import_link_confirm_telegram">This link is a Telegram sticker set. YWM Keyboard will get the set from %1$s with your bot token and show it to you. Nothing is added until you confirm it.</string>
 
 </resources>

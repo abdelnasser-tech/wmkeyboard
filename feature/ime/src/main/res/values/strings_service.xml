@@ -343,7 +343,7 @@
     <!-- What a tap, and a press and hold, on one translation do, for a screen reader. -->
     <string name="ime_screen_translate_whole">Show all of it</string>
     <string name="ime_screen_translate_with_original">Show it with the original</string>
-    <string name="ime_screen_translate_unavailable">This version of WM Keyboard cannot read the screen</string>
+    <string name="ime_screen_translate_unavailable">This version of YWM Keyboard cannot read the screen</string>
     <string name="ime_floating_write_clip_label">Write a clip</string>
     <string name="ime_floating_pick_hint">Tap a word to look it up</string>
     <string name="ime_floating_pick_nothing">There is no text there to look up</string>
@@ -356,7 +356,7 @@
     <string name="ime_floating_button_hidden_toast">Floating button hidden until the keyboard next opens</string>
     <!-- The button while another keyboard is in use (Stay with other keyboards). -->
     <string name="ime_floating_away_hidden">Floating button hidden until you switch keyboards again</string>
-    <string name="ime_floating_away_failed">Android did not switch to WM Keyboard. Pick it in Android\'s keyboard list and try again.</string>
+    <string name="ime_floating_away_failed">Android did not switch to YWM Keyboard. Pick it in Android\'s keyboard list and try again.</string>
     <string name="ime_floating_button_hidden_open_toast">Floating button hidden until the keyboard closes</string>
     <!-- Dropping on the cross set to a time (Telegram 17339). -->
     <plurals name="ime_floating_button_hidden_seconds_toast">

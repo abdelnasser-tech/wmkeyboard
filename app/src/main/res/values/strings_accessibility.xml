@@ -161,9 +161,9 @@ Off by default, because these tools are for getting text out fast. Reduce motion
     <string name="accessibility_passthrough_service_title">Keyboard gestures service</string>
     <string name="accessibility_passthrough_service_title_required">Keyboard gestures service required</string>
     <string name="accessibility_passthrough_service_on">On. The keys get your touches. TalkBack keeps the rest of the screen</string>
-    <!-- %1$s is the name of the service on the system screen, "WM Keyboard gestures".
+    <!-- %1$s is the name of the service on the system screen, "YWM Keyboard gestures".
          Settings › Accessibility is the path to that system screen. -->
-    <string name="accessibility_passthrough_service_off">Turn on \"<xliff:g id="service_name" example="WM Keyboard gestures">%1$s</xliff:g>\" in Settings › Accessibility</string>
+    <string name="accessibility_passthrough_service_off">Turn on \"<xliff:g id="service_name" example="YWM Keyboard gestures">%1$s</xliff:g>\" in Settings › Accessibility</string>
 
     <!-- Shown below the group when the TalkBack support mode is Explore. -->
     <string name="accessibility_explore_caption">While TalkBack runs, its own gestures replace the spacebar swipes and the press and hold alternates of the keyboard.</string>

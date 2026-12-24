@@ -3,7 +3,7 @@
     <string name="tooldetail_wmcalendar_group" translatable="false">WM Calendar</string>
     <string name="tooldetail_wmcalendar_backend_title">Events from</string>
     <string name="tooldetail_wmcalendar_backend_subtitle">Which calendar the tool shows and adds new events to.</string>
-    <string name="tooldetail_wmcalendar_backend_info">The phone\'s calendar is every calendar your accounts sync to the phone, and needs calendar access. WM Calendar needs no access here: the keyboard asks the app, which answers only the real WM Keyboard. Events from WM Calendar are changed and deleted in WM Calendar; Open in app takes you there. If WM Calendar is removed, the tool goes back to the phone\'s calendar.</string>
+    <string name="tooldetail_wmcalendar_backend_info">The phone\'s calendar is every calendar your accounts sync to the phone, and needs calendar access. WM Calendar needs no access here: the keyboard asks the app, which answers only the real YWM Keyboard. Events from WM Calendar are changed and deleted in WM Calendar; Open in app takes you there. If WM Calendar is removed, the tool goes back to the phone\'s calendar.</string>
     <string name="tooldetail_wmcalendar_backend_device">The phone\'s calendar</string>
     <string name="tooldetail_wmcalendar_backend_app">WM Calendar</string>
     <string name="tooldetail_wmcalendar_share_title">Share AI with WM Calendar</string>

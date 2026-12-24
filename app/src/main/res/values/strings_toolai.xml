@@ -199,7 +199,7 @@
     <string name="toolai_strip_suggest_display_both">Both</string>
     <string name="toolai_strip_suggest_display_info">In the text field, the suggestion appears as faded text right after what you typed. Tap it to insert it, or swipe along it to insert one word at a time. Typing its first letters yourself keeps the rest without a new request. Where faded text can\'t be shown, such as with a floating keyboard, a glass theme, or text after the cursor, or when it doesn\'t fit, the suggestion appears in the strip instead. The default is in the text field.</string>
     <string name="toolai_strip_suggest_chat_title">Use the chat on screen</string>
-    <string name="toolai_strip_suggest_chat_subtitle">Also sends the last messages on screen, so suggestions fit the conversation and an empty message box gets a start of a reply. Needs the WM Keyboard AI screen reading service.</string>
+    <string name="toolai_strip_suggest_chat_subtitle">Also sends the last messages on screen, so suggestions fit the conversation and an empty message box gets a start of a reply. Needs the YWM Keyboard AI screen reading service.</string>
     <string name="toolai_strip_suggest_chat_info">The screen reading service reads the messages above the keyboard when you open a text field, when the field is empty again after you send a message, and at most every 20 seconds while you type. Up to the last 10 messages, about 1,200 characters, go with each request, marked as yours or someone else\'s by the side of the screen they are on. Times, the top bar and anything that looks like a password are left out, and nothing is kept once you leave the field. Turn on the service under Privacy, Permissions. Off by default.</string>
     <string name="toolai_strip_suggest_word_only_title">Send only the last word</string>
     <string name="toolai_strip_suggest_word_only_subtitle">Sends less of your text. The suggestions are less accurate.</string>
@@ -281,7 +281,7 @@
     <string name="toolai_ai_builtin_image_search_subtitle">Finds pictures through the search tool\'s service</string>
     <string name="toolai_ai_builtin_weather_title">Weather</string>
     <string name="toolai_ai_builtin_weather_subtitle">Today\'s and tomorrow\'s weather for any place, or for the place saved in the weather tool</string>
-    <string name="toolai_ai_builtin_wm_docs_title">WM Keyboard docs</string>
+    <string name="toolai_ai_builtin_wm_docs_title">YWM Keyboard docs</string>
     <string name="toolai_ai_builtin_wm_docs_subtitle">Searches this keyboard\'s documentation to answer questions about the keyboard itself. Sends only the search words, to the docs site.</string>
     <string name="toolai_ai_builtin_wikipedia_title">Wikipedia</string>
     <string name="toolai_ai_builtin_wikipedia_subtitle">Reads the summary of an article, in the Wikipedia language that the encyclopedia tool uses</string>
@@ -785,7 +785,7 @@
     <string name="toolai_ai_actions_import_group">From other apps</string>
     <string name="toolai_ai_actions_import_wmtranslate">Import from WM Translate</string>
     <string name="toolai_ai_actions_import_wmtranslate_desc">Brings over WM Translate\'s actions. Importing again updates them.</string>
-    <string name="toolai_ai_actions_import_wmtranslate_off">WM Translate did not answer. Update it, or turn on its WM Keyboard connection.</string>
+    <string name="toolai_ai_actions_import_wmtranslate_off">WM Translate did not answer. Update it, or turn on its YWM Keyboard connection.</string>
     <string name="toolai_ai_actions_import_wmtranslate_none">WM Translate has no actions to share.</string>
     <plurals name="toolai_ai_actions_imported">
         <item quantity="one">Imported %1$d action from WM Translate.</item>

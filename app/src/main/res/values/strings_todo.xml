@@ -54,7 +54,7 @@
     <string name="tooldetail_todo_sync_group">Task app sync</string>
     <string name="tooldetail_todo_sync_title">Sync with a task app</string>
     <string name="tooldetail_todo_sync_subtitle">Keep the list the same as a task list in OpenTasks or Tasks.org. DAVx5 syncs that list with your CalDAV server.</string>
-    <string name="tooldetail_todo_sync_info">WM Keyboard reads and writes the list through the task app on this phone. It never connects to your server itself; DAVx5 does that, on its own schedule.\n\nTasks you add here appear in the task app, and tasks you add there appear here. Ticks, edits and deletes go both ways. Steps stay steps. The to-do list has no reminders, so a reminder set in the task app stays there.\n\njtx Board is not supported. Its provider only answers sync adapters, and a change written that way never reaches the server.</string>
+    <string name="tooldetail_todo_sync_info">YWM Keyboard reads and writes the list through the task app on this phone. It never connects to your server itself; DAVx5 does that, on its own schedule.\n\nTasks you add here appear in the task app, and tasks you add there appear here. Ticks, edits and deletes go both ways. Steps stay steps. The to-do list has no reminders, so a reminder set in the task app stays there.\n\njtx Board is not supported. Its provider only answers sync adapters, and a change written that way never reaches the server.</string>
     <string name="tooldetail_todo_sync_none_subtitle">Install OpenTasks or Tasks.org, and add your CalDAV account to DAVx5, to sync. Until then the list stays on this phone.</string>
     <string name="tooldetail_todo_list_title">Task list</string>
     <string name="tooldetail_todo_list_none">None picked</string>

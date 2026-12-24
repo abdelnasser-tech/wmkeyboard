@@ -38,7 +38,7 @@
     <!-- Checkbox: remove the copies and screenshots this reply was built from. -->
     <string name="ime_reply_tidy_up">Clear the copies and screenshots used</string>
 
-    <string name="ime_reply_pick_tone_body">Pick a tone below and WM Keyboard drafts a few replies. Nothing is sent until you tap one.</string>
+    <string name="ime_reply_pick_tone_body">Pick a tone below and YWM Keyboard drafts a few replies. Nothing is sent until you tap one.</string>
     <!-- Heading over the tone buttons, once there is something to reply to. -->
     <string name="ime_reply_tone_title">Next: pick how to reply</string>
     <!-- The same heading while drafts are on screen. -->
@@ -63,7 +63,7 @@
     <!-- One-line notices under the panel's buttons. -->
     <string name="ime_reply_notice_no_clip">Nothing copied yet. Copy their message first.</string>
     <string name="ime_reply_notice_no_selection">Select their message first.</string>
-    <string name="ime_reply_notice_no_images_permission">WM Keyboard needs permission to read your images before it can show screenshots.</string>
+    <string name="ime_reply_notice_no_images_permission">YWM Keyboard needs permission to read your images before it can show screenshots.</string>
     <string name="ime_reply_capture_screen">Capture screen</string>
     <string name="ime_reply_notice_no_shots">No screenshots on this device yet.</string>
     <!-- The chosen AI provider has no way to accept a picture. -->
@@ -89,7 +89,7 @@
     <string name="ime_reply_screenshot_label">Screenshot</string>
     <string name="ime_reply_screenshot_caption">Sent as a picture. The model reads who said what from where the bubbles sit.</string>
     <string name="ime_reply_draft_line">From your draft: %1$s</string>
-    <string name="ime_reply_notice_shot_kept">Removed from WM Keyboard. The screenshot is still in your gallery.</string>
+    <string name="ime_reply_notice_shot_kept">Removed from YWM Keyboard. The screenshot is still in your gallery.</string>
     <!-- A tone that asks for an instruction every run has nowhere to type one here. -->
     <!-- The chip beside a fresh copy in a chat field that opens AI reply with it. Short: it sits on the suggestion strip. -->
     <string name="ime_reply_strip_chip">Reply</string>

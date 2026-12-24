@@ -7,7 +7,7 @@
     <string name="shell_access_enabled_subtitle">One-tap grants below, and reading the chat for AI reply</string>
     <string name="shell_access_enabled_info">Lets the keyboard use Shizuku or root for the features below. With it, a permission that normally needs a visit to the system settings is granted with one tap, and AI reply can read the chat on the screen. Nothing is done with this access except what the rows below turn on.</string>
     <string name="shell_access_default_keyboard_title">Make this the keyboard</string>
-    <string name="shell_access_default_keyboard_subtitle">Turns WM Keyboard on in the keyboard list and switches to it</string>
+    <string name="shell_access_default_keyboard_subtitle">Turns YWM Keyboard on in the keyboard list and switches to it</string>
     <string name="shell_access_grant_permissions_title">Grant every permission</string>
     <string name="shell_access_grant_permissions_subtitle">Microphone, camera, contacts and the rest at once, without a prompt each</string>
     <string name="shell_access_notification_access_title">Notification access</string>
@@ -19,7 +19,7 @@
     <string name="shell_access_secure_settings_title">Write secure settings</string>
     <string name="shell_access_secure_settings_subtitle">Lets the app launcher change freeform windows without a shell each time</string>
     <string name="shell_access_spell_checker_title">System spell checker</string>
-    <string name="shell_access_spell_checker_subtitle">Makes WM Keyboard\'s spell checker the one every app uses</string>
+    <string name="shell_access_spell_checker_subtitle">Makes YWM Keyboard\'s spell checker the one every app uses</string>
     <string name="shell_access_reply_screen_title">AI reply reads the chat</string>
     <string name="shell_access_reply_screen_subtitle">When the reply panel opens, the messages on screen are added, yours on the right and theirs on the left</string>
     <string name="shell_access_reply_screen_info">When the AI reply panel opens, the keyboard reads the messages on the screen and gives them to the model, yours on the right and theirs on the left. The reply then fits the conversation. The messages go to the AI provider you use.</string>

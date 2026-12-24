@@ -2,9 +2,9 @@
 <resources>
     <!-- Sync devices screen: the group that syncs straight with another phone over KDE Connect (#308). -->
     <string name="phone_sync_title">Phones over KDE Connect</string>
-    <string name="phone_sync_info">Tick a phone or tablet you paired over KDE Connect, and the two send each other their sync files directly over your Wi-Fi, with no server in between. Changes are merged by the same rules as any other location. A change waits on each phone until the other one is in reach, and then goes. Both phones have to be listening at the same moment: with the keyboard open on both, or with Look for them in the background on. Nothing in between holds the files while one of them is off or away, so it gets everything the next time the two meet. If you need changes to reach a phone that is never on the same Wi-Fi, add a location both can reach as well, such as a WebDAV folder, or a computer with WM Keyboard paired with both.</string>
+    <string name="phone_sync_info">Tick a phone or tablet you paired over KDE Connect, and the two send each other their sync files directly over your Wi-Fi, with no server in between. Changes are merged by the same rules as any other location. A change waits on each phone until the other one is in reach, and then goes. Both phones have to be listening at the same moment: with the keyboard open on both, or with Look for them in the background on. Nothing in between holds the files while one of them is off or away, so it gets everything the next time the two meet. If you need changes to reach a phone that is never on the same Wi-Fi, add a location both can reach as well, such as a WebDAV folder, or a computer with YWM Keyboard paired with both.</string>
     <string name="phone_sync_pair_title">Pair a phone</string>
-    <string name="phone_sync_subtitle">Sync straight with another phone running WM Keyboard, with no server in between</string>
+    <string name="phone_sync_subtitle">Sync straight with another phone running YWM Keyboard, with no server in between</string>
     <string name="phone_sync_kde_off">KDE Connect is off. Turn the tool on to sync with a phone</string>
     <string name="phone_sync_status_off">Not synced with this phone</string>
     <string name="phone_sync_status_new">Not synced yet. Changes go when it is in reach</string>

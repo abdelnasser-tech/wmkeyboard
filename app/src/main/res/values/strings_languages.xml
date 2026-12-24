@@ -221,7 +221,7 @@
     <string name="languages_keymap_between_consonants">Between two consonants, keeps them apart</string>
     <string name="languages_keymap_word_start">At the start of a word</string>
     <string name="languages_phonetic_guide_title">Full guide</string>
-    <string name="languages_phonetic_guide_subtitle">Every rule with examples, on the WM Keyboard website</string>
+    <string name="languages_phonetic_guide_subtitle">Every rule with examples, on the YWM Keyboard website</string>
     <string name="languages_phonetic_guide_action">Open guide</string>
 
     <string name="languages_numerals_title">Numerals</string>
@@ -446,7 +446,7 @@ The word you are typing shows as Unicode until you finish it. When the text box 
     <string name="languages_zawgyi_key_font_subtitle">Draw the Burmese keys in Noto Sans Myanmar, for a phone whose own font is Zawgyi</string>
     <string name="languages_zawgyi_key_font_info">A phone set up for Zawgyi has a Zawgyi font in place of its Myanmar font, and that font shows Unicode letters in the wrong order. The keyboard\'s keys and suggestions are Unicode, so on such a phone they can look broken.
 
-With this on, the keyboard draws Burmese in its own copy of Noto Sans Myanmar, a Unicode font, whatever font the phone uses. The font is downloaded once from WM Keyboard\'s data repository (195 KB) the first time the keys need it. A Myanmar font you picked under Appearance still comes first.</string>
+With this on, the keyboard draws Burmese in its own copy of Noto Sans Myanmar, a Unicode font, whatever font the phone uses. The font is downloaded once from YWM Keyboard\'s data repository (195 KB) the first time the keys need it. A Myanmar font you picked under Appearance still comes first.</string>
     <string name="languages_ansi_version_option">Version <xliff:g id="number" example="2">%1$d</xliff:g></string>
     <string name="languages_secondary_info">The keyboard offers words from these languages while you type <xliff:g id="language" example="Bengali">%1$s</xliff:g>. Autocorrect never changes them.</string>
     <string name="languages_secondary_only_title">Leave this language\'s words off the strip</string>

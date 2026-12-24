@@ -4,7 +4,7 @@
     <!-- Vocabulary tool screens in the settings app: packs, lists, review, browse, one word. -->
     <string name="vocab_packs_title">Vocabulary packs</string>
     <string name="vocab_packs_available_title">Available to download</string>
-    <string name="vocab_packs_available_info">Word lists from the WM Keyboard data repository, with definitions, pronunciations and examples from Wiktionary and WordNet.</string>
+    <string name="vocab_packs_available_info">Word lists from the YWM Keyboard data repository, with definitions, pronunciations and examples from Wiktionary and WordNet.</string>
     <string name="vocab_packs_installed_title">Installed packs</string>
     <string name="vocab_packs_installed_empty">Nothing yet. Download a pack above, install one from an add-on repository, or import a file.</string>
     <string name="vocab_packs_import_title">Import a pack or flashcards</string>

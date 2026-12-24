@@ -33,7 +33,7 @@
     <string name="ime_music_no_app">No app can open that link</string>
     <string name="ime_music_picture_sent">Picture sent</string>
     <string name="ime_music_picture_failed">Could not make the picture</string>
-    <string name="ime_music_card_footer">WM Keyboard</string>
+    <string name="ime_music_card_footer">YWM Keyboard</string>
 
     <string name="ime_music_no_match_title">No match</string>
     <string name="ime_music_no_match_body">Nobody knew this one. Get closer to the sound and try again, or try with another recogniser on.</string>

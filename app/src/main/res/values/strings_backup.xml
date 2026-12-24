@@ -100,7 +100,7 @@
     <string name="backup_android_nothing_to_import_body">Every word in Android\'s dictionary is already in your personal dictionary.</string>
     <string name="backup_android_nothing_to_export_body">Every word in your personal dictionary is already in Android\'s.</string>
     <string name="backup_android_unavailable_title">Android\'s dictionary is not available</string>
-    <string name="backup_android_unavailable_body">Android only shares its personal dictionary with the keyboard in use. Make WM Keyboard your current keyboard, then try again.</string>
+    <string name="backup_android_unavailable_body">Android only shares its personal dictionary with the keyboard in use. Make YWM Keyboard your current keyboard, then try again.</string>
     <string name="backup_android_select_all_action">Select all</string>
     <string name="backup_android_select_none_action">Select none</string>
     <string name="backup_android_import_action">Add %1$d</string>
@@ -405,8 +405,8 @@
     <string name="backup_export_done_without_locations">The app exported the backup. Your backup locations are not in it, because they hold passwords and sign-ins. To take them along, turn on Include API keys under What goes in an export and export again.</string>
     <string name="backup_export_write_error">The app could not write that file.</string>
     <string name="backup_import_read_error">The app could not read that file.</string>
-    <string name="backup_not_a_backup">That file is not a WM Keyboard backup.</string>
-    <string name="backup_not_a_settings_backup">That file is not a WM Keyboard settings backup.</string>
+    <string name="backup_not_a_backup">That file is not a YWM Keyboard backup.</string>
+    <string name="backup_not_a_settings_backup">That file is not a YWM Keyboard settings backup.</string>
 
     <!-- ================================================================== -->
     <!-- The import dialog for a full backup file.                          -->
@@ -626,8 +626,8 @@
     <string name="backup_auto_dest_smb_desc">A shared folder on a Windows computer or a NAS</string>
     <string name="backup_auto_dest_git_desc">A private repository on GitHub, GitLab, Gitea or Forgejo. It needs a token</string>
     <string name="backup_auto_dest_imap_desc">A folder in your email account. It needs the IMAP server and a password</string>
-    <string name="backup_auto_dest_nearby_desc">A computer or phone with WM Keyboard, over KDE Connect on the same network. Made when you pair it</string>
-    <string name="backup_auto_dest_profile_desc">WM Keyboard in your private space or work profile, on this phone. For sync only</string>
+    <string name="backup_auto_dest_nearby_desc">A computer or phone with YWM Keyboard, over KDE Connect on the same network. Made when you pair it</string>
+    <string name="backup_auto_dest_profile_desc">YWM Keyboard in your private space or work profile, on this phone. For sync only</string>
     <string name="backup_auto_dest_folder">Folder</string>
     <string name="backup_auto_dest_webdav">WebDAV</string>
     <string name="backup_auto_dest_drive">Google Drive</string>
@@ -714,7 +714,7 @@
     <string name="backup_hub_auto_summary"><xliff:g id="interval">%1$s</xliff:g>, keeps <xliff:g id="count">%2$s</xliff:g></string>
 
     <string name="backup_locations_title">Locations</string>
-    <string name="backup_locations_info">Each automatic backup goes to the locations that you tick in Automatic backup. Sync uses the locations that you tick in Sync devices. Nothing goes to a WM Keyboard server.</string>
+    <string name="backup_locations_info">Each automatic backup goes to the locations that you tick in Automatic backup. Sync uses the locations that you tick in Sync devices. Nothing goes to a YWM Keyboard server.</string>
     <string name="backup_location_add">Add a location</string>
     <string name="backup_location_add_subtitle">A folder, your own server, or a cloud account</string>
     <string name="backup_location_type_title">Add a location</string>
@@ -754,7 +754,7 @@
     <string name="backup_sync_wifi_only_title">Sync only on Wi-Fi</string>
     <string name="backup_sync_wifi_only_subtitle">On mobile data, sync waits for Wi-Fi. Sync now still runs</string>
     <string name="backup_sync_wifi_only_info">Sync waits for Wi-Fi and does not run on mobile data. A sync that you start with Sync now still runs on any connection. This setting is off by default.</string>
-    <string name="backup_sync_paired_subtitle">A computer or phone with WM Keyboard that you pair over KDE Connect syncs with this phone</string>
+    <string name="backup_sync_paired_subtitle">A computer or phone with YWM Keyboard that you pair over KDE Connect syncs with this phone</string>
     <string name="backup_sync_paired_info">A paired computer or phone becomes a location here, Nearby device, and is ticked. Sync this device is turned on with it. The two send each other their sync files while both are on the same network and the keyboard is open. A change made while the other one is out of reach waits, and goes the next time they meet.</string>
     <string name="backup_auto_needs_target">Tick a location in Back up to.</string>
     <string name="backup_sync_needs_target">Tick a location in Sync through.</string>
@@ -817,7 +817,7 @@
     <string name="backup_sync_keep_theme_subtitle">The theme in use, light and dark, and when it switches. Your own themes still sync</string>
     <string name="backup_sync_first_note">Each device keeps one sync file at a location. Every device reads the files of the others, and the newest change to each setting wins. The first time a device syncs, the settings of your other devices win, and anything that only this device has goes to the others.</string>
     <string name="backup_sync_error_passphrase">Another device uses a different passphrase. Use the same passphrase on every device.</string>
-    <string name="backup_sync_error_newer">Another device runs a newer version of WM Keyboard, and its changes are sealed in a way this version cannot open. Update the app on this device.</string>
+    <string name="backup_sync_error_newer">Another device runs a newer version of YWM Keyboard, and its changes are sealed in a way this version cannot open. Update the app on this device.</string>
     <string name="backup_sync_error_too_big">Too big for this device to sync: %1$s. Everything else synced.</string>
     <string name="backup_sync_error_too_big_remote">A file from another device is too big for this device to read, so its changes were left out. Untick stickers or themes on that device.</string>
     <string name="backup_sync_error_memory">This device ran out of memory while syncing. Untick stickers or themes in what syncs, then sync again.</string>
@@ -967,8 +967,8 @@
     <string name="backup_sftp_host_key_none">The app saves the key of the server at the first connection, and after that it connects only to a server with the same key. Select Test the connection to save it now.</string>
     <string name="backup_sftp_host_key_forget">Forget the server key</string>
 
-    <!-- Other profile (#1017): sync with WM Keyboard in a private space or a work profile on the same phone. -->
-    <string name="backup_profile_intro">Add Other profile in WM Keyboard in your private space or work profile too, and give both the same code. While both are running, they give each other their sync files on this phone. Nothing goes off the phone.</string>
+    <!-- Other profile (#1017): sync with YWM Keyboard in a private space or a work profile on the same phone. -->
+    <string name="backup_profile_intro">Add Other profile in YWM Keyboard in your private space or work profile too, and give both the same code. While both are running, they give each other their sync files on this phone. Nothing goes off the phone.</string>
     <string name="backup_profile_code_label">Pairing code</string>
     <string name="backup_profile_code_hint">Use the same code in both profiles. Copy this one to the other profile, or paste the code from there.</string>
     <string name="backup_profile_code_invalid">A code has 20 letters and digits. Copy it from the other profile and paste it here.</string>
@@ -976,9 +976,9 @@
     <string name="backup_profile_copy">Copy the code</string>
     <string name="backup_profile_paste">Paste a code</string>
     <string name="backup_profile_linked">Linked to the other profile now.</string>
-    <string name="backup_profile_not_linked">Not linked now. The other profile is locked, or WM Keyboard there does not sync through Other profile.</string>
+    <string name="backup_profile_not_linked">Not linked now. The other profile is locked, or YWM Keyboard there does not sync through Other profile.</string>
     <string name="backup_profile_test_ok">It works. The other profile answered.</string>
-    <string name="backup_profile_test_failed">The other profile did not answer. Unlock it, open WM Keyboard there, and make sure that it syncs through Other profile with the same code.</string>
+    <string name="backup_profile_test_failed">The other profile did not answer. Unlock it, open YWM Keyboard there, and make sure that it syncs through Other profile with the same code.</string>
     <!-- %1$s is an adb command: "adb shell pm grant", the user flag with the profile's number, the package and android.permission.INTERACT_ACROSS_USERS. XML comments cannot hold two hyphens in a row, so the flag is not spelled out here. -->
     <string name="backup_profile_separated">Android 17 and later keep apps in different profiles apart. To let the two copies reach each other, run this command once from a computer with adb. The other profile shows its own command: run that one too. Then restart the phone.\n\n%1$s</string>
     <string name="backup_profile_copy_command">Copy the command</string>
@@ -1132,8 +1132,8 @@
     <string name="backup_nas_server_label">Address</string>
     <string name="backup_nas_server_hint_synology">For example, nas.local or 192.168.1.20:5001. The app uses HTTPS on port 5001 if you type no port. QuickConnect addresses do not work.</string>
     <string name="backup_nas_server_hint_qnap">For example, nas.local or 192.168.1.20. The app uses HTTPS on port 443 if you type no port. myQNAPcloud links do not work.</string>
-    <string name="backup_nas_path_hint_synology">From the top of the NAS. /home/Drive is your Synology Drive, so /home/Drive/WM Keyboard puts backups there. The app makes the last folders if they are not there.</string>
-    <string name="backup_nas_path_hint_qnap">From the top of the NAS, starting with a shared folder, for example /Public/WM Keyboard. The app makes the folders below the share.</string>
+    <string name="backup_nas_path_hint_synology">From the top of the NAS. /home/Drive is your Synology Drive, so /home/Drive/YWM Keyboard puts backups there. The app makes the last folders if they are not there.</string>
+    <string name="backup_nas_path_hint_qnap">From the top of the NAS, starting with a shared folder, for example /Public/YWM Keyboard. The app makes the folders below the share.</string>
     <string name="backup_nas_own_cert_title">Accept the certificate of the NAS</string>
     <string name="backup_nas_own_cert_subtitle">Most NAS boxes on a home network use a certificate that they made themselves. The app remembers the certificate of the first connection and refuses a different one later.</string>
     <string name="backup_nas_own_cert_info">Most NAS boxes on a home network make their own security certificate, which no authority has signed. With this on, the app accepts that certificate, remembers the one from the first connection, and refuses a different one later. Leave this off for a server that has a signed certificate.</string>

@@ -46,8 +46,8 @@
 
     <string name="tooldetail_remote_pair_title">Pair %1$s</string>
     <string name="tooldetail_remote_pair_connecting">Connecting…</string>
-    <string name="tooldetail_remote_pair_samsung">Look at the TV: it asks whether to allow WM Keyboard. Choose Allow with the TV\'s own remote.</string>
-    <string name="tooldetail_remote_pair_lg">Look at the TV: it asks whether to accept WM Keyboard. Choose Accept with the TV\'s own remote.</string>
+    <string name="tooldetail_remote_pair_samsung">Look at the TV: it asks whether to allow YWM Keyboard. Choose Allow with the TV\'s own remote.</string>
+    <string name="tooldetail_remote_pair_lg">Look at the TV: it asks whether to accept YWM Keyboard. Choose Accept with the TV\'s own remote.</string>
     <string name="tooldetail_remote_pair_code_body">The TV now shows a code of six letters and numbers. Type it here.</string>
     <string name="tooldetail_remote_pair_code_field">Code on the TV</string>
     <string name="tooldetail_remote_pair_wrong_code">That isn\'t the code on the TV. Check it and try again.</string>

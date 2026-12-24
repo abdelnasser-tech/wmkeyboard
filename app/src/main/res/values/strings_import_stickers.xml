@@ -90,7 +90,7 @@
     <string name="import_backup_restored">The app restored %1$s.</string>
     <string name="import_backup_nothing">The file has nothing to restore.</string>
     <string name="import_backup_settings_failed">The app could not apply the settings. Your settings did not change.</string>
-    <string name="import_not_a_backup">That file is not a WM Keyboard backup.</string>
+    <string name="import_not_a_backup">That file is not a YWM Keyboard backup.</string>
 
     <!-- ==== A backup that a passphrase protects. ==== -->
 
@@ -100,7 +100,7 @@
     <!-- The app cannot tell these two apart: a file that fails its check is
          either the wrong passphrase or a damaged file, so the message says both. -->
     <string name="import_encrypted_failed">The app could not open the backup. The passphrase is wrong, or the file is damaged. Nothing on your device changed.</string>
-    <string name="import_encrypted_newer">This backup was made by a newer version of WM Keyboard, which seals it in a way this version cannot open. Update the app, then import it again. Nothing on your device changed.</string>
+    <string name="import_encrypted_newer">This backup was made by a newer version of YWM Keyboard, which seals it in a way this version cannot open. Update the app, then import it again. Nothing on your device changed.</string>
 
     <!-- ==== The older settings-only backup file. ==== -->
 
@@ -121,7 +121,7 @@
         <item quantity="other">The app restored %1$d settings.</item>
     </plurals>
     <string name="import_settings_rolled_back">The app could not apply that backup. Your settings did not change.</string>
-    <string name="import_not_a_settings_backup">That file is not a WM Keyboard settings backup.</string>
+    <string name="import_not_a_settings_backup">That file is not a YWM Keyboard settings backup.</string>
 
     <!-- ==== Snippet files. ==== -->
 
@@ -210,7 +210,7 @@
         <item quantity="one">The app added %2$d sticker to %1$s.</item>
         <item quantity="other">The app added %2$d stickers to %1$s.</item>
     </plurals>
-    <string name="import_not_a_sticker_pack">That file is not a WM Keyboard sticker pack.</string>
+    <string name="import_not_a_sticker_pack">That file is not a YWM Keyboard sticker pack.</string>
     <string name="import_stickers_none_read">The app cannot read any sticker in that pack.</string>
     <!-- %1$d is the largest number of sticker packs that the app keeps. -->
     <plurals name="import_stickers_too_many">
@@ -300,7 +300,7 @@
     <!-- ==== Clink themes. Clink is an iOS keyboard; keep its name as it is.
          Its themes are files that end in .clinktheme. ==== -->
 
-    <string name="import_clink_protected_body">This is a packaged Clink export. Clink encrypts these so only Clink opens them, and WM Keyboard does not break that. Themes from Clink\'s theme repositories on GitHub are plain files and import as they are: add one as an add-on repository, or download its .clinktheme file.</string>
+    <string name="import_clink_protected_body">This is a packaged Clink export. Clink encrypts these so only Clink opens them, and YWM Keyboard does not break that. Themes from Clink\'s theme repositories on GitHub are plain files and import as they are: add one as an add-on repository, or download its .clinktheme file.</string>
     <string name="import_clink_unreadable_body">The app cannot read that as a Clink theme. In Clink, open the theme menu and choose Export, then pick the .clinktheme file it saves.</string>
     <string name="import_clink_file_body">This is a theme from Clink. The app saves it as a theme of yours, and does not switch to it.</string>
     <!-- %1$s is the name of the theme, for example "Brick". -->
@@ -361,7 +361,7 @@
 
     <!-- ==== A file the keyboard does not know, or cannot open. ==== -->
 
-    <string name="import_unrecognized_title">Not a WM Keyboard file</string>
+    <string name="import_unrecognized_title">Not a YWM Keyboard file</string>
     <string name="import_unrecognized_body">The keyboard cannot read that file. It is not a theme, a layout, a snippet pack, a sticker pack, an icon pack, a plugin or a backup.</string>
     <!-- Shown for a file that is readable text but none of the app's formats.
          The app is offered for any JSON file and for files of unknown type, so
@@ -441,7 +441,7 @@
          itself. The quotation marks keep that name apart from the sentence. -->
     <string name="import_plugin_install_title">Install “%1$s”?</string>
     <!-- Stands in for the description when the plugin gives none. -->
-    <string name="import_plugin_default_description">A WM Keyboard plugin.</string>
+    <string name="import_plugin_default_description">A YWM Keyboard plugin.</string>
     <!-- %1$s is the version of the plugin, for example "1.2". -->
     <string name="import_plugin_version">Version %1$s</string>
     <!-- %1$s is the version of the plugin. %2$s is the name of its author. -->
@@ -456,7 +456,7 @@
          %1$s is the name of the plugin. -->
     <string name="import_plugin_updated">The app updated %1$s. Open it from the Plugins tool.</string>
     <string name="import_plugin_rejected_title">The app cannot install that plugin</string>
-    <string name="import_not_a_plugin">That file is not a WM Keyboard plugin.</string>
+    <string name="import_not_a_plugin">That file is not a YWM Keyboard plugin.</string>
     <!-- %1$d is the largest number of plugins that the app keeps. -->
     <plurals name="import_plugin_too_many">
         <item quantity="one">You already have %1$d plugin. Delete it first.</item>

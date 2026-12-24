@@ -42,7 +42,7 @@
     <!-- Failures the importer and the preview reader share.                -->
     <!-- ================================================================== -->
 
-    <string name="faddons_error_not_a_plugin">That file is not a WM Keyboard plugin.</string>
+    <string name="faddons_error_not_a_plugin">That file is not a YWM Keyboard plugin.</string>
     <string name="faddons_error_no_words">The app could not read any words out of that file.</string>
 
     <!-- ================================================================== -->
@@ -63,8 +63,8 @@
     </plurals>
     <string name="faddons_install_error_plugin_failed">The app could not install that plugin.</string>
 
-    <string name="faddons_install_error_not_a_theme">That file is not a WM Keyboard theme.</string>
-    <string name="faddons_install_error_not_a_layout">That file is not a WM Keyboard layout.</string>
+    <string name="faddons_install_error_not_a_theme">That file is not a YWM Keyboard theme.</string>
+    <string name="faddons_install_error_not_a_layout">That file is not a YWM Keyboard layout.</string>
 
     <string name="faddons_install_error_dictionary_no_language">This dictionary does not say which language it is for.</string>
     <!-- %1$s is the language id the repository wrote, such as bn or fr. It is
@@ -81,7 +81,7 @@
     <string name="faddons_install_error_vocab_no_words">The app could not read any words out of that pack.</string>
     <string name="faddons_install_error_keywords_not_saved">The app could not save the keyword pack.</string>
 
-    <string name="faddons_install_error_not_a_snippet_pack">That file is not a WM Keyboard snippet pack.</string>
+    <string name="faddons_install_error_not_a_snippet_pack">That file is not a YWM Keyboard snippet pack.</string>
     <!-- Espanso is a text expander for computers, and the name of its app. Do
          not translate it. -->
     <string name="faddons_install_error_not_an_espanso_pack">That file is not an Espanso package or match file.</string>

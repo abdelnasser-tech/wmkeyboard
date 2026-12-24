@@ -204,7 +204,7 @@
     <string name="theme_import_row_title">Import a theme</string>
     <string name="theme_import_row_subtitle">From a theme file, a screenshot or another keyboard</string>
     <string name="theme_import_file_title">Theme file</string>
-    <string name="theme_import_file_subtitle">A WM Keyboard theme, or a ZIP of several</string>
+    <string name="theme_import_file_subtitle">A YWM Keyboard theme, or a ZIP of several</string>
     <string name="theme_import_screenshot_subtitle">The colors, key shape and background, read off a picture of a keyboard</string>
     <string name="theme_import_other_keyboards_heading">From another keyboard</string>
     <string name="theme_import_floris_subtitle">A .flex theme file</string>
@@ -240,7 +240,7 @@
         <item quantity="other">Importing themes: %d read so far</item>
     </plurals>
     <!-- Shown when the file the user selected is not a theme file. -->
-    <string name="theme_import_wrong_file_error">That file is not a WM Keyboard theme.</string>
+    <string name="theme_import_wrong_file_error">That file is not a YWM Keyboard theme.</string>
     <!-- Shown after a theme is imported. %1$s is the name of the theme. -->
     <string name="theme_import_done_message">The app imported <xliff:g id="theme_name" example="Midnight">%1$s</xliff:g>.</string>
     <!-- Follows theme_import_done_message when the file holds a family of looks and only one of them is put on the keyboard. %d is how many looks. -->
@@ -278,7 +278,7 @@
     <!-- Shown when the picked theme file could not be opened, or is larger than the app reads. -->
     <string name="theme_import_unreadable_error">The app could not read that file. It may be larger than 64 MB, or no longer there.</string>
     <!-- Shown when the file is a theme from this app but is cut short or damaged. -->
-    <string name="theme_import_damaged_error">That is a WM Keyboard theme, but the file is damaged or incomplete. Export it again, then send the file itself rather than its text.</string>
+    <string name="theme_import_damaged_error">That is a YWM Keyboard theme, but the file is damaged or incomplete. Export it again, then send the file itself rather than its text.</string>
     <!-- Shown after the user picks several theme files at once. %d is how many
          themes the app added. The keyboard does not switch to any of them. -->
     <plurals name="theme_import_batch_saved">
@@ -1029,7 +1029,7 @@
     <string name="theme_assets_template_toolbar">Toolbar and suggestions</string>
     <string name="theme_assets_template_nav_bar">Under the navigation bar</string>
     <string name="theme_assets_template_label_area">Label</string>
-    <string name="theme_assets_readme_title">WM Keyboard theme templates</string>
+    <string name="theme_assets_readme_title">YWM Keyboard theme templates</string>
     <!-- %1$s is the screen name, %2$.2f the screen density (pixels per dp). -->
     <string name="theme_assets_readme_screen">Screen: %1$s, density %2$.2f</string>
     <string name="theme_assets_readme_on_screen" tools:ignore="PluralsCandidate">On screen: %1$d × %2$d px</string>
@@ -1109,7 +1109,7 @@
     <string name="theme_skin_load_title">Load key art from a file</string>
     <string name="theme_skin_loaded_label">In use</string>
     <string name="theme_skin_remove_action">Remove key art</string>
-    <string name="theme_skin_unreadable">This file has no key art that WM Keyboard can read.</string>
+    <string name="theme_skin_unreadable">This file has no key art that YWM Keyboard can read.</string>
     <string name="theme_material_kind_custom_label">Custom</string>
     <string name="theme_material_kind_cap_label">Key cap</string>
     <string name="theme_material_kind_metal_label">Metal</string>

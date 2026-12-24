@@ -648,7 +648,7 @@
     <string name="ime_wmpass_chip_wifi_saved">Pick a network saved on this phone</string>
     <string name="ime_wmpass_chip_pass_key">Fill from WM Pass</string>
     <string name="ime_wmpass_no_vault">WM Pass has no vault yet. Make one there first.</string>
-    <string name="ime_wmpass_off">To use this, turn on Let WM Keyboard fill in WM Pass, under Settings, Security.</string>
+    <string name="ime_wmpass_off">To use this, turn on Let YWM Keyboard fill in WM Pass, under Settings, Security.</string>
     <string name="ime_wmpass_get">Get WM Pass</string>
     <string name="ime_wmpass_not_released">WM Pass isn\'t out yet. This tool starts working once it is released and installed.</string>
     <string name="ime_wmpass_missing">This tool is a password book on WM Pass, a separate password manager. It is not installed.</string>

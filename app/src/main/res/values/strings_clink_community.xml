@@ -22,10 +22,10 @@
     <string name="clink_community_kind_plugin">Plugin</string>
     <string name="clink_community_kind_action">Action</string>
     <string name="clink_community_kind_item">Item</string>
-    <string name="clink_community_not_importable">WM Keyboard imports Clink themes and layouts. This kind of item has no counterpart here, so its file will not import.</string>
+    <string name="clink_community_not_importable">YWM Keyboard imports Clink themes and layouts. This kind of item has no counterpart here, so its file will not import.</string>
     <!-- Heading of the group that explains how to get the item's file. -->
     <string name="clink_community_file_group">Bringing it in</string>
-    <string name="clink_community_file_body">Clink hands its community items only to the Clink app, so WM Keyboard cannot download this one. Export it from Clink (or ask whoever shared it for the file), then import that file here.</string>
+    <string name="clink_community_file_body">Clink hands its community items only to the Clink app, so YWM Keyboard cannot download this one. Export it from Clink (or ask whoever shared it for the file), then import that file here.</string>
     <string name="clink_community_import_title">Import a Clink file</string>
     <string name="clink_community_import_subtitle">A .clinktheme or .clinklayout file, or Clink\'s JSON</string>
     <string name="clink_community_open_page">Open Clink\'s community page</string>

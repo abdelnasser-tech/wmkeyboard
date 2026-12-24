@@ -22,12 +22,12 @@
     <string name="kdeconnect_devices_subtitle_none">Pair a computer</string>
     <string name="kdeconnect_devices_subtitle">%1$d paired</string>
     <string name="kdeconnect_name_label">Name shown on the computer</string>
-    <string name="kdeconnect_name_hint">Blank uses the phone\'s model followed by WM Keyboard. 32 characters, no punctuation</string>
+    <string name="kdeconnect_name_hint">Blank uses the phone\'s model followed by YWM Keyboard. 32 characters, no punctuation</string>
 
     <!-- Connection -->
     <string name="kdeconnect_group_connection">Connection</string>
     <string name="kdeconnect_lifetime_title">Stay connected</string>
-    <string name="kdeconnect_lifetime_info">There is no background service. The link lives inside the keyboard, so after the keyboard hides it lasts only until Android pauses or closes the keyboard in the background. Many phones do that within minutes, some at once. Setting WM Keyboard\'s battery use to Unrestricted in Android\'s app settings keeps it up longer, but nothing guarantees it.</string>
+    <string name="kdeconnect_lifetime_info">There is no background service. The link lives inside the keyboard, so after the keyboard hides it lasts only until Android pauses or closes the keyboard in the background. Many phones do that within minutes, some at once. Setting YWM Keyboard\'s battery use to Unrestricted in Android\'s app settings keeps it up longer, but nothing guarantees it.</string>
     <string name="kdeconnect_lifetime_panel">Panel open</string>
     <string name="kdeconnect_lifetime_keyboard">Keyboard showing</string>
     <string name="kdeconnect_lifetime_always">In the background too</string>
@@ -81,8 +81,8 @@
     <!-- Sharing -->
     <string name="kdeconnect_group_sharing">Sharing</string>
     <string name="kdeconnect_receive_files_title">Receive files</string>
-    <string name="kdeconnect_receive_files_subtitle">Saved to Downloads, in WM Keyboard, and added to the clipboard history</string>
-    <string name="kdeconnect_receive_files_info">Files that a paired computer sends are saved to Downloads, in the WM Keyboard folder, and added to the clipboard history. This setting is on by default.</string>
+    <string name="kdeconnect_receive_files_subtitle">Saved to Downloads, in YWM Keyboard, and added to the clipboard history</string>
+    <string name="kdeconnect_receive_files_info">Files that a paired computer sends are saved to Downloads, in the YWM Keyboard folder, and added to the clipboard history. This setting is on by default.</string>
     <string name="kdeconnect_share_sheet_title">Show in the share menu</string>
     <string name="kdeconnect_share_sheet_subtitle">Other apps can share to the computer. Only shown once a computer is paired</string>
     <string name="kdeconnect_share_sheet_info">Adds your paired computer to the share menu of other apps, so you can send a file or a link to it from any app. It shows only after a computer is paired. This setting is on by default.</string>
@@ -91,7 +91,7 @@
     <string name="kdeconnect_battery_info">Tells the paired computer this phone\'s battery level, so the computer can show it. This setting is on by default.</string>
     <string name="kdeconnect_codes_title">Send one-time codes</string>
     <string name="kdeconnect_codes_subtitle">A verification code that arrives here is offered on the computer too</string>
-    <string name="kdeconnect_codes_info">When a code arrives in a notification, the phone sends the code alone to the paired computer, never the message it came in. WM Keyboard on the computer offers it above the cursor, and a KDE Connect desktop shows it as a notification. Everything stays on your local network. This needs Codes from notifications on, under Typing, because that is what reads the notifications.</string>
+    <string name="kdeconnect_codes_info">When a code arrives in a notification, the phone sends the code alone to the paired computer, never the message it came in. YWM Keyboard on the computer offers it above the cursor, and a KDE Connect desktop shows it as a notification. Everything stays on your local network. This needs Codes from notifications on, under Typing, because that is what reads the notifications.</string>
     <string name="kdeconnect_media_title">Offer this phone\'s media</string>
     <string name="kdeconnect_media_subtitle">The computer can pause and skip what plays here</string>
     <string name="kdeconnect_media_info">Lets the paired computer see what plays on this phone, and pause it or skip to the next track.</string>
@@ -109,7 +109,7 @@
     <string name="kdeconnect_devices_paired">Paired</string>
     <string name="kdeconnect_devices_nearby">Nearby</string>
     <string name="kdeconnect_devices_nearby_empty">Looking… Open KDE Connect on the computer</string>
-    <string name="kdeconnect_devices_pair_code_info">A computer with WMK Desktop shows a pairing code under Backup &amp; restore › Sync devices › Pair a phone. Point this phone\'s camera at it and open the link: WM Keyboard opens here and pairs, with no code to compare.</string>
+    <string name="kdeconnect_devices_pair_code_info">A computer with WMK Desktop shows a pairing code under Backup &amp; restore › Sync devices › Pair a phone. Point this phone\'s camera at it and open the link: YWM Keyboard opens here and pairs, with no code to compare.</string>
     <string name="kdeconnect_device_connected">Connected</string>
     <string name="kdeconnect_device_unreachable">Not reachable</string>
     <string name="kdeconnect_device_pair">Pair</string>
@@ -148,7 +148,7 @@
     <!-- Share activity -->
     <string name="kdeconnect_share_connecting">Looking for your computer…</string>
     <string name="kdeconnect_share_none">No paired computer is reachable</string>
-    <string name="kdeconnect_share_off">KDE Connect is off in WM Keyboard</string>
+    <string name="kdeconnect_share_off">KDE Connect is off in YWM Keyboard</string>
     <string name="kdeconnect_share_choose">Send to</string>
     <string name="kdeconnect_share_choose_waiting">%1$s (connecting…)</string>
     <string name="kdeconnect_share_sending">Sending to %1$s…</string>

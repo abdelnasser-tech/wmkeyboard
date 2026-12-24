@@ -46,8 +46,8 @@
     <string name="lookup_settings_anki_auto">Automatic</string>
     <string name="lookup_settings_anki_direct">Straight to the deck</string>
     <string name="lookup_settings_anki_editor">AnkiDroid\'s editor</string>
-    <string name="lookup_settings_anki_auto_desc">Straight to the deck when AnkiDroid lets WM Keyboard add to it, else AnkiDroid\'s editor, filled in</string>
-    <string name="lookup_settings_anki_direct_desc">Straight to the deck. The first time, WM Keyboard asks for AnkiDroid\'s permission.</string>
+    <string name="lookup_settings_anki_auto_desc">Straight to the deck when AnkiDroid lets YWM Keyboard add to it, else AnkiDroid\'s editor, filled in</string>
+    <string name="lookup_settings_anki_direct_desc">Straight to the deck. The first time, YWM Keyboard asks for AnkiDroid\'s permission.</string>
     <string name="lookup_settings_anki_editor_desc">AnkiDroid\'s note editor opens, filled in, and you save the note there. Needs no permission.</string>
     <string name="lookup_settings_deck_title">AnkiDroid deck</string>
     <string name="lookup_settings_site_subtitle">Offer <xliff:g id="host" example="takoboto.jp">%1$s</xliff:g> in the Dictionary\'s Open in menu</string>
@@ -61,5 +61,5 @@
     <string name="lookup_settings_keep_recordings_info">A pronunciation you play once is saved on the phone. It then plays again with no connection, and without a second download. This setting is on by default.</string>
     <string name="lookup_settings_forvo_title">Forvo API key</string>
     <string name="lookup_settings_forvo_hint">Optional. Get a key at api.forvo.com to add Forvo\'s voices. It is never put in a backup.</string>
-    <string name="lookup_settings_deck_hint">Made on first use. A note type named WM Keyboard Look-up is made too.</string>
+    <string name="lookup_settings_deck_hint">Made on first use. A note type named YWM Keyboard Look-up is made too.</string>
 </resources>

@@ -121,7 +121,7 @@
     <string name="ime_browser_fail_offline_title">No connection</string>
     <string name="ime_browser_fail_offline_body">The phone is not connected to the internet.</string>
     <string name="ime_browser_fail_permission_title">No internet access</string>
-    <string name="ime_browser_fail_permission_body">The phone does not let WM Keyboard use the network.</string>
+    <string name="ime_browser_fail_permission_body">The phone does not let YWM Keyboard use the network.</string>
     <string name="ime_browser_fail_not_found_title">Site not found</string>
     <string name="ime_browser_fail_not_found_body">There is no site at %1$s. Check the address.</string>
     <string name="ime_browser_fail_no_answer_title">No answer</string>

@@ -28,11 +28,11 @@
     <string name="import_signal_gallery_title">Find packs on signalstickers.org</string>
     <!-- "Add to Signal" is the text of a button on that website. The website
          is in English, so keep the text of the button in English. -->
-    <string name="import_signal_gallery_subtitle">Opens the community gallery in your browser. Press \"Add to Signal\" on a pack there, then select WM Keyboard.</string>
+    <string name="import_signal_gallery_subtitle">Opens the community gallery in your browser. Press \"Add to Signal\" on a pack there, then select YWM Keyboard.</string>
 
-    <!-- What the list of apps shows for WM Keyboard when the user opens the
+    <!-- What the list of apps shows for YWM Keyboard when the user opens the
          link of a Signal sticker pack. Keep it short. -->
-    <string name="import_signal_chooser_label">Add stickers to WM Keyboard</string>
+    <string name="import_signal_chooser_label">Add stickers to YWM Keyboard</string>
 
     <!-- The title of the screen that shows one pack before the app adds it. -->
     <string name="import_signal_pack_title">Signal sticker pack</string>
