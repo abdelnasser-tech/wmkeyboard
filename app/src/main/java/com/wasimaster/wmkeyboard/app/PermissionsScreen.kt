@@ -174,7 +174,8 @@ internal fun PermissionsSettings(repository: SettingsRepository) {
                 R.string.privacy_permissions_overlay_title,
                 R.string.privacy_permissions_overlay_subtitle,
                 SpecialAccess.OVERLAY,
-            ) { Settings.canDrawOverlays(it) }
+                check = { Settings.canDrawOverlays(it) },
+            )
         }
         item(visible = ChannelFeatures.FILE_MANAGER && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R, waitsOnSetting = false) {
             SpecialAccessRow(
@@ -311,7 +312,8 @@ internal fun PermissionsSettings(repository: SettingsRepository) {
                 R.string.privacy_permissions_install_updates_title,
                 R.string.privacy_permissions_install_updates_subtitle,
                 SpecialAccess.INSTALL_UPDATES,
-            ) { it.packageManager.canRequestPackageInstalls() }
+                check = { it.packageManager.canRequestPackageInstalls() },
+            )
         }
     }
 
