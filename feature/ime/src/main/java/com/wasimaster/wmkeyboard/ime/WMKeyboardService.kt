@@ -6436,7 +6436,7 @@ open class WMKeyboardService : InputMethodService() {
             serviceScope.launch { settingsRepository.seedNewDefaultModes() }
             serviceScope.launch { settingsRepository.settleSensitiveClipDefault() }
             serviceScope.launch { settingsRepository.migratePluginTiles() }
-            serviceScope.launch { settingsRepository.migrateYwmStripButtons(); settingsRepository.migrateYwmHoldDelay(); settingsRepository.migrateYwmEnArSecondaries() }
+            serviceScope.launch { settingsRepository.migrateYwmStripButtons(); settingsRepository.migrateYwmHoldDelay(); settingsRepository.migrateYwmEnArSecondaries(); settingsRepository.migrateYwmWordOfTheDay() }
             // Custom buttons made before they were tools get their place (#1345).
             serviceScope.launch { settingsRepository.placeCustomButtonTools() }
             watchPluginTools()
@@ -7399,7 +7399,7 @@ open class WMKeyboardService : InputMethodService() {
         loadDictionariesAndEmoji()
         serviceScope.launch { settingsRepository.seedNewDefaultModes() }
         serviceScope.launch { settingsRepository.migratePluginTiles() }
-        serviceScope.launch { settingsRepository.migrateYwmStripButtons(); settingsRepository.migrateYwmHoldDelay(); settingsRepository.migrateYwmEnArSecondaries() }
+        serviceScope.launch { settingsRepository.migrateYwmStripButtons(); settingsRepository.migrateYwmHoldDelay(); settingsRepository.migrateYwmEnArSecondaries(); settingsRepository.migrateYwmWordOfTheDay() }
         serviceScope.launch { settingsRepository.placeCustomButtonTools() }
         watchPluginTools()
         // An enabled-subtype list written before the unlock only lived until

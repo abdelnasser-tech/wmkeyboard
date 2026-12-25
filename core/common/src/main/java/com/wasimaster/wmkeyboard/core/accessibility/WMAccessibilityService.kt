@@ -2,12 +2,14 @@ package com.wasimaster.wmkeyboard.core.accessibility
 
 import android.Manifest
 import android.accessibilityservice.AccessibilityService
+import android.accessibilityservice.AccessibilityServiceInfo
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.provider.Settings
 import android.view.accessibility.AccessibilityEvent
+import android.view.accessibility.AccessibilityManager
 
 /**
  * All five of the keyboard's accessibility services as one entry in
@@ -50,6 +52,9 @@ class WMAccessibilityService : AccessibilityService() {
     }
 
     override fun onDestroy() {
+        // Default safe even if destroyed without unbinding first; see
+        // TouchPassthroughService.onDestroy. Idempotent after onUnbind.
+        passthrough.disconnect()
         if (ScreenContextService.current === screen) ScreenContextService.current = null
         if (SplitScreenHelperService.current === split) SplitScreenHelperService.current = null
         if (SystemButtonsService.current === buttons) SystemButtonsService.current = null
@@ -168,6 +173,27 @@ object AccessibilityEntries {
     }
 
     private fun enabledServices(context: Context): Set<ComponentName> {
+        // The live list from the accessibility manager, not the Secure
+        // setting behind it: that string is read through a per-process
+        // cache, so a service turned off in system Settings could keep
+        // reading as Granted here on return until the process restarted.
+        // The manager's list is what the framework is actually running.
+        val manager = context.getSystemService(Context.ACCESSIBILITY_SERVICE) as? AccessibilityManager
+        if (manager != null) {
+            runCatching {
+                return manager
+                    .getEnabledAccessibilityServiceList(AccessibilityServiceInfo.FEEDBACK_ALL_MASK)
+                    .mapNotNull { service ->
+                        val info = service.resolveInfo?.serviceInfo ?: return@mapNotNull null
+                        val name = info.name ?: return@mapNotNull null
+                        ComponentName(
+                            info.packageName,
+                            if (name.startsWith(".")) info.packageName + name else name,
+                        )
+                    }
+                    .toSet()
+            }
+        }
         val raw = runCatching {
             Settings.Secure.getString(context.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES)
         }.getOrNull() ?: return emptySet()

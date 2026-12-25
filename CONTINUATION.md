@@ -1,6 +1,6 @@
 # YWM Keyboard: continuation, the whole truth
 
-Last updated: 2026-12-25, shipping 0.6.9.15. Update this file after EVERY
+Last updated: 2026-12-25, shipping 0.6.9.16. Update this file after EVERY
 build, delivery, user correction, and device verdict. If this file and
 reality disagree, reality wins and this file gets fixed in the same commit.
 Never record passwords, tokens, private keys, or keystore contents here or
@@ -416,3 +416,14 @@ need migrations instead. Say so on every delivery where it applies.
   Transformations, Uyi pill, ff no Arabic, Samsung video slow/fast/
   interrupted, glyph slide. Not proven 100% Samsung copy. Prediction
   eval tolerance decision still user-held, unchanged.
+
+- 0.6.9.16 URGENT: user finger touch dead after enabling screen reading
+  accessibility service, S Pen worked = explore-by-touch switched on.
+  Root: runtime flag gating could vouch via own package / declared flag
+  without real reader. Fix: canRequestTouchExplorationMode=false in
+  passthrough+combined XML kill-switch, runtime requires
+  isTouchExplorationEnabled plus other-package flag, poll strip flag,
+  disconnect strips flag. TalkBack passthrough deferred, re-enable only
+  with device proof. Permissions Granted refresh ON_START+ON_RESUME.
+  Word of day off Yandex migration. Deferred: revoke grants UI,
+  Samsung follow-ups. Device test: enable service, finger touch normal.

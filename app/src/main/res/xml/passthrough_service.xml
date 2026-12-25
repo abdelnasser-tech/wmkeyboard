@@ -8,16 +8,21 @@
      keyboard's own window, which the platform only lets an accessibility
      service do.
 
-     Two different things share the "touch exploration" name, and both are
-     needed. canRequestTouchExplorationMode below is the *capability*: without
-     it the framework strips FLAG_REQUEST_TOUCH_EXPLORATION_MODE from whatever
-     the service asks for, and a stripped flag makes every
-     setTouchExplorationPassthroughRegion call a silent no-op — the region is
-     accepted and then ignored, which is exactly how this feature failed on
-     device. The *flag* itself still stays out of accessibilityFlags here: the
-     service adds it at runtime, and only while another enabled service already
-     explores by touch, so enabling this alone never switches explore-by-touch
-     on. See TouchPassthroughService.
+     SAFETY KILL-SWITCH (0.6.9.16): canRequestTouchExplorationMode is false.
+     Enabling this service was reported to make the phone stop responding to
+     normal finger touch, the signature of explore-by-touch being switched on
+     (single tap only focuses, double tap activates). The static XML never
+     declared flagRequestTouchExplorationMode, so the flag can only have been
+     added at runtime via setServiceInfo, which this capability is what
+     permits: with the capability false the framework strips
+     FLAG_REQUEST_TOUCH_EXPLORATION_MODE from whatever the service asks for,
+     so enabling this service alone can never switch explore-by-touch on.
+     Cost, accepted until the runtime gating is proven on device:
+     setTouchExplorationPassthroughRegion becomes a silent no-op, so TalkBack
+     gesture pass-through does not work. Re-enable only together with a
+     runtime fix that is device-proven to add the flag solely while another
+     enabled service already explores by touch, and to clear it otherwise.
+     See TouchPassthroughService.
 -->
 <!--
      isAccessibilityTool is API 31+ and older platforms ignore it, so there is
@@ -31,7 +36,7 @@
 <accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:accessibilityFeedbackType="feedbackGeneric"
-    android:canRequestTouchExplorationMode="true"
+    android:canRequestTouchExplorationMode="false"
     android:canRetrieveWindowContent="false"
     android:description="@string/passthrough_service_description"
     android:isAccessibilityTool="true"

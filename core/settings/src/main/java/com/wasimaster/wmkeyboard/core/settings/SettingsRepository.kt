@@ -2848,6 +2848,27 @@ internal fun ywmSecondariesKept(
         }
     }.filterValues { it.isNotEmpty() }
 
+/** The theme ids whose applying lays out the Yandex setup (see the preset). */
+internal val YwmYandexThemeIds: Set<String> = setOf(
+    "builtin_yandex",
+    "builtin_yandex_light",
+)
+
+/**
+ * Whether the one-time word-of-the-day migration still has to turn the
+ * card and the chip off: only on an install that is already on the
+ * Yandex setup, read from every slot a theme can be stored in (the
+ * manual selection, the auto light/dark pair and the shuffle picks,
+ * since applying the Yandex theme writes whichever slot is due). An
+ * install on any other theme keeps its word of the day; if it applies a Yandex theme later,
+ * the preset turns both off then. Once the migration has run it never
+ * runs again, so turning either back on in Settings sticks.
+ */
+internal fun ywmWordOfTheDayTurnsOff(
+    alreadyMigrated: Boolean,
+    storedThemeIds: Collection<String?>,
+): Boolean = !alreadyMigrated && storedThemeIds.any { it in YwmYandexThemeIds }
+
 /**
  * A language id's base language for [ywmSecondariesKept]: a region variant
  * (`en_gb`, `ar-eg`) is still English or Arabic, so a cross link stored
@@ -15806,6 +15827,8 @@ class SettingsRepository(private val context: Context) {
          * wrote the pair back; the preset no longer writes it.
          */
         private val YWM_EN_AR_SECONDARIES_CLEARED = booleanPreferencesKey("ywm_en_ar_secondaries_cleared_v2")
+        /** Set once [migrateYwmWordOfTheDay] has had its one run. */
+        private val YWM_WORD_OF_DAY_OFF = booleanPreferencesKey("ywm_word_of_day_off")
         private val TOOLBAR_STRIP_OWN_SIZE = booleanPreferencesKey("toolbar_strip_own_size")
         private val TOOLBAR_STRIP_TOOL_WIDTH = intPreferencesKey("toolbar_strip_tool_width")
         private val TOOLBAR_STRIP_ICON_SIZE = intPreferencesKey("toolbar_strip_icon_size")
@@ -20351,6 +20374,41 @@ class SettingsRepository(private val context: Context) {
                 }
             }
             prefs[YWM_EN_AR_SECONDARIES_CLEARED] = true
+        }
+
+    /**
+     * Turns the word of the day off, card and chip both, on installs
+     * already on the Yandex setup (YWM Keyboard, 2026-12-25). The
+     * preset only runs when a theme is applied, and it only ever
+     * turned the chip off, so an existing Yandex install kept the
+     * card on the settings home (it defaults on) and kept the chip
+     * if it had been turned on since. One-time, behind a flag, so
+     * turning either back on in Settings afterwards sticks; the
+     * flag is set on every install, Yandex or not, because this is
+     * about the setup an install already had, and applying a Yandex
+     * theme later turns both off through the preset. Both are
+     * written false rather than removed: the card's default is on,
+     * so an absent key would read back as on. Run on every start,
+     * beside [migrateYwmStripButtons].
+     */
+    suspend fun migrateYwmWordOfTheDay() =
+        editPrefs { prefs ->
+            val alreadyMigrated = prefs[YWM_WORD_OF_DAY_OFF] == true
+            if (ywmWordOfTheDayTurnsOff(
+                    alreadyMigrated = alreadyMigrated,
+                    storedThemeIds = listOf(
+                        prefs[KEYBOARD_THEME_ID],
+                        prefs[AUTO_THEME_LIGHT_ID],
+                        prefs[AUTO_THEME_DARK_ID],
+                        prefs[AUTO_THEME_SHUFFLE_LIGHT_ID],
+                        prefs[AUTO_THEME_SHUFFLE_DARK_ID],
+                    ),
+                )
+            ) {
+                prefs[VOCAB_WOTD_CARD] = false
+                prefs[VOCAB_WOTD_CHIP] = false
+            }
+            if (!alreadyMigrated) prefs[YWM_WORD_OF_DAY_OFF] = true
         }
 
     /**

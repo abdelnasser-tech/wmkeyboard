@@ -10130,9 +10130,14 @@ internal suspend fun SettingsRepository.useTheme(settings: KeyboardSettings, id:
         // Yandex never offers a Wikipedia lookup over the suggestions.
         setSmartChipLookups(false)
         // No vocabulary synonym nudges ("better -> ameliorate") or other
-        // phrase-triggered chips over the suggestions.
+        // phrase-triggered chips over the suggestions, and no word of
+        // the day anywhere: neither the chip on the strip nor the card
+        // on the settings home (the card defaults on, so the preset has
+        // to say so; existing installs are covered by
+        // migrateYwmWordOfTheDay, since a preset only runs on a change).
         setVocabNudges(false)
         setVocabNudgeOnVocabWord(false)
+        setVocabWordOfTheDayCard(false)
         setVocabWordOfTheDayChip(false)
         setSmartChipWeather(false)
         setSmartChipIntents(false)

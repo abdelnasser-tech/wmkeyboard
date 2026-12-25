@@ -5,10 +5,14 @@
      union of theirs and nothing more: window content for screen reading and
      the split screen check (passthrough_service.xml, screen_context_service.xml,
      split_screen_helper_service.xml), gestures for the touch mouse
-     (touch_mouse_service.xml), and the touch exploration capability the
-     pass-through needs. As in passthrough_service.xml, the touch exploration
-     *flag* stays out of accessibilityFlags and is added at runtime only while
-     a screen reader already explores by touch. Window-state events only,
+     (touch_mouse_service.xml). SAFETY KILL-SWITCH (0.6.9.16), as in
+     passthrough_service.xml: canRequestTouchExplorationMode is false, so the
+     framework strips FLAG_REQUEST_TOUCH_EXPLORATION_MODE even if runtime
+     code asks for it, and enabling this entry alone can never switch
+     explore-by-touch on (reported as the phone not responding to finger
+     touch). TalkBack gesture pass-through is a no-op until the runtime
+     gating is device-proven and this is re-enabled with it.
+     Window-state events only,
      which screen reading and the split screen wait need.
      Not an accessibility tool (isAccessibilityTool is false): most of what it
      does is not for using the device with a disability, and the separate
@@ -20,7 +24,7 @@
     android:accessibilityFeedbackType="feedbackGeneric"
     android:accessibilityFlags="flagRetrieveInteractiveWindows"
     android:canPerformGestures="true"
-    android:canRequestTouchExplorationMode="true"
+    android:canRequestTouchExplorationMode="false"
     android:canRetrieveWindowContent="true"
     android:description="@string/combined_accessibility_service_description"
     android:isAccessibilityTool="false"

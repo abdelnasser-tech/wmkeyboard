@@ -370,7 +370,7 @@ class MainActivity : FragmentActivity() {
         lifecycleScope.launch { repository.settleSensitiveClipDefault() }
         // Plugin tiles made as custom buttons become tools of their own.
         lifecycleScope.launch { repository.migratePluginTiles() }
-        lifecycleScope.launch { repository.migrateYwmStripButtons(); repository.migrateYwmHoldDelay(); repository.migrateYwmEnArSecondaries() }
+        lifecycleScope.launch { repository.migrateYwmStripButtons(); repository.migrateYwmHoldDelay(); repository.migrateYwmEnArSecondaries(); repository.migrateYwmWordOfTheDay() }
         // Custom buttons made before they were tools get their place (#1345),
         // and the screens that name a button as a tool read it from here.
         lifecycleScope.launch { repository.placeCustomButtonTools() }
@@ -4956,12 +4956,25 @@ internal fun InfoDialog(
 internal fun rememberGrantState(check: (Context) -> Boolean): Boolean {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
+    // The latest check, not the one captured when the observer was added:
+    // rows pass lambdas, and a stale capture re-reads the wrong grant.
+    val currentCheck by rememberUpdatedState(check)
     var granted by remember { mutableStateOf(check(context)) }
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_RESUME) granted = check(context)
+            // ON_START as well as ON_RESUME: returning from a system
+            // Settings screen in multi-window, or to a settings screen that
+            // stayed composed behind it, does not always pass through a
+            // fresh ON_RESUME for this owner, and a grant turned off there
+            // kept reading Granted. Re-reading on both is idempotent.
+            if (event == Lifecycle.Event.ON_START || event == Lifecycle.Event.ON_RESUME) {
+                granted = currentCheck(context)
+            }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
+        // And once now, in case the return already happened before this
+        // row composed (a lazy list bringing it back into view).
+        granted = currentCheck(context)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
     return granted
