@@ -450,6 +450,9 @@ internal class FloatingButton(
 
     /** The screen changed shape (rotation, fold): put the button back on it, and shut a menu laid out for the old one. */
     fun relayout() {
+        // A pick window laid out for the old shape must not stay up,
+        // whole-screen and touchable, waiting out its timeout.
+        cancelPick()
         closeMenu()
         if (button != null) place()
     }
@@ -763,8 +766,13 @@ internal class FloatingButton(
         haptic(HapticFeedbackConstants.LONG_PRESS)
         val existing = menuView
         if (existing != null) {
-            // Caught on its way closed, when it had given the focus back.
+            // Caught on its way closed, when it had given the focus back and
+            // stopped taking touches; it takes them again as it reopens.
             focusMenu(!keyboardUp)
+            menuParams?.let { layout ->
+                layout.flags = layout.flags and WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE.inv()
+                runCatching { windowManager.updateViewLayout(existing, layout) }
+            }
             menu.open = true
             return
         }
@@ -1052,13 +1060,28 @@ internal class FloatingButton(
     private fun closeMenu() {
         menuFromPress = false
         cancelDwell()
-        if (menuView == null) return
+        val view = menuView ?: return
         menu.hovered = null
         menu.floatArmed = false
         armedByHold = false
         // Before the fold, not after it: the app has the focus back while the slots go.
         focusMenu(false)
-        if (menu.open) menu.open = false else removeMenuWindow()
+        // The closing window is whole-screen: it must not eat a touch while
+        // the fold runs, and its removal must not rest on the fold's
+        // callback alone, or a fold that never runs leaves it up for good.
+        menuParams?.let { layout ->
+            layout.flags = layout.flags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
+            runCatching { windowManager.updateViewLayout(view, layout) }
+        }
+        if (menu.open) {
+            menu.open = false
+            handler.postDelayed(
+                { if (menuView === view && !menu.open) removeMenuWindow() },
+                MENU_CLOSE_WATCHDOG_MS,
+            )
+        } else {
+            removeMenuWindow()
+        }
         scheduleIdle()
     }
 
@@ -1854,5 +1877,8 @@ internal class FloatingButton(
 
         /** How long Look up waits for the tap on a word. */
         const val PICK_TIMEOUT_MS = 10_000L
+
+        /** How long a closing menu window may outlive its fold before it is taken down anyway. */
+        const val MENU_CLOSE_WATCHDOG_MS = 800L
     }
 }

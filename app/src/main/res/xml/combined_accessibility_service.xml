@@ -12,17 +12,19 @@
      explore-by-touch on (reported as the phone not responding to finger
      touch). TalkBack gesture pass-through is a no-op until the runtime
      gating is device-proven and this is re-enabled with it.
-     Window-state events only,
-     which screen reading and the split screen wait need.
+     At rest it subscribes to no events and asks for no window list:
+     screen reading and the split screen wait widen the service info to
+     window-state events and the interactive window list only while they
+     run, then narrow it again, so the combined entry idles exactly as
+     the separate services do. Idle narrowing never touches the
+     kill-switch above: canRequestTouchExplorationMode stays false.
      Not an accessibility tool (isAccessibilityTool is false): most of what it
      does is not for using the device with a disability, and the separate
      pass-through service is still there for a user who wants only that.
 -->
 <accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
-    android:accessibilityEventTypes="typeWindowStateChanged"
     android:accessibilityFeedbackType="feedbackGeneric"
-    android:accessibilityFlags="flagRetrieveInteractiveWindows"
     android:canPerformGestures="true"
     android:canRequestTouchExplorationMode="false"
     android:canRetrieveWindowContent="true"

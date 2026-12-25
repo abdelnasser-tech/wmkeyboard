@@ -2,6 +2,7 @@ package com.wasimaster.wmkeyboard.core.accessibility
 
 import android.accessibilityservice.AccessibilityService
 import android.content.Context
+import android.content.Intent
 import android.os.Build
 import android.view.accessibility.AccessibilityEvent
 import com.wasimaster.wmkeyboard.core.settings.SystemButton
@@ -41,6 +42,11 @@ class SystemButtonsService : AccessibilityService() {
     override fun onServiceConnected() {
         super.onServiceConnected()
         current = part
+    }
+
+    override fun onUnbind(intent: Intent?): Boolean {
+        if (current === part) current = null
+        return super.onUnbind(intent)
     }
 
     override fun onDestroy() {

@@ -39,6 +39,11 @@ class WMAccessibilityService : AccessibilityService() {
 
     override fun onServiceConnected() {
         super.onServiceConnected()
+        // Idle from the start, before any part is reachable or the
+        // pass-through connects: the combined entry subscribes to no events
+        // and keeps no window list until a part is actively invoked, when
+        // that part widens this host for its invocation alone.
+        AccessibilityReach.narrowNow(this)
         ScreenContextService.current = screen
         SplitScreenHelperService.current = split
         SystemButtonsService.current = buttons
@@ -48,6 +53,7 @@ class WMAccessibilityService : AccessibilityService() {
 
     override fun onUnbind(intent: Intent?): Boolean {
         passthrough.disconnect()
+        clearCurrents()
         return super.onUnbind(intent)
     }
 
@@ -55,12 +61,17 @@ class WMAccessibilityService : AccessibilityService() {
         // Default safe even if destroyed without unbinding first; see
         // TouchPassthroughService.onDestroy. Idempotent after onUnbind.
         passthrough.disconnect()
+        clearCurrents()
+        mouse.reset()
+        super.onDestroy()
+    }
+
+    /** No part of a gone service stays callable as if it were still on. */
+    private fun clearCurrents() {
         if (ScreenContextService.current === screen) ScreenContextService.current = null
         if (SplitScreenHelperService.current === split) SplitScreenHelperService.current = null
         if (SystemButtonsService.current === buttons) SystemButtonsService.current = null
         if (TouchMouseService.current === mouse) TouchMouseService.current = null
-        mouse.reset()
-        super.onDestroy()
     }
 
     /** Only the split screen helper listens; see [SplitScreenHelper.onEvent]. */

@@ -23,6 +23,7 @@ import androidx.compose.ui.platform.LocalContext
 import com.wasimaster.wmkeyboard.R
 import com.wasimaster.wmkeyboard.app.NavRow
 import com.wasimaster.wmkeyboard.app.rememberGrantState
+import com.wasimaster.wmkeyboard.app.rememberResumedValue
 import com.wasimaster.wmkeyboard.core.shell.ShellAccess
 import com.wasimaster.wmkeyboard.ime.launch.LaunchExecutor
 import com.wasimaster.wmkeyboard.ime.launch.LaunchRoute
@@ -133,7 +134,9 @@ internal fun routeLabel(route: LaunchRoute): Int = when (route) {
 @Composable
 internal fun LauncherShizukuRow() {
     val context = LocalContext.current
-    LaunchedEffect(Unit) {
+    // Re-read on return too: turning the grant off happens in Shizuku's app.
+    val foreground = rememberResumedValue { System.currentTimeMillis() }
+    LaunchedEffect(foreground) {
         ShellAccess.init(context)
         ShellAccess.refresh()
     }
@@ -149,10 +152,19 @@ internal fun LauncherShizukuRow() {
                 installed -> R.string.tooldetail_launcher_shizuku_start
                 else -> R.string.tooldetail_launcher_shizuku_get
             },
-        ),
+        ) + if (granted) {
+            " " + stringResource(R.string.tooldetail_launcher_shizuku_turn_off)
+        } else {
+            ""
+        },
     ) {
         when {
-            granted -> Unit
+            granted -> {
+                // Shizuku owns this grant; its app list is where the
+                // keyboard is taken back off it.
+                context.packageManager.getLaunchIntentForPackage(SHIZUKU_PACKAGE)
+                    ?.let { runCatching { context.startActivity(it) } }
+            }
             running -> if (ShellAccess.requestShizuku() == ShellAccess.Request.DENIED_FOR_GOOD) {
                 // Denied with "don't ask again": Shizuku shows no prompt, so
                 // send the user to its app list, where the keyboard is allowed.

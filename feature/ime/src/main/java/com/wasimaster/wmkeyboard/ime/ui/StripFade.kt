@@ -1,5 +1,6 @@
 package com.wasimaster.wmkeyboard.ime.ui
 
+import android.os.SystemClock
 import androidx.compose.animation.core.Easing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.runtime.Composable
@@ -17,7 +18,6 @@ import com.wasimaster.wmkeyboard.core.settings.DeviceClass
 import com.wasimaster.wmkeyboard.core.settings.MotionBudget
 import com.wasimaster.wmkeyboard.core.settings.SuggestionMotion
 import com.wasimaster.wmkeyboard.core.settings.SystemMotion
-import kotlin.math.roundToInt
 
 /*
  * The suggestion strip's own fades: the words taking the row from the tools,
@@ -63,8 +63,9 @@ internal class StripFade(initial: Float) {
      * down. Written inside the frame callback, so each step is drawn by the
      * frame that made it.
      *
-     * Samsung's morph invalidates only every other frame while candidate
-     * updates arrive at a long interval (see
+     * Samsung's morph invalidates only every other frame on a display
+     * whose refresh rate is 120 Hz or more while candidate updates
+     * arrive at a long interval (see
      * [StripWordFade.typingIntervalLong]); [everyOtherFrame] asks for that
      * cadence. The animator value still advances on skipped frames, the
      * draw just holds the last shown step, and the final step always lands.
@@ -79,27 +80,25 @@ internal class StripFade(initial: Float) {
         endOnTouch: Boolean = true,
         everyOtherFrame: () -> Boolean = { false },
         firstStepMs: Long = FIRST_STEP_MS,
+        startedAtMs: Long? = null,
     ) {
         val from = value
         if (from == target) return
         val touches = KeyTouches.count
         var startedAt = -1L
-        var lastFrameAt = -1L
         var frame = 0
         while (value != target) {
             withFrameMillis { now ->
                 // The first frame already moves: one that repeats the value it
                 // started from is a frame spent on nothing.
-                if (startedAt < 0L) startedAt = now - firstStepMs
+                if (startedAt < 0L) startedAt = (startedAtMs?.takeIf { it <= now } ?: now) - firstStepMs
                 val elapsed = now - startedAt
-                val frameDeltaMs = if (lastFrameAt < 0L) 0L else now - lastFrameAt
-                lastFrameAt = now
                 val touched = endOnTouch && KeyTouches.count != touches
                 // The gate is read on every frame, drawn or held:
-                // Samsung reads its display config on every animator
+                // Samsung reads its high-refresh flag on every animator
                 // update, not only on the frames it might hold.
                 if (stripFadeFrameDraws(
-                        frame, elapsed, durationMs, touched, everyOtherFrame(), frameDeltaMs,
+                        frame, elapsed, durationMs, touched, everyOtherFrame(),
                     )
                 ) {
                     value = stripFadeAt(from, target, elapsed, durationMs, touched, easing)
@@ -121,20 +120,33 @@ internal fun stripFadeFrameDraws(
     durationMs: Int,
     touched: Boolean,
     everyOtherFrame: Boolean,
-    frameDeltaMs: Long = 0L,
 ): Boolean =
     // Even frames always draw, odd frames hold while the gate is on,
     // and a touched or finished fade always lands its final step,
-    // even on a frame the gate would have held. A frame arriving
-    // more than 14 ms after the last one also draws: the gate caps
-    // a 120 Hz panel at 60 steps a second, it must not cap a panel
-    // actually running at 60 Hz (an adaptive panel whose mode still
-    // reports 120, or a dropped vsync) at 30. Frame deltas separate
-    // cleanly, 8 to 9 ms at 120 Hz, 11 to 12 at 90, 16 to 17 at 60,
-    // so 90 Hz keeps Samsung's every-other cadence and only a
-    // genuinely late frame catches up.
-    touched || elapsedMs >= durationMs || frame % 2 == 0 || !everyOtherFrame ||
-        frameDeltaMs > 14L
+    // even on a frame the gate would have held. There is no
+    // time-based catch-up: Samsung's gate is a boolean flipped by a
+    // Choreographer callback posted on each animator update, so it
+    // alternates per delivered vsync however late that vsync is. A
+    // dropped frame at 120 Hz therefore holds the next delivered
+    // frame exactly as a punctual one would, and the elapsed-time
+    // value jumps to where the wall clock says it is when the
+    // following frame draws. An adaptive panel leaving its 120 Hz
+    // mode is caught by the gate turning off (see
+    // [samsungHighRefreshRate]), not by frame deltas.
+    touched || elapsedMs >= durationMs || frame % 2 == 0 || !everyOtherFrame
+
+/**
+ * Samsung's high-refresh display mode flag: the display refresh
+ * rate is 120 Hz or more. Below that, 90 and 60 Hz included, the
+ * morph invalidates on every animator frame; at 120 Hz and above
+ * it holds every other one while the typing interval is long, so
+ * a 120 Hz panel draws 60 steps a second. Samsung recomputes the
+ * flag when the display changes; reading the rate on every frame
+ * here catches an adaptive panel switching modes mid-morph the
+ * same way. A missing or unreadable rate is not high refresh.
+ */
+internal fun samsungHighRefreshRate(refreshRate: Float): Boolean =
+    refreshRate >= 120f
 
 /** Where a fade [from] one value to [target] is [elapsedMs] in; at its end once [touched]. */
 internal fun stripFadeAt(
@@ -165,6 +177,9 @@ internal class StripWordFade {
     /** The latest change of words. */
     var run = 0
         private set
+
+    /** When the latest run's words landed, on the frame (uptime) clock. */
+    private var runStartedMs = 0L
 
     /** How long the latest run takes on the wall clock. */
     var runDurationMs = WORD_FADE_MS
@@ -215,14 +230,19 @@ internal class StripWordFade {
      * an older run's progress is read off the current clock's gated
      * value, and the clock runs until the last kept run ends.
      *
-     * The per-slot lists hold the first three slots' own morph total
-     * and whole timeline for the slots that changed in this run, 0
-     * for a slot that sat it out: Samsung decides each slot's total
-     * from that slot's own previous animator (its play time against
-     * half its total), so a slot beside a long fallback cascade, or
-     * one that sat the last run out, is not halved by its neighbours'
-     * clock. [wallMs] and [timelineMs] are the longest changed
-     * slot's, the pace the one clock itself runs at.
+     * The per-slot lists hold the first three slots' own morph total,
+     * whole timeline and wall length for the slots that changed in
+     * this run, 0 for a slot that sat it out: Samsung decides each
+     * slot's total from that slot's own previous animator (its play
+     * time against half its total), so a slot beside a long fallback
+     * cascade, or one that sat the last run out, is not halved by
+     * its neighbours' clock. [wallMs] and [timelineMs] are the
+     * longest changed slot's, the pace the one clock itself runs at.
+     * A slot's wall length is its latest scaled child end with each
+     * delay and duration truncated under the animator scale (see
+     * [SamsungMorph.wallTimelineMs]), not its timeline times the
+     * scale rounded: the 483 ms cascade at scale 0.5 runs 241 wall
+     * ms, not 242.
      */
     private class RunTiming(
         val startMs: Long,
@@ -232,6 +252,7 @@ internal class StripWordFade {
         val slotMorphMs: List<Int> = emptyList(),
         val slotTimelineMs: List<Int> = emptyList(),
         val animatorScale: Float = 1f,
+        val slotWallMs: List<Int> = emptyList(),
     )
 
     private val runTimings = LinkedHashMap<Int, RunTiming>()
@@ -244,7 +265,14 @@ internal class StripWordFade {
      * one simply fails the under-half test, as Samsung's nulled
      * animator does.
      */
-    private class SlotTiming(val startMs: Long, val wallMs: Int)
+    private class SlotTiming(
+        val startMs: Long,
+        val wallMs: Int,
+        /** The slot animator set's unscaled total, extension included. */
+        val timelineMs: Int,
+        /** The animator scale the run started under; 0 ended it at once. */
+        val animatorScale: Float,
+    )
 
     private val slotTimings = arrayOfNulls<SlotTiming>(3)
 
@@ -266,8 +294,9 @@ internal class StripWordFade {
      * the longest run among the first three slots, the only ones
      * that morph. [animatorScale] is the system animator duration
      * scale, which Samsung's animator-driven morph obeys and this
-     * hand-timed clock must fold in itself: at 0.5 the whole timeline
-     * — total, delays, stagger — plays in half the wall time.
+     * hand-timed clock must fold in itself, per child and truncated
+     * as the platform does: at 0.5 the 300 total plays in 150 wall
+     * ms, its 50 slide delay in 25, and a 483 cascade in 241.
      */
     fun show(
         words: List<String>,
@@ -296,6 +325,16 @@ internal class StripWordFade {
         val first = previous == null
         shown = words
         run++
+        runStartedMs = if (morphClock) nowMs else 0L
+        // A scale the settings cannot hold still must not break the
+        // clock: NaN reads as the default 1, a negative as off. The
+        // platform scale itself is only ever 0, 0.5, 1, 1.5, 2, 5
+        // or 10 from developer options.
+        val scale = when {
+            animatorScale.isNaN() -> 1f
+            animatorScale < 0f -> 0f
+            else -> animatorScale
+        }
         // Samsung compares each slot's old animator play time with
         // half its total duration and sets that slot's new total
         // from the answer alone: 150 under half, the class base
@@ -306,24 +345,48 @@ internal class StripWordFade {
         // own cascade past its own total, never a neighbour's.
         val slotMorphMs = MutableList(3) { 0 }
         val slotTimelineMs = MutableList(3) { 0 }
+        val slotWallMs = MutableList(3) { 0 }
         if (animate && !first && morphClock && previous != null) {
             for (slot in 0 until minOf(3, maxOf(previous.size, words.size))) {
                 val before = previous.getOrElse(slot) { "" }
                 val after = words.getOrElse(slot) { "" }
                 if (before == after) continue
                 val old = slotTimings[slot]
-                val interruptedEarly = old != null &&
-                    nowMs - old.startMs < old.wallMs / 2f
+                // Samsung compares the slot animator's play time
+                // with half its total duration. Both are unscaled
+                // timeline milliseconds: the platform divides wall
+                // elapsed by the current scale, truncated, for the
+                // play time, and the set total is the unscaled
+                // latest child end, extension included, halved as
+                // the long division of two millisecond counts. At
+                // scale 0.5 a 483 timeline is interrupted up to 120
+                // wall ms in (play time 240, under half 241) and not
+                // at 121; judging against half the rounded wall
+                // length gets the odd timelines' boundary wrong. A
+                // run that started at scale 0 was forced to its end
+                // at once and interrupts nothing.
+                val playMs = if (old == null) {
+                    Long.MAX_VALUE
+                } else {
+                    ((nowMs - old.startMs).coerceAtLeast(0L) /
+                        if (scale == 0f) 1f else scale).toLong()
+                }
+                val interruptedEarly = old != null && old.animatorScale > 0f &&
+                    playMs < old.timelineMs / 2
                 val morphMs = SamsungMorph.totalMs(baseDurationMs, interruptedEarly)
                 slotMorphMs[slot] = morphMs
                 slotTimelineMs[slot] = morphMs +
                     SamsungMorph.timelineExtensionMs(before, after, morphMs)
+                slotWallMs[slot] = SamsungMorph.wallTimelineMs(before, after, morphMs, scale)
+                    .coerceAtLeast(1)
             }
         }
         morphDurationMs = slotMorphMs.max().takeIf { it > 0 } ?: baseDurationMs
         timelineDurationMs = slotTimelineMs.max().takeIf { it > 0 } ?: morphDurationMs
         runDurationMs = if (morphClock) {
-            (timelineDurationMs * animatorScale.coerceAtLeast(0f)).roundToInt().coerceAtLeast(1)
+            slotWallMs.max().takeIf { it > 0 }
+                ?: SamsungMorph.scaledMs(timelineDurationMs.toFloat(), scale).toInt()
+                    .coerceAtLeast(1)
         } else {
             timelineDurationMs
         }
@@ -331,7 +394,7 @@ internal class StripWordFade {
             runTimings[run] = RunTiming(
                 nowMs, runDurationMs, timelineDurationMs, morphDurationMs,
                 slotMorphMs.toList(), slotTimelineMs.toList(),
-                animatorScale.coerceAtLeast(0f),
+                scale, slotWallMs.toList(),
             )
             // Keep the last eight runs, but never evict one still
             // morphing: a surviving slot whose run was evicted reads
@@ -348,9 +411,7 @@ internal class StripWordFade {
             for (slot in 0 until 3) {
                 if (slotTimelineMs[slot] > 0) {
                     slotTimings[slot] = SlotTiming(
-                        nowMs,
-                        (slotTimelineMs[slot] * animatorScale.coerceAtLeast(0f))
-                            .roundToInt().coerceAtLeast(1),
+                        nowMs, slotWallMs[slot], slotTimelineMs[slot], scale,
                     )
                 }
             }
@@ -375,23 +436,38 @@ internal class StripWordFade {
         if (changedIn == run && timing == null) return fade.value.coerceAtMost(1f)
         if (timing == null) return 1f
         val current = runTimings[run] ?: return 1f
+        val slotWallMs = slotWallMs(timing, slot)
+        // A run that had already landed before the current one
+        // started is done whatever the clock does: answer without
+        // reading the fade, so a resting slot's draw does not
+        // subscribe to the clock and redraw plain text on every
+        // frame of its neighbour's morph.
+        if (changedIn != run && current.startMs >= timing.startMs + slotWallMs) return 1f
         // The gated wall time now, read off the current clock: its
         // value is elapsed wall over its own wall length, held on
         // skipped frames, so a surviving slot holds with it and a
         // slot on a shorter total of its own lands before the clock.
         val gatedNowMs = current.startMs + fade.value * current.wallMs
-        val slotWallMs = slotWallMs(timing, slot)
         return ((gatedNowMs - timing.startMs) / slotWallMs.toFloat()).coerceIn(0f, 1f)
     }
 
     /** One slot's wall length in [timing], or the run's longest where it has none. */
-    private fun slotWallMs(timing: RunTiming, slot: Int): Int {
-        val timelineMs = timing.slotTimelineMs.getOrNull(slot)?.takeIf { it > 0 }
-            ?: return timing.wallMs
-        // The slot's own timeline at the run's animator scale, the
-        // same rounding its slot timing was stored with.
-        return (timelineMs * timing.animatorScale).roundToInt().coerceAtLeast(1)
+    private fun slotWallMs(timing: RunTiming, slot: Int): Int =
+        timing.slotWallMs.getOrNull(slot)?.takeIf { it > 0 } ?: timing.wallMs
+
+    /**
+     * Wall milliseconds into the run [changedIn] for one slot, gated
+     * with the strip clock: what the morph draw times its parts
+     * against, each part truncating under the run's animator scale.
+     */
+    fun wallElapsedMs(changedIn: Int, slot: Int = -1): Float {
+        val timing = runTimings[changedIn] ?: return 0f
+        return progress(changedIn, slot) * slotWallMs(timing, slot)
     }
+
+    /** The animator scale the run [changedIn] started under. */
+    fun animatorScaleFor(changedIn: Int): Float =
+        runTimings[changedIn]?.animatorScale ?: 1f
 
     /** Timeline milliseconds into the run [changedIn], for a draw that times its own parts. */
     fun elapsedMs(changedIn: Int, slot: Int = -1): Float =
@@ -432,9 +508,13 @@ internal class StripWordFade {
                 endOnTouch,
                 everyOtherFrame,
                 firstStepMs,
+                startedAtMs = runStartedMs.takeIf { it > 0L },
             )
         } else {
-            fade.fadeTo(1f, runDurationMs, easing, endOnTouch, everyOtherFrame, firstStepMs)
+            fade.fadeTo(
+                1f, runDurationMs, easing, endOnTouch, everyOtherFrame, firstStepMs,
+                startedAtMs = runStartedMs.takeIf { it > 0L },
+            )
         }
     }
 
@@ -445,7 +525,7 @@ internal class StripWordFade {
         /** The Yandex suggestion panel's fade: old words out, new words in, over 100 ms. */
         const val YANDEX_WORD_FADE_MS = 100
 
-        /** Samsung's candidate fade-in: the full 300 ms run (fade-out is 50 ms shorter). */
+        /** Samsung's candidate run: the full 300 ms; only its slide is 50 ms shorter, delayed 50. */
         const val SAMSUNG_WORD_FADE_MS = 300
 
         /** How long Samsung remembers candidate-update times. */
@@ -509,19 +589,18 @@ internal fun rememberStripWordFade(words: List<String>, enabled: Boolean, rowAlp
     val animatorScale = if (samsung) SystemMotion.durationScale(context) else 1f
     val run = fade.show(words, animate, baseDurationMs, morphClock = samsung, animatorScale = animatorScale)
     // Samsung's every-other-frame gate is its high-refresh-rate
-    // display mode config, read when the animation starts and on
-    // every animator update. The display's current mode rate is the
-    // closest observable equivalent: a panel set to its standard
-    // 60 Hz mode draws every frame, an adaptive panel in its high
-    // mode holds every other one. Samsung's own config source and
-    // threshold are not observable from the APK alone.
+    // display mode flag, set from the default display's refresh
+    // rate at 120 Hz or more and recomputed when the display
+    // changes, then read on every animator update. A 90 or 60 Hz
+    // panel never gates and draws every frame; a 120 Hz panel
+    // holds every other frame while updates arrive slowly.
     val view = LocalView.current
     // Read inside the gate, not captured here: Samsung reads its
-    // config on every animator update, and an adaptive panel can
-    // leave its high mode mid-morph; a value captured at
-    // composition would keep holding frames in 60 Hz mode.
+    // flag on every animator update, and an adaptive panel can
+    // leave its 120 Hz mode mid-morph; a value captured at
+    // composition would keep holding frames at 60 Hz.
     fun highRefresh(): Boolean =
-        samsung && (view.display?.refreshRate ?: 0f) > 60f
+        samsung && samsungHighRefreshRate(view.display?.refreshRate ?: 0f)
     // Samsung's candidate animation is not ended by the next key; it runs
     // until the next set replaces it, halved if that lands in its first
     // half. The short fades still end on a touch. Its draw also holds

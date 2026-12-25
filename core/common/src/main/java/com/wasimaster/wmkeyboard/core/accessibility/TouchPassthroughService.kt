@@ -214,13 +214,25 @@ internal class GesturePassthrough(private val host: AccessibilityService) {
         // enabled list unreadable, or no other package exploring. Asking
         // for touch exploration is the one move that can intercept touches
         // system-wide, so it needs positive proof of a screen reader.
-        val wanted = connected && otherServiceExploresByTouch()
-        val info = host.serviceInfo
-        val changed = info != null && (info.flags and flag != 0) != wanted
-        if (changed) {
-            val current = checkNotNull(info)
-            current.flags = if (wanted) current.flags or flag else current.flags and flag.inv()
-            runCatching { host.serviceInfo = current }
+        val readerRunning = connected && otherServiceExploresByTouch()
+        // The read-modify-write runs under the reach lock: on the combined
+        // host a screen read or split wait widens and narrows the same
+        // service info from another thread, and an unsynchronized write
+        // could resurrect a touch-exploration flag this part just cleared,
+        // or drop the window list mid-read. connected is re-checked inside
+        // the lock, so a disconnect that lands while the proof above was
+        // being gathered still resolves to not wanted, and the strip on
+        // disconnect, also under the lock, cannot be overtaken by a stale
+        // refresh writing the flag back.
+        var wanted = false
+        val changed = AccessibilityReach.withServiceInfo(host) { info ->
+            wanted = readerRunning && connected
+            if ((info.flags and flag != 0) == wanted) {
+                false
+            } else {
+                info.flags = if (wanted) info.flags or flag else info.flags and flag.inv()
+                true
+            }
         }
         // Changing the service info resets what the framework holds for this
         // service, so restate the region under the new flags. Also restated
@@ -241,11 +253,16 @@ internal class GesturePassthrough(private val host: AccessibilityService) {
 
     private fun stripTouchExplorationFlag() {
         val flag = AccessibilityServiceInfo.FLAG_REQUEST_TOUCH_EXPLORATION_MODE
-        runCatching {
-            val info = host.serviceInfo ?: return
-            if (info.flags and flag == 0) return
-            info.flags = info.flags and flag.inv()
-            host.serviceInfo = info
+        // Under the reach lock, as in refreshTouchExplorationFlag: no
+        // widen, narrow or refresh may write a stale snapshot back over
+        // this clear.
+        AccessibilityReach.withServiceInfo(host) { info ->
+            if (info.flags and flag == 0) {
+                false
+            } else {
+                info.flags = info.flags and flag.inv()
+                true
+            }
         }
     }
 

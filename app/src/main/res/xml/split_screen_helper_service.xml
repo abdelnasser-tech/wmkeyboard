@@ -5,11 +5,13 @@
      user opens an app in split screen from the launcher. It may retrieve
      windows only to see whether split screen is already up (window types and
      positions, never a window's content), since pressing the switch then
-     would close the split. It subscribes to window changes because some
-     platforms keep no window list for a service that subscribes to nothing,
-     and because a split pair waits for its first app's window: only the
-     event's package name is compared, and only during that wait. No
-     gestures, no key filtering, no touch exploration.
+     would close the split. At rest it subscribes to no events and asks for
+     no window list; SplitScreenHelper widens its service info to
+     window-state events and the interactive window list only while a split
+     launch runs (some platforms keep no window list for a service that
+     subscribes to nothing), then narrows it again. Only the event's
+     package name is compared, and only during that wait. No gestures, no
+     key filtering, no touch exploration.
 
      Not an accessibility tool (isAccessibilityTool is false): it helps open
      apps side by side, not use the device with a disability, and the
@@ -17,9 +19,8 @@
 -->
 <accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
-    android:accessibilityEventTypes="typeWindowStateChanged"
     android:accessibilityFeedbackType="feedbackGeneric"
-    android:accessibilityFlags="flagRetrieveInteractiveWindows"
+    android:canRequestTouchExplorationMode="false"
     android:canRetrieveWindowContent="true"
     android:description="@string/split_screen_helper_service_description"
     android:isAccessibilityTool="false"

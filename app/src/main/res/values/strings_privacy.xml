@@ -299,7 +299,7 @@
     <string name="privacy_permissions_title">Permissions</string>
     <string name="privacy_permissions_subtitle">See what the keyboard can reach, and give or take back a permission</string>
 
-    <string name="privacy_permissions_intro_info">The keyboard works without all of these permissions. Each one unlocks one optional feature. Press a row to give the permission. Press a granted row to open the system settings, where you can take it back.</string>
+    <string name="privacy_permissions_intro_info">The keyboard works without all of these permissions. Each one unlocks one optional feature. Press a row to give the permission. Press a granted row to take it back: a permission is revoked here after you confirm, and special access opens the exact system screen where its switch is turned off.</string>
 
     <string name="privacy_permissions_runtime_group_title">Permissions</string>
     <string name="privacy_permissions_special_group_title">Special access</string>
@@ -308,6 +308,20 @@
     <!-- State of one permission, shown at the right edge of its row. -->
     <string name="privacy_permissions_status_granted">Granted</string>
     <string name="privacy_permissions_status_not_granted">Not granted</string>
+    <string name="privacy_permissions_status_revoking">Revoking</string>
+    <!-- What tapping a row does, appended to its subtitle. -->
+    <string name="privacy_permissions_tap_to_grant">Tap to grant.</string>
+    <string name="privacy_permissions_tap_to_turn_on">Tap to turn on.</string>
+    <string name="privacy_permissions_tap_to_revoke">Tap to revoke.</string>
+    <string name="privacy_permissions_tap_to_turn_off">Tap to turn off in system settings.</string>
+    <string name="privacy_permissions_revoke_action">Revoke</string>
+    <string name="privacy_permissions_open_settings_action">Open system settings</string>
+    <!-- %1$s is the permission's row title. -->
+    <string name="privacy_permissions_revoke_confirm_title">Revoke %1$s?</string>
+    <string name="privacy_permissions_revoke_confirm_body_in_app">Android will take this permission back and restart YWM Keyboard, including the keyboard itself, once it is safe to do so. The feature that uses it will stop until you grant it again.</string>
+    <string name="privacy_permissions_revoke_confirm_body_system">This Android version does not let an app revoke its own permissions. The app\'s page in system settings will open, where you can turn it off under Permissions.</string>
+    <string name="privacy_permissions_revoke_pending">Revocation queued. Android will restart YWM Keyboard when it leaves the foreground.</string>
+    <string name="privacy_permissions_install_cannot_revoke">Android does not let an app give this back.</string>
     <!-- Android gives these permissions to the app when you install it. -->
     <string name="privacy_permissions_status_install">Automatic</string>
 
@@ -379,7 +393,7 @@
     <string name="privacy_permissions_vibrate_subtitle">Haptic feedback when you press a key</string>
 
     <!-- Caption at the end of the Permissions screen. -->
-    <string name="privacy_permissions_footer_info">Android gives the permissions in the last group to every app at the install. An app cannot ask for them, and cannot give them back. You can take every other permission back at any time in the system settings. The feature that uses it then stops, and the rest of the keyboard keeps working.</string>
+    <string name="privacy_permissions_footer_info">Android gives the permissions in the last group to every app at the install. An app cannot ask for them, and cannot give them back. Every other permission and special access on this screen can be taken back from its own row. The feature that uses it then stops, and the rest of the keyboard keeps working.</string>
 
     <!-- Privacy › Google libraries: GoogleLibrariesSettings.kt. -->
     <string name="privacy_google_group_title">Google</string>

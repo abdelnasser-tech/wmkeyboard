@@ -2,6 +2,7 @@ package com.wasimaster.wmkeyboard.core.accessibility
 
 import android.accessibilityservice.AccessibilityService
 import android.content.Context
+import android.content.Intent
 import android.graphics.Rect
 import android.os.Build
 import android.view.accessibility.AccessibilityEvent
@@ -48,7 +49,15 @@ class SplitScreenHelperService : AccessibilityService() {
 
     override fun onServiceConnected() {
         super.onServiceConnected()
+        // Idle from the start: no events and no window list until a split
+        // launch is actively invoked.
+        AccessibilityReach.narrowNow(this)
         current = part
+    }
+
+    override fun onUnbind(intent: Intent?): Boolean {
+        if (current === part) current = null
+        return super.onUnbind(intent)
     }
 
     override fun onDestroy() {
@@ -105,10 +114,13 @@ class SplitScreenHelper internal constructor(private val host: AccessibilityServ
     suspend fun awaitWindowOf(packageName: String, timeoutMs: Long): Boolean {
         val deferred = CompletableDeferred<Unit>()
         waiting = packageName to deferred
+        // Events only for this one wait, then narrowed back to nothing.
+        AccessibilityReach.acquire(host)
         return try {
             withTimeoutOrNull(timeoutMs) { deferred.await() } != null
         } finally {
             if (waiting?.second === deferred) waiting = null
+            AccessibilityReach.release(host)
         }
     }
 
@@ -130,9 +142,12 @@ class SplitScreenHelper internal constructor(private val host: AccessibilityServ
      * half before starting the second app; false when it was not needed or
      * the system refused it, and the caller launches straight away.
      */
-    fun enterSplit(): Boolean {
-        if (inSplit()) return false
-        return runCatching { host.performGlobalAction(AccessibilityService.GLOBAL_ACTION_TOGGLE_SPLIT_SCREEN) }.getOrDefault(false)
+    fun enterSplit(): Boolean = AccessibilityReach.widened(host) {
+        if (inSplit()) {
+            false
+        } else {
+            runCatching { host.performGlobalAction(AccessibilityService.GLOBAL_ACTION_TOGGLE_SPLIT_SCREEN) }.getOrDefault(false)
+        }
     }
 
     /**
@@ -141,13 +156,31 @@ class SplitScreenHelper internal constructor(private val host: AccessibilityServ
      * stock builds; the second test covers skins that do not list it. A
      * dialog over its app overlaps it, so it never counts as a second half.
      */
-    fun inSplit(): Boolean {
-        val listed = runCatching { host.windows }.getOrNull() ?: return false
+    fun inSplit(): Boolean = AccessibilityReach.widened(host) { inSplitWidened() }
+
+    private fun inSplitWidened(): Boolean {
+        var listed = runCatching { host.windows }.getOrNull()
+        // Just widened, the platform may still be building the window list
+        // it was asked for; an empty list then is not proof split is down,
+        // and pressing the switch on that guess would close a live split.
+        var tries = 0
+        while (listed.isNullOrEmpty() && tries < WINDOW_TRIES) {
+            Thread.sleep(WINDOW_WAIT_MS)
+            listed = runCatching { host.windows }.getOrNull()
+            tries++
+        }
+        listed ?: return false
         if (listed.any { it.type == AccessibilityWindowInfo.TYPE_SPLIT_SCREEN_DIVIDER }) return true
         val apps = listed
             .filter { it.type == AccessibilityWindowInfo.TYPE_APPLICATION }
             .map { Rect().also(it::getBoundsInScreen) }
             .filterNot { it.isEmpty }
         return apps.any { a -> apps.any { b -> a !== b && !Rect.intersects(a, b) } }
+    }
+
+    private companion object {
+        /** Looks for the window list right after widening, as [ScreenReader] does. */
+        const val WINDOW_TRIES = 6
+        const val WINDOW_WAIT_MS = 50L
     }
 }

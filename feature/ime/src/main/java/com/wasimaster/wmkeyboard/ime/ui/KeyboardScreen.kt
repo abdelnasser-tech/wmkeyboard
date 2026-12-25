@@ -5758,6 +5758,7 @@ internal fun CachedTextLine(
     // times each slot's morph from its own animator, so the draw
     // reads that slot's total and pace, not the strip clock's longest.
     slot: Int = -1,
+    morphSlotWidthPx: Float = 0f,
 ) {
     val measurer = cache ?: LocalStripTextMeasurer.current ?: rememberTextMeasurer()
     // The composition's density, not the layout scope's: the cache compares
@@ -5899,26 +5900,29 @@ internal fun CachedTextLine(
             }
             .drawBehind {
                 val line = laidOut.value ?: return@drawBehind
+                val old = swap.leavingMorph ?: swap.leaving
+                val shownLine = swap.currentMorph ?: line
+                val plan = swap.plan
+                val morphing = morph && fade != null && old != null && plan != null && morphable(old, shownLine)
+                if (fade != null && !morphing && fade.morphDurationMs > StripWordFade.YANDEX_WORD_FADE_MS) {
+                    drawText(line, color = color)
+                    return@drawBehind
+                }
                 val shown = fade?.progress(swap.run, slot) ?: 1f
                 if (shown >= 1f) {
                     drawText(line, color = color)
                     return@drawBehind
                 }
-                val old = swap.leavingMorph ?: swap.leaving
-                val shownLine = swap.currentMorph ?: line
-                val plan = swap.plan
-                if (morph && fade != null && old != null && plan != null && morphable(old, shownLine)) {
+                if (morphing && fade != null && old != null && plan != null) {
                     with(SamsungMorph) {
-                        drawMorph(plan, old, shownLine, color, fade.elapsedMs(swap.run, slot), fade.morphDurationMsFor(swap.run, slot))
+                        drawMorph(
+                            plan, old, shownLine, color,
+                            fade.wallElapsedMs(swap.run, slot),
+                            fade.morphDurationMsFor(swap.run, slot),
+                            fade.animatorScaleFor(swap.run),
+                            morphSlotWidthPx,
+                        )
                     }
-                    return@drawBehind
-                }
-                // A Samsung-length clock with no morph to run (a slot past
-                // the first three, a squeezed or over-long word) swaps
-                // instantly, as Samsung binds those slots; it must not
-                // cross-fade for 300 ms and ghost old over new.
-                if (fade != null && fade.morphDurationMs > StripWordFade.YANDEX_WORD_FADE_MS) {
-                    drawText(line, color = color)
                     return@drawBehind
                 }
                 // The old word leaves about the middle it was centred on.
@@ -8125,6 +8129,7 @@ internal fun RowScope.LatinSuggestionChips(
                     // morphs, on its displayed form.
                     morph = samsungStrip && index < 3,
                     slot = index,
+                    morphSlotWidthPx = if (scrollable) 0f else with(density) { (slotTextWidth + textPadding * 2).toPx() },
                 )
             }
         }

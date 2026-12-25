@@ -28029,6 +28029,10 @@ open class WMKeyboardService : InputMethodService() {
      */
     private fun stripHeadForSpace(state: KeyboardUiState, typed: String, suggestions: List<String>?): String? {
         if (!state.settings.correction.spaceTakesTop || typed.isEmpty() || suggestions.isNullOrEmpty()) return null
+        // The head is only taken inside the commit's autocorrect branch, so
+        // with autocorrect off, or off for this language, there is no head
+        // for a space to take and none for the strip to mark.
+        if (!state.settings.correction.enabledFor(state.language.id)) return null
         if (!state.correctsWords || !state.allowsTypingIntelligence) return null
         if (state.composer.isTransliterating || state.composer.isConversion || state.layouts.ambiguousKeys) return null
         if (exactOfferVetoes(typed, suggestions)) return null
@@ -38675,10 +38679,16 @@ open class WMKeyboardService : InputMethodService() {
         return snippetMayTake(state, triggerText(state, typed) ?: return true)
     }
 
-    /** Whether a snippet might expand in place of [trigger], the word as the field shows it. */
+    /**
+     * Whether a snippet holds [trigger], the word as the field shows it, so a
+     * space will not correct it: an expanding trigger fires, and one that
+     * asks first, or was put back by a backspace, commits as typed (the
+     * commit's `triggerHeld`). Either way a correction marked or shown for
+     * the word promises a replacement the space will not make.
+     */
     private fun snippetMayTake(state: KeyboardUiState, trigger: String): Boolean {
         if (snippetStore.hasPrefixTriggers() && snippetStore.couldFinishPrefix(trigger)) return true
-        if (snippetStore.matchTrigger(trigger)?.let { !snippetStore.offers(it) } == true) return true
+        if (snippetStore.matchTrigger(trigger) != null) return true
         return snippetStore.hasAutoPatterns() && !snippetChipsBarred(state) &&
             (state.fieldKind == FieldKind.URI || patternGateOpen(trigger))
     }

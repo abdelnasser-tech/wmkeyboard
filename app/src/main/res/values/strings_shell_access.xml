@@ -2,7 +2,7 @@
 <!-- Privacy › Permissions › Shizuku or root (ShellFeatureRows.kt). Not in the Play build. -->
 <resources>
     <string name="shell_access_group_title">Shizuku or root</string>
-    <string name="shell_access_group_info">With Shizuku running, or root, the keyboard can grant itself what you would otherwise turn on screen by screen in system Settings. Every grant shows up there as usual and is taken back there. Nothing here runs until you turn it on.</string>
+    <string name="shell_access_group_info">With Shizuku running, or root, the keyboard can grant itself what you would otherwise turn on screen by screen in system Settings. Every grant shows up there as usual, and a granted row here takes it back: on the exact system screen where Android has one, and through Shizuku or root where it does not. Nothing here runs until you turn it on.</string>
     <string name="shell_access_enabled_title">Use Shizuku or root for keyboard features</string>
     <string name="shell_access_enabled_subtitle">One-tap grants below, and reading the chat for AI reply</string>
     <string name="shell_access_enabled_info">Lets the keyboard use Shizuku or root for the features below. With it, a permission that normally needs a visit to the system settings is granted with one tap, and AI reply can read the chat on the screen. Nothing is done with this access except what the rows below turn on.</string>
@@ -33,4 +33,11 @@
     <string name="shell_access_result_refused">Android refused: %1$s</string>
     <string name="shell_access_result_not_started">Shizuku or Sui allows the keyboard, but did not run the command. Restart the phone, or turn on Use root.</string>
     <string name="shell_access_result_no_access">Start Shizuku and allow the keyboard, or turn on root, first</string>
+    <string name="shell_access_tap_to_revoke_all">Tap to revoke every permission.</string>
+    <string name="shell_access_revoke_all_confirm_title">Revoke every permission?</string>
+    <string name="shell_access_revoke_all_confirm_body_in_app">Android will take back every permission in the list above and restart YWM Keyboard, including the keyboard itself, once it is safe to do so. The features that use them will stop until you grant them again.</string>
+    <string name="shell_access_sensitive_codes_confirm_title">Revoke codes Android hides?</string>
+    <string name="shell_access_sensitive_codes_confirm_body">Shizuku or root will reset the app op that lets the keyboard read one-time codes in notifications. Notification access itself stays as it is, and the code chip will stop seeing hidden codes.</string>
+    <string name="shell_access_secure_settings_confirm_title">Revoke write secure settings?</string>
+    <string name="shell_access_secure_settings_confirm_body">Shizuku or root will take this permission back. Features that change secure settings without a shell, such as the app launcher\'s freeform windows, will need Shizuku or root again.</string>
 </resources>

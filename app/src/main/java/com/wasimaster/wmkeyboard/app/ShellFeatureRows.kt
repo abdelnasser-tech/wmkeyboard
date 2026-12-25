@@ -1,5 +1,10 @@
 package com.wasimaster.wmkeyboard.app
 
+import android.content.ComponentName
+import android.content.Intent
+import android.os.Build
+import android.provider.Settings
+import androidx.core.net.toUri
 import com.wasimaster.wmkeyboard.core.ui.stringResource
 import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.core.util.AppToast as Toast
@@ -33,8 +38,9 @@ private const val SPELL_SERVICE = "com.wasimaster.wmkeyboard.spell.HarperSpellCh
 /**
  * Privacy › Permissions › Shizuku or root: what the keyboard can do with a
  * shell door open, behind one master switch, in the F-Droid and GitHub
- * builds only ([ShellFeatures.offered]). The grants land where Android shows
- * them, so each one is taken back the usual way in system Settings.
+ * builds only ([ShellFeatures.offered]). A granted row is taken back from
+ * the same row: on the exact system screen where Android has one, and
+ * through the shell where it does not (codes, write secure settings).
  */
 @Composable
 internal fun ShellFeaturesGroup(repository: SettingsRepository) {
@@ -46,6 +52,9 @@ internal fun ShellFeaturesGroup(repository: SettingsRepository) {
     var captures by remember { mutableStateOf(ShellFeatures.capturesScreenSetting(context)) }
     // Bumped after each grant, so the rows re-read what changed.
     var version by remember { mutableIntStateOf(0) }
+    var confirmingRevokeAll by remember { mutableStateOf(false) }
+    var confirmingCodes by remember { mutableStateOf(false) }
+    var confirmingSecureSettings by remember { mutableStateOf(false) }
     val settings by repository.settings.collectAsStateWithLifecycle(initialValue = null)
     val useRoot = settings?.launcher?.useRoot ?: false
     LaunchedEffect(useRoot) { ShellAccess.rootAllowed = useRoot }
@@ -106,18 +115,50 @@ internal fun ShellFeaturesGroup(repository: SettingsRepository) {
             }
         }
         item(visible = enabled) {
-            NavRow(R.string.shell_access_default_keyboard_title, stringResource(R.string.shell_access_default_keyboard_subtitle)) {
-                run { ShellGrants.makeDefaultKeyboard(context, IME_SERVICE) }
+            val isDefault = rememberGrantState({
+                val current = Settings.Secure.getString(
+                    it.contentResolver,
+                    Settings.Secure.DEFAULT_INPUT_METHOD,
+                )
+                ComponentName.unflattenFromString(current.orEmpty()) ==
+                    ComponentName(it.packageName, IME_SERVICE)
+            }, version)
+            NavRow(
+                R.string.shell_access_default_keyboard_title,
+                permissionActionSubtitle(
+                    R.string.shell_access_default_keyboard_subtitle,
+                    isDefault,
+                    R.string.privacy_permissions_tap_to_turn_off,
+                    R.string.privacy_permissions_tap_to_turn_on,
+                ),
+                value = statusText(isDefault),
+            ) {
+                if (isDefault) {
+                    runCatching {
+                        context.startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS))
+                    }
+                } else {
+                    run { ShellGrants.makeDefaultKeyboard(context, IME_SERVICE) }
+                }
             }
         }
         item(visible = enabled) {
-            val missing = remember(version) { ShellGrants.missingRuntimePermissions(context).size }
+            val missing = rememberResumedValue(version) {
+                ShellGrants.missingRuntimePermissions(it).size
+            }
             NavRow(
                 R.string.shell_access_grant_permissions_title,
-                stringResource(R.string.shell_access_grant_permissions_subtitle),
+                permissionActionSubtitle(
+                    R.string.shell_access_grant_permissions_subtitle,
+                    missing == 0,
+                    R.string.shell_access_tap_to_revoke_all,
+                ),
                 value = if (missing == 0) stringResource(R.string.privacy_permissions_status_granted) else missing.toString(),
             ) {
-                if (missing == 0) return@NavRow
+                if (missing == 0) {
+                    confirmingRevokeAll = true
+                    return@NavRow
+                }
                 if (!ready) {
                     report(null)
                     return@NavRow
@@ -140,23 +181,40 @@ internal fun ShellFeaturesGroup(repository: SettingsRepository) {
             }
         }
         item(visible = enabled) {
-            val granted = remember(version) { hasNotificationAccess(context) }
+            val granted = rememberGrantState(::hasNotificationAccess, version)
             NavRow(
                 R.string.shell_access_notification_access_title,
-                stringResource(R.string.shell_access_notification_access_subtitle),
+                permissionActionSubtitle(
+                    R.string.shell_access_notification_access_subtitle,
+                    granted,
+                    R.string.privacy_permissions_tap_to_turn_off,
+                ),
                 value = statusText(granted),
             ) {
-                if (!granted) run { ShellGrants.allowNotificationListener(context, LISTENER_SERVICE) }
+                if (granted) {
+                    SpecialAccess.NOTIFICATIONS.openTurnOffSettings(
+                        context,
+                        ComponentName(context.packageName, LISTENER_SERVICE),
+                    )
+                } else {
+                    run { ShellGrants.allowNotificationListener(context, LISTENER_SERVICE) }
+                }
             }
         }
         item(visible = enabled && android.os.Build.VERSION.SDK_INT >= 35, waitsOnSetting = android.os.Build.VERSION.SDK_INT >= 35) {
-            val granted = remember(version) { ShellGrants.readsSensitiveNotifications(context) }
+            val granted = rememberGrantState({ ShellGrants.readsSensitiveNotifications(it) }, version)
             NavRow(
                 R.string.shell_access_sensitive_codes_title,
-                stringResource(R.string.shell_access_sensitive_codes_subtitle),
+                permissionActionSubtitle(
+                    R.string.shell_access_sensitive_codes_subtitle,
+                    granted,
+                    R.string.privacy_permissions_tap_to_revoke,
+                ),
                 value = statusText(granted),
             ) {
-                if (!granted) {
+                if (granted) {
+                    confirmingCodes = true
+                } else {
                     run {
                         ShellGrants.allowSensitiveNotifications(context, LISTENER_SERVICE)
                             ?.also { if (it) NotificationOtpCapture.clearRedacted(context) }
@@ -165,13 +223,22 @@ internal fun ShellFeaturesGroup(repository: SettingsRepository) {
             }
         }
         item(visible = enabled) {
-            val granted = remember(version) { ScreenContextService.isEnabled(context) }
+            val granted = rememberGrantState({ ScreenContextService.isEnabled(it) }, version)
             NavRow(
                 R.string.shell_access_screen_content_title,
-                stringResource(R.string.shell_access_screen_content_subtitle),
+                permissionActionSubtitle(
+                    R.string.shell_access_screen_content_subtitle,
+                    granted,
+                    R.string.privacy_permissions_tap_to_turn_off,
+                ),
                 value = statusText(granted),
             ) {
-                if (!granted) {
+                if (granted) {
+                    SpecialAccess.SCREEN_CONTENT.openTurnOffSettings(
+                        context,
+                        AccessibilityEntries.activeComponent(context, ScreenContextService::class.java),
+                    )
+                } else {
                     // The single entry, when the user chose one, stands in for it.
                     val service = AccessibilityEntries.activeComponent(context, ScreenContextService::class.java)
                     run { ShellGrants.enableAccessibilityService(context, service.className) }
@@ -179,23 +246,41 @@ internal fun ShellFeaturesGroup(repository: SettingsRepository) {
             }
         }
         item(visible = enabled) {
-            val granted = remember(version) { ShellGrants.canWriteSecureSettings(context) }
+            val granted = rememberGrantState({ ShellGrants.canWriteSecureSettings(it) }, version)
             NavRow(
                 R.string.shell_access_secure_settings_title,
-                stringResource(R.string.shell_access_secure_settings_subtitle),
+                permissionActionSubtitle(
+                    R.string.shell_access_secure_settings_subtitle,
+                    granted,
+                    R.string.privacy_permissions_tap_to_revoke,
+                ),
                 value = statusText(granted),
             ) {
-                if (!granted) run { ShellGrants.grantWriteSecureSettings(context) }
+                if (granted) {
+                    confirmingSecureSettings = true
+                } else {
+                    run { ShellGrants.grantWriteSecureSettings(context) }
+                }
             }
         }
         item(visible = enabled) {
-            val chosen = remember(version) { ShellGrants.isSpellChecker(context, SPELL_SERVICE) }
+            val chosen = rememberGrantState({ ShellGrants.isSpellChecker(it, SPELL_SERVICE) }, version)
             NavRow(
                 R.string.shell_access_spell_checker_title,
-                stringResource(R.string.shell_access_spell_checker_subtitle),
+                permissionActionSubtitle(
+                    R.string.shell_access_spell_checker_subtitle,
+                    chosen,
+                    R.string.privacy_permissions_tap_to_turn_off,
+                ),
                 value = statusText(chosen),
             ) {
-                if (!chosen) run { ShellGrants.useSpellChecker(context, SPELL_SERVICE) }
+                if (chosen) {
+                    // Android's Spell checker screen, where another checker
+                    // is picked or spell checking is turned off.
+                    openSpellCheckerSettings(context)
+                } else {
+                    run { ShellGrants.useSpellChecker(context, SPELL_SERVICE) }
+                }
             }
         }
         item(visible = enabled) {
@@ -222,6 +307,76 @@ internal fun ShellFeaturesGroup(repository: SettingsRepository) {
                 ShellFeatures.setCapturesScreen(context, it)
             }
         }
+    }
+
+    if (confirmingRevokeAll) {
+        val inApp = runtimeRevokeRoute(Build.VERSION.SDK_INT) == RuntimeRevokeRoute.IN_APP
+        RevokeConfirmDialog(
+            title = stringResource(R.string.shell_access_revoke_all_confirm_title),
+            body = stringResource(
+                if (inApp) {
+                    R.string.shell_access_revoke_all_confirm_body_in_app
+                } else {
+                    R.string.privacy_permissions_revoke_confirm_body_system
+                },
+            ),
+            confirmLabel = stringResource(
+                if (inApp) {
+                    R.string.privacy_permissions_revoke_action
+                } else {
+                    R.string.privacy_permissions_open_settings_action
+                },
+            ),
+            onDismiss = { confirmingRevokeAll = false },
+            onConfirm = {
+                confirmingRevokeAll = false
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    val held = ShellGrants.grantedRuntimePermissions(context)
+                    val queued = held.isNotEmpty() && runCatching {
+                        context.revokeSelfPermissionsOnKill(held)
+                    }.isSuccess
+                    if (queued) {
+                        version++
+                        Toast.makeText(
+                            context,
+                            R.string.privacy_permissions_revoke_pending,
+                            Toast.LENGTH_LONG,
+                        ).show()
+                    }
+                } else {
+                    runCatching {
+                        context.startActivity(
+                            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+                                .setData("package:${context.packageName}".toUri()),
+                        )
+                    }
+                }
+            },
+        )
+    }
+    if (confirmingCodes) {
+        RevokeConfirmDialog(
+            title = stringResource(R.string.shell_access_sensitive_codes_confirm_title),
+            body = stringResource(R.string.shell_access_sensitive_codes_confirm_body),
+            confirmLabel = stringResource(R.string.privacy_permissions_revoke_action),
+            onDismiss = { confirmingCodes = false },
+            onConfirm = {
+                confirmingCodes = false
+                run { ShellGrants.disallowSensitiveNotifications(context, LISTENER_SERVICE) }
+            },
+        )
+    }
+    if (confirmingSecureSettings) {
+        RevokeConfirmDialog(
+            title = stringResource(R.string.shell_access_secure_settings_confirm_title),
+            body = stringResource(R.string.shell_access_secure_settings_confirm_body),
+            confirmLabel = stringResource(R.string.privacy_permissions_revoke_action),
+            onDismiss = { confirmingSecureSettings = false },
+            onConfirm = {
+                confirmingSecureSettings = false
+                run { ShellGrants.revokeWriteSecureSettings(context) }
+            },
+        )
     }
 }
 

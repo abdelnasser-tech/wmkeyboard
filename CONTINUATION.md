@@ -1,6 +1,6 @@
 # YWM Keyboard: continuation, the whole truth
 
-Last updated: 2026-12-25, shipping 0.6.9.16. Update this file after EVERY
+Last updated: 2026-12-25, shipping 0.6.9.17. Update this file after EVERY
 build, delivery, user correction, and device verdict. If this file and
 reality disagree, reality wins and this file gets fixed in the same commit.
 Never record passwords, tokens, private keys, or keystore contents here or
@@ -427,3 +427,21 @@ need migrations instead. Say so on every delivery where it applies.
   with device proof. Permissions Granted refresh ON_START+ON_RESUME.
   Word of day off Yandex migration. Deferred: revoke grants UI,
   Samsung follow-ups. Device test: enable service, finger touch normal.
+
+- 2026-12-25: 0.6.9.17 Samsung 120Hz exact, audited Honeyboard
+  5.9.50.57 top to bottom. Verified: high-refresh flag is
+  refreshRate >= 120 only, 90Hz never gates; gate boolean flipped by
+  Choreographer callback per animator update, no cadence measurement,
+  no 14ms catch-up (removed, was non-Samsung); slow typing at 120
+  draws every other vsync 60 steps/s, fast typing every vsync,
+  values advance every 8.33ms; durations ms only 300/150, slide
+  total-50 delay 50, interpolators sampled per callback; plain
+  invalidate whole candidate view, measure at setup not per frame.
+  Step-zero stamp, plain slots unsubscribed, allocations cached,
+  container pivot slot-left, indelibles both passes, animator scale
+  truncation. Revoke grants UI, accessibility idle narrowing with
+  touch kill-switch preserved, autocorrect marking fixes, Yandex
+  Light grey circles. Unproven: device frame capture, adaptive
+  refresh values, final-frame hold (YWM forces landing, deviation).
+  Device test: 120 slow/fast morph video, finger touch service on,
+  revoke a grant, wjat/forgog, Uyi pill.

@@ -28,7 +28,10 @@ private val YandexLight = ThemeSpec(
     popupBackground = 0xFFD6DBE0,
     popupText = 0xFF000000,
     toolbarIcon = 0xFF000000,
-    toolCircleBackground = 0xFFDFE1E3,
+    // Bare strip/tool icons, no grey circle: the resting tool fill is
+    // the board colour, as the dark half already has it (black on
+    // black). The active fill below still marks a lit tool.
+    toolCircleBackground = 0xFFEEEDF4,
     toolCircleActiveBackground = 0xFFC4C6C9,
     chipBackground = 0xFFDFE1E3,
     suggestionText = 0xB3000000,

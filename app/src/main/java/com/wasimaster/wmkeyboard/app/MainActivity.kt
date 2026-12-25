@@ -4953,31 +4953,26 @@ internal fun InfoDialog(
  * grant.
  */
 @Composable
-internal fun rememberGrantState(check: (Context) -> Boolean): Boolean {
+internal fun rememberGrantState(check: (Context) -> Boolean, refreshKey: Any? = null): Boolean =
+    rememberResumedValue(refreshKey, check)
+
+@Composable
+internal fun <T> rememberResumedValue(refreshKey: Any? = null, read: (Context) -> T): T {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
-    // The latest check, not the one captured when the observer was added:
-    // rows pass lambdas, and a stale capture re-reads the wrong grant.
-    val currentCheck by rememberUpdatedState(check)
-    var granted by remember { mutableStateOf(check(context)) }
-    DisposableEffect(lifecycleOwner) {
+    val currentRead by rememberUpdatedState(read)
+    var value by remember(refreshKey) { mutableStateOf(read(context)) }
+    DisposableEffect(lifecycleOwner, refreshKey) {
         val observer = LifecycleEventObserver { _, event ->
-            // ON_START as well as ON_RESUME: returning from a system
-            // Settings screen in multi-window, or to a settings screen that
-            // stayed composed behind it, does not always pass through a
-            // fresh ON_RESUME for this owner, and a grant turned off there
-            // kept reading Granted. Re-reading on both is idempotent.
             if (event == Lifecycle.Event.ON_START || event == Lifecycle.Event.ON_RESUME) {
-                granted = currentCheck(context)
+                value = currentRead(context)
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
-        // And once now, in case the return already happened before this
-        // row composed (a lazy list bringing it back into view).
-        granted = currentCheck(context)
+        value = currentRead(context)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
-    return granted
+    return value
 }
 
 /**

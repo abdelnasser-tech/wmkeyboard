@@ -139,14 +139,22 @@ object ShellGrants {
      * by [PackageInfo.requestedPermissions]. Background location is left out:
      * nothing in the keyboard reads location in the background.
      */
-    fun missingRuntimePermissions(context: Context): List<String> {
+    fun missingRuntimePermissions(context: Context): List<String> =
+        runtimePermissions(context, granted = false)
+
+    /** The same set, held now: what "Revoke every permission" gives back. */
+    fun grantedRuntimePermissions(context: Context): List<String> =
+        runtimePermissions(context, granted = true)
+
+    private fun runtimePermissions(context: Context, granted: Boolean): List<String> {
         val pm = context.packageManager
         val info = runCatching {
             pm.getPackageInfo(context.packageName, PackageManager.GET_PERMISSIONS)
         }.getOrNull() ?: return emptyList()
         return info.requestedPermissions.orEmpty().filter { name ->
             name != Manifest.permission.ACCESS_BACKGROUND_LOCATION &&
-                ContextCompat.checkSelfPermission(context, name) != PackageManager.PERMISSION_GRANTED &&
+                (ContextCompat.checkSelfPermission(context, name) ==
+                    PackageManager.PERMISSION_GRANTED) == granted &&
                 runCatching { pm.getPermissionInfo(name, 0).isDangerous() }.getOrDefault(false)
         }
     }
@@ -188,6 +196,18 @@ object ShellGrants {
     suspend fun grantWriteSecureSettings(context: Context): Boolean? =
         grant(context, pmGrant(context, Manifest.permission.WRITE_SECURE_SETTINGS))
             ?.let { it && canWriteSecureSettings(context) }
+
+    /**
+     * Takes WRITE_SECURE_SETTINGS back. No system Settings screen has a
+     * switch for it, so the shell that granted it is the only reverse route.
+     * Read back, for the same reason the grant is.
+     */
+    suspend fun revokeWriteSecureSettings(context: Context): Boolean? =
+        grant(context, revokeWriteSecureSettingsCommand(context.packageName, currentUser()))
+            ?.let { it && !canWriteSecureSettings(context) }
+
+    internal fun revokeWriteSecureSettingsCommand(packageName: String, user: Int): String =
+        "pm revoke --user $user $packageName ${Manifest.permission.WRITE_SECURE_SETTINGS}"
 
     /** Notification access for [listenerService]: one-time codes and media controls. */
     suspend fun allowNotificationListener(context: Context, listenerService: String): Boolean? {
@@ -239,6 +259,56 @@ object ShellGrants {
             "cmd appops set --user ${currentUser()} ${context.packageName} RECEIVE_SENSITIVE_NOTIFICATIONS allow && " +
                 "{ cmd notification disallow_listener $component; cmd notification allow_listener $component; }",
         )?.let { it && readsSensitiveNotifications(context) }
+    }
+
+    /**
+     * Takes the sensitive-notifications app op back to its default, then
+     * rebinds [listenerService] if it is on, so the listener stops being
+     * trusted from its next notification. No system Settings screen has a
+     * switch for this op, so the shell that allowed it is the reverse route.
+     * A listener that is off stays off: revoking codes must not grant
+     * notification access as a side effect. Read back as well.
+     */
+    suspend fun disallowSensitiveNotifications(context: Context, listenerService: String): Boolean? {
+        if (Build.VERSION.SDK_INT < 35) return true
+        val component = ComponentName(context.packageName, listenerService).flattenToString()
+        return grant(
+            context,
+            disallowSensitiveNotificationsCommand(
+                context.packageName,
+                currentUser(),
+                component,
+                rebind = listenerEnabled(context, component),
+            ),
+        )?.let { it && !readsSensitiveNotifications(context) }
+    }
+
+    internal fun disallowSensitiveNotificationsCommand(
+        packageName: String,
+        user: Int,
+        component: String,
+        rebind: Boolean,
+    ): String {
+        val reset = "cmd appops set --user $user $packageName " +
+            "RECEIVE_SENSITIVE_NOTIFICATIONS default"
+        return if (rebind) {
+            "$reset && { cmd notification disallow_listener $component; " +
+                "cmd notification allow_listener $component; }"
+        } else {
+            reset
+        }
+    }
+
+    private fun listenerEnabled(context: Context, component: String): Boolean {
+        val raw = runCatching {
+            android.provider.Settings.Secure.getString(
+                context.contentResolver,
+                "enabled_notification_listeners",
+            )
+        }.getOrNull().orEmpty()
+        return raw.split(':').any {
+            ComponentName.unflattenFromString(it) == ComponentName.unflattenFromString(component)
+        }
     }
 
     /**

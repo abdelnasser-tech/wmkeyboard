@@ -18,6 +18,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import com.wasimaster.wmkeyboard.common.R
 
+/** Hidden/SystemApi in Settings.java; the accessibility list below is the fallback. */
+private const val ACTION_ACCESSIBILITY_DETAILS_SETTINGS =
+    "android.settings.ACCESSIBILITY_DETAILS_SETTINGS"
+
 /**
  * The grants Android does not hand out through a permission dialog:
  * notification access, usage access, the accessibility service, installing
@@ -202,7 +206,15 @@ enum class SpecialAccess {
             Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS),
         )
         USAGE -> listOf(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
-        ACCESSIBILITY, SCREEN_CONTENT, SPLIT_SCREEN, SYSTEM_BUTTONS, TOUCH_MOUSE -> listOf(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+        // The exact service's page first, where the device has it; the
+        // accessibility list, where the same switch lives, as fallback.
+        ACCESSIBILITY, SCREEN_CONTENT, SPLIT_SCREEN, SYSTEM_BUTTONS, TOUCH_MOUSE -> listOfNotNull(
+            component?.let {
+                Intent(ACTION_ACCESSIBILITY_DETAILS_SETTINGS)
+                    .putExtra(Intent.EXTRA_COMPONENT_NAME, it)
+            },
+            Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS),
+        )
         // The per-app "install unknown apps" page arrived with API 26. Below
         // that the setting is one global switch with no page to send anyone
         // to, so the list is empty and the system installer asks for itself.
@@ -265,11 +277,20 @@ internal fun SpecialAccess.openSettings(context: Context, component: ComponentNa
 }
 
 /**
+ * Turn-off route for a grant already held: the same exact system screen,
+ * with no grant disclosure in front of it. The system switch is the confirm.
+ */
+fun SpecialAccess.openTurnOffSettings(context: Context, component: ComponentName? = null): Boolean =
+    intents(component, context.packageName).any { intent ->
+        runCatching { context.startActivity(intent) }.isSuccess
+    }
+
+/**
  * Settings-app entry point: returns a lambda that shows the disclosure and, if
  * the user continues, opens the system screen holding the switch.
  */
 @Composable
-fun rememberDisclosedSpecialAccess(access: SpecialAccess): () -> Unit {
+fun rememberDisclosedSpecialAccess(access: SpecialAccess, component: ComponentName? = null): () -> Unit {
     val context = LocalContext.current
     var showing by remember { mutableStateOf(false) }
     if (showing) {
@@ -279,7 +300,7 @@ fun rememberDisclosedSpecialAccess(access: SpecialAccess): () -> Unit {
             continueLabelRes = R.string.common_open_system_settings,
             onContinue = {
                 showing = false
-                access.openSettings(context)
+                access.openSettings(context, component)
             },
             onDismiss = { showing = false },
         )

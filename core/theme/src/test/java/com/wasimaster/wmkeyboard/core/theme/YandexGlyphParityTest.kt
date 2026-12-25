@@ -35,6 +35,9 @@ class YandexGlyphParityTest {
             // Four letter rows plus the number row: the total board height
             // the strip offset was measured against.
             assertEquals("${half.id} board rows total", 386, 4 * half.keyHeightDp!! + half.numberRowHeightDp!!)
+            // No grey circle behind strip/tool icons on either half:
+            // the resting tool fill is the board colour itself.
+            assertEquals("${half.id} tool circle is board", half.boardBackground, half.toolCircleBackground)
         }
     }
 }

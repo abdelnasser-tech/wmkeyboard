@@ -116,6 +116,52 @@ class SamsungMorphTest {
         assertEquals(150, SamsungMorph.baseMs(1f, deviceTotalMs = 150))
         assertEquals(150, SamsungMorph.baseMs(0.5f, deviceTotalMs = 150))
         assertEquals(150, SamsungMorph.baseMs(2f, deviceTotalMs = 150))
+        // Between the ends the speed setting truncates inside the
+        // class total, and interrupting a sped run lands on the
+        // absolute 150 floor, never half of the sped total.
+        assertEquals(200, SamsungMorph.baseMs(1.5f))
+        assertEquals(150, SamsungMorph.baseMs(1.99f))
+        assertEquals(150, SamsungMorph.totalMs(200, interruptedEarly = true))
+        assertEquals(200, SamsungMorph.totalMs(200, interruptedEarly = false))
+    }
+
+    @Test
+    fun `animator scale truncates each part, not the whole timeline`() {
+        // Platform animators truncate delay and duration separately:
+        // a 157 ms step after a 47 ms delay at scale 0.5 runs 78 ms
+        // from 23, ending at 101 wall ms, not a proportional 102.
+        assertEquals(78f, SamsungMorph.scaledMs(157f, 0.5f), DELTA)
+        assertEquals(23f, SamsungMorph.scaledMs(47f, 0.5f), DELTA)
+        assertEquals(1f, SamsungMorph.subScaled(101f, 47f, 157f, 0.5f), DELTA)
+        assertTrue(SamsungMorph.subScaled(100f, 47f, 157f, 0.5f) < 1f)
+        // The slide at the fast total: delay 50 and duration 100
+        // truncate to 25 and 50 at scale 0.5, landing at 75.
+        assertEquals(0f, SamsungMorph.slideFraction(25f, 150f, singleSegment = false, animatorScale = 0.5f), DELTA)
+        assertEquals(1f, SamsungMorph.slideFraction(75f, 150f, singleSegment = false, animatorScale = 0.5f), DELTA)
+        // Scale 0 truncates every part to nothing: the first frame
+        // is the landed frame.
+        assertEquals(1f, SamsungMorph.slideFraction(0f, 300f, singleSegment = false, animatorScale = 0f), DELTA)
+        assertEquals(1f, SamsungMorph.fadeScaleFraction(0f, 47f, 157f, animatorScale = 0f), DELTA)
+    }
+
+    @Test
+    fun `wall timeline is the latest truncated child end`() {
+        // The 483 cascade: last child delayed 418, runs 65. At scale
+        // 0.5 that is 209 + 32 = 241, not the rounded 242; at 1.5 it
+        // is 627 + 97 = 724; at scale 1 it is the timeline itself.
+        assertEquals(483, SamsungMorph.wallTimelineMs("xabc", "yyyyyyyyyyyyabc", 300, 1f))
+        assertEquals(241, SamsungMorph.wallTimelineMs("xabc", "yyyyyyyyyyyyabc", 300, 0.5f))
+        assertEquals(724, SamsungMorph.wallTimelineMs("xabc", "yyyyyyyyyyyyabc", 300, 1.5f))
+        // An ordinary morph is its slide: 25 + 125 at scale 0.5.
+        assertEquals(150, SamsungMorph.wallTimelineMs("hello", "hallo", 300, 0.5f))
+        assertEquals(75, SamsungMorph.wallTimelineMs("hello", "hallo", 150, 0.5f))
+        // A fallback cascade and its container both end at the
+        // extended total, truncated as single durations where the
+        // container is concerned: 400 at scale 0.5 is 200.
+        assertEquals(400, SamsungMorph.wallTimelineMs("", "wordy", 300, 1f))
+        assertEquals(200, SamsungMorph.wallTimelineMs("🏆", "wordy", 300, 0.5f))
+        // Scale 0 ends at once; the strip floors the clock itself.
+        assertEquals(0, SamsungMorph.wallTimelineMs("hello", "hallo", 300, 0f))
     }
 
     @Test
@@ -315,6 +361,74 @@ class SamsungMorphTest {
         // stale plan's indices no longer describe the new layout.
         assertFalse(SamsungMorph.planMatches(plan, "internat…ly", "inter…lly"))
         assertFalse(SamsungMorph.planMatches(plan, "inter…ly", "internat…lly"))
+    }
+
+    @Test
+    fun `the fallback container pivots from the slot left edge, not the word centre`() {
+        // A 100px word centred in a 300px slot: Samsung's container
+        // scale pivots at half the word width from the view's left
+        // edge, which is 50px left of the word's own left edge in
+        // the word-sized draw scope, so at the 0.7 start the word
+        // centre sits 30px left of centre and slides back as the
+        // scale lands. A word-centre pivot would give 50 here.
+        assertEquals(
+            -50f,
+            SamsungMorph.containerPivotX(
+                slotWidthPx = 300f, scopeWidthPx = 100f,
+                wordWidthPx = 100f, wordLeftPx = 0f,
+            ),
+            DELTA,
+        )
+        // A word filling its slot pivots at its centre either way.
+        assertEquals(
+            150f,
+            SamsungMorph.containerPivotX(
+                slotWidthPx = 300f, scopeWidthPx = 300f,
+                wordWidthPx = 300f, wordLeftPx = 0f,
+            ),
+            DELTA,
+        )
+        // An ellipsized displayed form narrower than its scope:
+        // the scope is centred in the slot (40px in) and the word
+        // in the scope, so Samsung's pivot, bounds/2 from the
+        // slot's left edge, lands at 100 - 40 = 60 in scope
+        // coordinates, left of the word centre at 110.
+        assertEquals(
+            60f,
+            SamsungMorph.containerPivotX(
+                slotWidthPx = 300f, scopeWidthPx = 220f,
+                wordWidthPx = 200f, wordLeftPx = 10f,
+            ),
+            DELTA,
+        )
+        // A slot exactly the scope's width (zero chip padding)
+        // still pivots from its left edge: bounds/2, not the
+        // narrower word's centre at 110.
+        assertEquals(
+            100f,
+            SamsungMorph.containerPivotX(
+                slotWidthPx = 220f, scopeWidthPx = 220f,
+                wordWidthPx = 200f, wordLeftPx = 10f,
+            ),
+            DELTA,
+        )
+        // Unknown slot width keeps the word centre, never a guess.
+        assertEquals(
+            50f,
+            SamsungMorph.containerPivotX(
+                slotWidthPx = 0f, scopeWidthPx = 100f,
+                wordWidthPx = 100f, wordLeftPx = 0f,
+            ),
+            DELTA,
+        )
+        assertEquals(
+            50f,
+            SamsungMorph.containerPivotX(
+                slotWidthPx = Float.NaN, scopeWidthPx = 100f,
+                wordWidthPx = 100f, wordLeftPx = 0f,
+            ),
+            DELTA,
+        )
     }
 
     @Test

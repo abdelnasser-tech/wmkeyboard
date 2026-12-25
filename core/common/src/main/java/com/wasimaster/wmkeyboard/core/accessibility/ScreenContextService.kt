@@ -1,8 +1,8 @@
 package com.wasimaster.wmkeyboard.core.accessibility
 
 import android.accessibilityservice.AccessibilityService
-import android.accessibilityservice.AccessibilityServiceInfo
 import android.content.Context
+import android.content.Intent
 import android.graphics.Rect
 import android.graphics.RectF
 import android.os.Build
@@ -53,7 +53,15 @@ class ScreenContextService : AccessibilityService() {
 
     override fun onServiceConnected() {
         super.onServiceConnected()
+        // Idle from the start, whatever the XML declared: no events and no
+        // window list until a read is actively invoked.
+        AccessibilityReach.narrowNow(this)
         current = part
+    }
+
+    override fun onUnbind(intent: Intent?): Boolean {
+        if (current === part) current = null
+        return super.onUnbind(intent)
     }
 
     override fun onDestroy() {
@@ -139,44 +147,12 @@ class ScreenContextService : AccessibilityService() {
 class ScreenReader internal constructor(private val host: AccessibilityService) {
 
     /**
-     * Whether this reader narrows its host between reads (#1462). Only the
-     * separate [ScreenContextService]: the combined service's other parts
-     * (the split screen wait) need its events and window list all the time.
+     * [block] with the host widened for exactly this read; see
+     * [AccessibilityReach]. This holds for the combined service too: its
+     * other parts widen the same host for their own invocations, and none
+     * of them needs events or the window list while idle.
      */
-    private val narrows: Boolean get() = host is ScreenContextService
-
-    private val reachLock = Any()
-
-    /** Reads in flight; the host is widened while this is above zero. */
-    private var reads = 0
-
-    /**
-     * [block] with the host listening to window changes and keeping the
-     * interactive window list, narrowed back to nothing once the last read
-     * in flight is done. Chromium browsers (Brave in #1462) size their own
-     * accessibility work to what the enabled services listen to, so a
-     * service that listened all day kept every tab's engine running for a
-     * button pressed now and then.
-     */
-    private fun <T> widened(block: () -> T): T {
-        if (!narrows) return block()
-        synchronized(reachLock) { if (reads++ == 0) setReach(wide = true) }
-        try {
-            return block()
-        } finally {
-            synchronized(reachLock) { if (--reads == 0) setReach(wide = false) }
-        }
-    }
-
-    private fun setReach(wide: Boolean) {
-        runCatching {
-            val info = host.serviceInfo ?: return
-            val interactive = AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS
-            info.eventTypes = if (wide) AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED else 0
-            info.flags = if (wide) info.flags or interactive else info.flags and interactive.inv()
-            host.serviceInfo = info
-        }
-    }
+    private fun <T> widened(block: () -> T): T = AccessibilityReach.widened(host, block)
 
     /**
      * The app in front, as its package and its visible text in reading order,
@@ -227,8 +203,8 @@ class ScreenReader internal constructor(private val host: AccessibilityService) 
     private fun appRoot(): AccessibilityNodeInfo? {
         repeat(ScreenContextService.ROOT_TRIES) { attempt ->
             findAppRoot()?.let { return it }
-            // Only a reader that just widened itself waits for the window list.
-            if (!narrows || attempt == ScreenContextService.ROOT_TRIES - 1) return null
+            // A reader that just widened itself waits for the window list.
+            if (attempt == ScreenContextService.ROOT_TRIES - 1) return null
             Thread.sleep(ScreenContextService.ROOT_WAIT_MS)
         }
         return null
@@ -283,7 +259,7 @@ class ScreenReader internal constructor(private val host: AccessibilityService) 
         repeat(ScreenContextService.ROOT_TRIES) { attempt ->
             val found = runCatching { host.windows }.getOrNull().orEmpty()
                 .filter { it.type == AccessibilityWindowInfo.TYPE_APPLICATION }
-            if (found.isNotEmpty() || !narrows || attempt == ScreenContextService.ROOT_TRIES - 1) return found
+            if (found.isNotEmpty() || attempt == ScreenContextService.ROOT_TRIES - 1) return found
             Thread.sleep(ScreenContextService.ROOT_WAIT_MS)
         }
         return emptyList()

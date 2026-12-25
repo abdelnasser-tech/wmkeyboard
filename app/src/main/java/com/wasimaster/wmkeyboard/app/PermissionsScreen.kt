@@ -3,6 +3,7 @@ package com.wasimaster.wmkeyboard.app
 import com.wasimaster.wmkeyboard.core.netlog.OfflineBuild
 import com.wasimaster.wmkeyboard.core.clock.ClockEngine
 import com.wasimaster.wmkeyboard.core.clock.ClockNotifications
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -13,8 +14,10 @@ import com.wasimaster.wmkeyboard.core.util.AppToast as Toast
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -26,16 +29,22 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import com.wasimaster.wmkeyboard.R
+import com.wasimaster.wmkeyboard.common.R as CommonR
 import com.wasimaster.wmkeyboard.app.updates.UpdateChannel
 import com.wasimaster.wmkeyboard.core.accessibility.AccessibilityEntries
 import com.wasimaster.wmkeyboard.core.accessibility.KeyboardPassthrough
 import com.wasimaster.wmkeyboard.core.accessibility.ScreenContextService
 import com.wasimaster.wmkeyboard.core.accessibility.SystemButtonsService
 import com.wasimaster.wmkeyboard.core.accessibility.SplitScreenHelperService
+import com.wasimaster.wmkeyboard.core.accessibility.TouchMouseService
+import com.wasimaster.wmkeyboard.core.accessibility.TouchPassthroughService
 import com.wasimaster.wmkeyboard.ime.AppLaunchModes
 import com.wasimaster.wmkeyboard.core.location.LocationAccess
 import com.wasimaster.wmkeyboard.core.media.hasNotificationAccess
 import com.wasimaster.wmkeyboard.core.settings.SettingsRepository
+
+private const val NOTIFICATION_LISTENER_SERVICE =
+    "com.wasimaster.wmkeyboard.core.media.MediaNotificationListener"
 
 /**
  * Privacy → Permissions: every permission the app can hold, in one place.
@@ -143,11 +152,13 @@ internal fun PermissionsSettings(repository: SettingsRepository) {
 
     SettingsGroup(stringResource(R.string.privacy_permissions_special_group_title)) {
         item {
+            val context = LocalContext.current
             SpecialAccessRow(
                 R.string.privacy_permissions_notifications_title,
                 R.string.privacy_permissions_notifications_subtitle,
                 SpecialAccess.NOTIFICATIONS,
                 ::hasNotificationAccess,
+                component = ComponentName(context.packageName, NOTIFICATION_LISTENER_SERVICE),
             )
         }
         item(level = SettingLevel.STANDARD) {
@@ -223,19 +234,23 @@ internal fun PermissionsSettings(repository: SettingsRepository) {
             }
         }
         item(visible = ChannelFeatures.GESTURE_PASSTHROUGH, level = SettingLevel.STANDARD, waitsOnSetting = false) {
+            val context = LocalContext.current
             SpecialAccessRow(
                 R.string.privacy_permissions_accessibility_title,
                 R.string.privacy_permissions_accessibility_subtitle,
                 SpecialAccess.ACCESSIBILITY,
                 KeyboardPassthrough::isServiceEnabled,
+                component = AccessibilityEntries.activeComponent(context, TouchPassthroughService::class.java),
             )
         }
         item(visible = ChannelFeatures.SCREEN_CONTEXT, level = SettingLevel.STANDARD, waitsOnSetting = false) {
+            val context = LocalContext.current
             SpecialAccessRow(
                 R.string.privacy_permissions_screen_content_title,
                 R.string.privacy_permissions_screen_content_subtitle,
                 SpecialAccess.SCREEN_CONTENT,
                 { ScreenContextService.isEnabled(it) },
+                component = AccessibilityEntries.activeComponent(context, ScreenContextService::class.java),
             )
         }
         item(
@@ -243,27 +258,33 @@ internal fun PermissionsSettings(repository: SettingsRepository) {
             level = SettingLevel.ADVANCED,
             waitsOnSetting = false,
         ) {
+            val context = LocalContext.current
             SpecialAccessRow(
                 R.string.privacy_permissions_split_screen_title,
                 R.string.privacy_permissions_split_screen_subtitle,
                 SpecialAccess.SPLIT_SCREEN,
                 { SplitScreenHelperService.isEnabled(it) },
+                component = AccessibilityEntries.activeComponent(context, SplitScreenHelperService::class.java),
             )
         }
         item(visible = ChannelFeatures.SYSTEM_BUTTONS, level = SettingLevel.ADVANCED, waitsOnSetting = false) {
+            val context = LocalContext.current
             SpecialAccessRow(
                 R.string.privacy_permissions_system_buttons_title,
                 R.string.privacy_permissions_system_buttons_subtitle,
                 SpecialAccess.SYSTEM_BUTTONS,
                 { SystemButtonsService.isEnabled(it) },
+                component = AccessibilityEntries.activeComponent(context, SystemButtonsService::class.java),
             )
         }
         item(visible = ChannelFeatures.TOUCH_MOUSE, level = SettingLevel.ADVANCED, waitsOnSetting = false) {
+            val context = LocalContext.current
             SpecialAccessRow(
                 R.string.privacy_permissions_touch_mouse_title,
                 R.string.privacy_permissions_touch_mouse_subtitle,
                 SpecialAccess.TOUCH_MOUSE,
-                { com.wasimaster.wmkeyboard.core.accessibility.TouchMouseService.isEnabled(it) },
+                { TouchMouseService.isEnabled(it) },
+                component = AccessibilityEntries.activeComponent(context, TouchMouseService::class.java),
             )
         }
         // The floating button's ringer action (#1326): silent needs it.
@@ -344,10 +365,11 @@ private fun appDetailsIntent(context: Context) =
         .setData("package:${context.packageName}".toUri())
 
 /**
- * One runtime permission: state on the right, the feature it unlocks
- * underneath. Not granted leads into the disclosure-then-request flow; granted
- * leads to the app's system settings page, the only place a grant can be
- * taken back.
+ * One runtime permission: state on the right, the feature it unlocks and
+ * what a tap does underneath. Not granted leads into the
+ * disclosure-then-request flow; granted asks first, then revokes in the app
+ * where Android allows it (API 33+) or opens the app's system settings page
+ * where it does not.
  */
 @Composable
 private fun RuntimePermissionRow(
@@ -366,23 +388,84 @@ private fun RuntimePermissionRow(
         // Nothing to flip: the features watch the permission itself, and the
         // row re-reads it on resume.
     }
+    var confirming by remember { mutableStateOf(false) }
+    var revoking by remember { mutableStateOf(false) }
     NavRow(
         title,
-        stringResource(subtitle),
-        value = statusLabel(granted),
-    ) {
-        if (granted) {
-            runCatching { context.startActivity(appDetailsIntent(context)) }
+        permissionActionSubtitle(subtitle, granted, R.string.privacy_permissions_tap_to_revoke),
+        value = if (revoking) {
+            stringResource(R.string.privacy_permissions_status_revoking)
         } else {
-            request()
+            statusLabel(granted)
+        },
+    ) {
+        when {
+            revoking -> Unit
+            granted -> confirming = true
+            else -> request()
         }
+    }
+    if (confirming) {
+        val inApp = runtimeRevokeRoute(Build.VERSION.SDK_INT) == RuntimeRevokeRoute.IN_APP
+        RevokeConfirmDialog(
+            title = stringResource(
+                R.string.privacy_permissions_revoke_confirm_title,
+                stringResource(title),
+            ),
+            body = stringResource(
+                if (inApp) {
+                    R.string.privacy_permissions_revoke_confirm_body_in_app
+                } else {
+                    R.string.privacy_permissions_revoke_confirm_body_system
+                },
+            ),
+            confirmLabel = stringResource(
+                if (inApp) {
+                    R.string.privacy_permissions_revoke_action
+                } else {
+                    R.string.privacy_permissions_open_settings_action
+                },
+            ),
+            onDismiss = { confirming = false },
+            onConfirm = {
+                confirming = false
+                // The SDK check is spelled out here, not only in
+                // runtimeRevokeRoute, so Lint can see the API 33 call guarded.
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    val held = disclosure.requested.filter {
+                        ContextCompat.checkSelfPermission(context, it) ==
+                            PackageManager.PERMISSION_GRANTED
+                    }.toSet()
+                    val toRevoke = permissionsToRevoke(
+                        disclosure.permission,
+                        disclosure.alsoRequests,
+                        held,
+                    )
+                    val queued = toRevoke.isNotEmpty() && runCatching {
+                        context.revokeSelfPermissionsOnKill(toRevoke)
+                    }.isSuccess
+                    if (queued) {
+                        revoking = true
+                        Toast.makeText(
+                            context,
+                            R.string.privacy_permissions_revoke_pending,
+                            Toast.LENGTH_LONG,
+                        ).show()
+                    } else {
+                        runCatching { context.startActivity(appDetailsIntent(context)) }
+                    }
+                } else {
+                    runCatching { context.startActivity(appDetailsIntent(context)) }
+                }
+            },
+        )
     }
 }
 
 /**
- * One special-access grant. These live on their own system screens, so the row
- * always goes through the disclosure and then out to the switch — including
- * when granted, since that same screen is where it is turned off.
+ * One special-access grant. Not granted goes through the disclosure and then
+ * out to the switch; granted goes straight to that same exact screen to
+ * turn it off, with no grant disclosure in front of a turn-off.
  */
 @Composable
 private fun SpecialAccessRow(
@@ -390,15 +473,54 @@ private fun SpecialAccessRow(
     @StringRes subtitle: Int,
     access: SpecialAccess,
     check: (Context) -> Boolean,
+    component: ComponentName? = null,
 ) {
+    val context = LocalContext.current
     val granted = rememberGrantState(check)
-    val open = rememberDisclosedSpecialAccess(access)
+    val open = rememberDisclosedSpecialAccess(access, component)
     NavRow(
         title,
-        stringResource(subtitle),
+        permissionActionSubtitle(subtitle, granted, R.string.privacy_permissions_tap_to_turn_off),
         value = statusLabel(granted),
-    ) { open() }
+    ) {
+        if (granted) access.openTurnOffSettings(context, component) else open()
+    }
 }
+
+/** A row's subtitle plus what tapping it does in its current state. */
+@Composable
+internal fun permissionActionSubtitle(
+    @StringRes subtitle: Int,
+    granted: Boolean,
+    @StringRes grantedAction: Int,
+    @StringRes notGrantedAction: Int = R.string.privacy_permissions_tap_to_grant,
+): String = stringResource(subtitle) + " " + stringResource(
+    if (granted) grantedAction else notGrantedAction,
+)
+
+/** Confirm for a revoke that happens here, rather than on a system switch. */
+@Composable
+internal fun RevokeConfirmDialog(
+    title: String,
+    body: String,
+    confirmLabel: String,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title) },
+        text = { Text(body) },
+        confirmButton = { TextButton(onClick = onConfirm) { Text(confirmLabel) } },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(CommonR.string.common_cancel))
+            }
+        },
+    )
+}
+
+/**
 
 /**
  * A permission Android hands out with the install. Nothing to press: it cannot
@@ -410,7 +532,9 @@ private fun SpecialAccessRow(
 private fun InstallPermissionRow(@StringRes title: Int, @StringRes subtitle: Int) {
     WmRow(
         title = stringResource(title),
-        subtitle = stringResource(subtitle),
+        subtitle = stringResource(subtitle) + " " + stringResource(
+            R.string.privacy_permissions_install_cannot_revoke,
+        ),
         icon = SettingsRowIcons[title],
         highlightKey = title,
         trailing = {

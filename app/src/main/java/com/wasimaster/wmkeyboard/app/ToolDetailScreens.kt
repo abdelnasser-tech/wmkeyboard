@@ -5524,7 +5524,7 @@ private fun TranslateLanguageSetting(repository: SettingsRepository, settings: L
  * is on some OEM builds. Resolving before launching keeps a stock ROM that
  * renamed the activity from throwing an [android.content.ActivityNotFoundException].
  */
-private fun openSpellCheckerSettings(context: Context) {
+internal fun openSpellCheckerSettings(context: Context) {
     val direct = Intent(Intent.ACTION_MAIN).setComponent(
         ComponentName(
             "com.android.settings",

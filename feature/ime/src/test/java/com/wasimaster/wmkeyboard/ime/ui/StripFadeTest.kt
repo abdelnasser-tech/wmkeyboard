@@ -158,6 +158,21 @@ class StripFadeTest {
     }
 
     @Test
+    fun `the animator scale truncates the wall clock as setDuration does`() {
+        // ValueAnimator.setDuration keeps (long)(duration * scale):
+        // the 483 ms cascade timeline at 0.5 is 241 ms of wall,
+        // truncated, never rounded up to 242.
+        val fade = StripWordFade()
+        fade.show(listOf("xabc"), animate = true, baseDurationMs = 300, morphClock = true, animatorScale = 0.5f)
+        fade.show(
+            listOf("yyyyyyyyyyyyabc"), animate = true, baseDurationMs = 300,
+            morphClock = true, animatorScale = 0.5f,
+        )
+        assertEquals(300, fade.morphDurationMs)
+        assertEquals(241, fade.runDurationMs)
+    }
+
+    @Test
     fun `Samsung's long interval uses its own average`() {
         // Gaps divided by the count, minus 1: two updates 400 ms
         // apart average 199 and are not long; 502 apart is 250.
@@ -271,39 +286,49 @@ class StripFadeTest {
         // The final step lands even on a held frame, and so does a touch.
         assertTrue(stripFadeFrameDraws(1, elapsedMs = 300, durationMs = 300, touched = false, everyOtherFrame = true))
         assertTrue(stripFadeFrameDraws(1, elapsedMs = 8, durationMs = 300, touched = true, everyOtherFrame = true))
-        // A late frame catches up instead of holding: at an actual
-        // 60 Hz cadence (16 to 17 ms deltas) the gate must not cap
-        // the morph at 30 steps a second, while 120 Hz (8 to 9 ms)
-        // and 90 Hz (11 to 12 ms) deltas keep the every-other hold.
-        assertTrue(stripFadeFrameDraws(1, elapsedMs = 17, durationMs = 300, touched = false, everyOtherFrame = true, frameDeltaMs = 17))
-        assertTrue(!stripFadeFrameDraws(1, elapsedMs = 8, durationMs = 300, touched = false, everyOtherFrame = true, frameDeltaMs = 8))
-        assertTrue(!stripFadeFrameDraws(1, elapsedMs = 11, durationMs = 300, touched = false, everyOtherFrame = true, frameDeltaMs = 11))
-        assertTrue(!stripFadeFrameDraws(3, elapsedMs = 36, durationMs = 300, touched = false, everyOtherFrame = true, frameDeltaMs = 12))
+        // No time-based catch-up: a late odd frame still holds
+        // while the gate is on, however long since the last frame.
+        // Samsung's gate flips per delivered vsync, not per
+        // millisecond, so a dropped frame does not draw early.
+        assertTrue(!stripFadeFrameDraws(1, elapsedMs = 17, durationMs = 300, touched = false, everyOtherFrame = true))
+        assertTrue(!stripFadeFrameDraws(3, elapsedMs = 50, durationMs = 300, touched = false, everyOtherFrame = true))
+    }
+
+    @Test
+    fun `the high-refresh gate starts at 120 Hz, not above 60`() {
+        // Samsung's flag is refresh rate at least 120: 90 and
+        // 60 Hz panels draw every frame, 120 and up hold every
+        // other one while the typing interval is long.
+        assertTrue(!samsungHighRefreshRate(0f))
+        assertTrue(!samsungHighRefreshRate(60f))
+        assertTrue(!samsungHighRefreshRate(90f))
+        assertTrue(!samsungHighRefreshRate(119.9f))
+        assertTrue(samsungHighRefreshRate(120f))
+        assertTrue(samsungHighRefreshRate(144f))
+        assertTrue(!samsungHighRefreshRate(Float.NaN))
     }
 
     @Test
     fun `drawn steps per morph at 60, 90 and 120 Hz`() {
-        // Frames landing inside a 300 ms morph, gate on (long
-        // typing interval): 120 Hz draws every other frame for 60
-        // steps a second, 90 Hz every other for 45, and a panel
-        // actually running at 60 Hz draws every frame, never 30.
-        fun drawnSteps(frameMs: Double): Int {
+        // Frames landing inside a 300 ms morph at a long typing
+        // interval: only 120 Hz gates, drawing every other frame
+        // for 60 steps a second. 90 and 60 Hz are below Samsung's
+        // threshold and draw every frame they are given.
+        fun drawnSteps(refreshRate: Float): Int {
             var draws = 0
             var frame = 0
-            var last = -1L
             while (true) {
-                val now = Math.round(frame * frameMs)
+                val now = Math.round(frame * 1000.0 / refreshRate)
                 if (now >= 300) break
-                val delta = if (last < 0L) 0L else now - last
-                last = now
-                if (stripFadeFrameDraws(frame, now, 300, touched = false, everyOtherFrame = true, frameDeltaMs = delta)) draws++
+                val gate = samsungHighRefreshRate(refreshRate)
+                if (stripFadeFrameDraws(frame, now, 300, touched = false, everyOtherFrame = gate)) draws++
                 frame++
             }
             return draws
         }
-        assertEquals(18, drawnSteps(1000.0 / 120))
-        assertEquals(14, drawnSteps(1000.0 / 90))
-        assertEquals(18, drawnSteps(1000.0 / 60))
+        assertEquals(18, drawnSteps(120f))
+        assertEquals(27, drawnSteps(90f))
+        assertEquals(18, drawnSteps(60f))
     }
 
     @Test
@@ -377,6 +402,54 @@ class StripFadeTest {
             fade.show(listOf("they", slot1, "them"), animate = true, baseDurationMs = 300, morphClock = true, nowMs = i * 10L)
         }
         assertEquals(80f / 300f, fade.progress(surviving), DELTA)
+    }
+
+    @Test
+    fun `animator scale truncates the cascade clock and its interruption boundary`() {
+        // The 483 cascade at scale 0.5 runs 241 wall ms, the latest
+        // truncated child end, not the rounded 242.
+        val fade = StripWordFade()
+        fade.show(listOf("xabc"), animate = true, baseDurationMs = 300, morphClock = true, animatorScale = 0.5f, nowMs = 0L)
+        fade.show(listOf("yyyyyyyyyyyyabc"), animate = true, baseDurationMs = 300, morphClock = true, animatorScale = 0.5f, nowMs = 0L)
+        assertEquals(241, fade.runDurationMs)
+        // Play time is wall elapsed over the scale, truncated,
+        // against half the unscaled 483: 120 wall ms is play time
+        // 240, under half 241, and halves; 121 is 242 and does not.
+        val under = StripWordFade()
+        under.show(listOf("xabc"), animate = true, baseDurationMs = 300, morphClock = true, animatorScale = 0.5f, nowMs = 0L)
+        under.show(listOf("yyyyyyyyyyyyabc"), animate = true, baseDurationMs = 300, morphClock = true, animatorScale = 0.5f, nowMs = 0L)
+        under.show(listOf("yyyyyyyyyyyyabd"), animate = true, baseDurationMs = 300, morphClock = true, animatorScale = 0.5f, nowMs = 120L)
+        assertEquals(150, under.morphDurationMs)
+        val over = StripWordFade()
+        over.show(listOf("xabc"), animate = true, baseDurationMs = 300, morphClock = true, animatorScale = 0.5f, nowMs = 0L)
+        over.show(listOf("yyyyyyyyyyyyabc"), animate = true, baseDurationMs = 300, morphClock = true, animatorScale = 0.5f, nowMs = 0L)
+        over.show(listOf("yyyyyyyyyyyyabd"), animate = true, baseDurationMs = 300, morphClock = true, animatorScale = 0.5f, nowMs = 121L)
+        assertEquals(300, over.morphDurationMs)
+        // At scale 1 the same odd timeline halves at 240, not 241:
+        // half of 483 in whole milliseconds is 241, and the rule is
+        // strictly under it.
+        val atScaleOne = StripWordFade()
+        atScaleOne.show(listOf("xabc"), animate = true, baseDurationMs = 300, morphClock = true, nowMs = 0L)
+        atScaleOne.show(listOf("yyyyyyyyyyyyabc"), animate = true, baseDurationMs = 300, morphClock = true, nowMs = 0L)
+        atScaleOne.show(listOf("yyyyyyyyyyyyabd"), animate = true, baseDurationMs = 300, morphClock = true, nowMs = 241L)
+        assertEquals(300, atScaleOne.morphDurationMs)
+    }
+
+    @Test
+    fun `a run at animator scale zero interrupts nothing and NaN reads as one`() {
+        // Scale 0 forces the set to its end at once, so the next set
+        // at the same instant takes the full total, not the halved
+        // one, and still lands on the 1 ms clock floor.
+        val off = StripWordFade()
+        off.show(listOf("the"), animate = true, baseDurationMs = 300, morphClock = true, animatorScale = 0f, nowMs = 0L)
+        off.show(listOf("they"), animate = true, baseDurationMs = 300, morphClock = true, animatorScale = 0f, nowMs = 0L)
+        off.show(listOf("them"), animate = true, baseDurationMs = 300, morphClock = true, animatorScale = 0f, nowMs = 0L)
+        assertEquals(300, off.morphDurationMs)
+        assertEquals(1, off.runDurationMs)
+        val nan = StripWordFade()
+        nan.show(listOf("the"), animate = true, baseDurationMs = 300, morphClock = true, animatorScale = Float.NaN, nowMs = 0L)
+        nan.show(listOf("they"), animate = true, baseDurationMs = 300, morphClock = true, animatorScale = Float.NaN, nowMs = 0L)
+        assertEquals(300, nan.runDurationMs)
     }
 
     private companion object {

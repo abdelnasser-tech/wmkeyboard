@@ -13,6 +13,8 @@ import com.wasimaster.wmkeyboard.core.script.ScriptId
 import com.wasimaster.wmkeyboard.core.script.ScriptRegistry
 import com.wasimaster.wmkeyboard.core.settings.AutocorrectSettings
 import com.wasimaster.wmkeyboard.core.settings.KeyboardSettings
+import com.wasimaster.wmkeyboard.core.snippets.Snippet
+import com.wasimaster.wmkeyboard.core.snippets.SnippetStore
 import com.wasimaster.wmkeyboard.core.transliteration.BengaliPhoneticIndex
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -253,5 +255,76 @@ class SpacebarCorrectionServiceTest {
             settle { true }
             assertNull(SpacebarCorrectionReadout.shown.value)
         }
+    }
+
+    /**
+     * An ask-first trigger commits as typed, so neither the strip nor the
+     * spacebar may promise the fix a space will not make. The expanding
+     * kind already stood both down; the asking kind slipped past
+     * `snippetMayTake`, which only counted triggers that expand on their own.
+     */
+    @Test
+    fun `an ask-first trigger word is not marked or shown as corrected`() {
+        val editor = RecordingEditor()
+        val service = keyboardOn(editor)
+        teach(service, "teh", "the")
+        (field("snippetStore").get(service) as SnippetStore).add(
+            Snippet(id = 0, label = "Reply", text = "Thanks!", trigger = "teh", confirm = true),
+        )
+
+        type(service, "teh")
+        standsAlone(service)
+        awaitDecision(service, "teh")
+        settle { service.uiState.value.stripTyped == "teh" }
+
+        assertNull(drawn(service))
+        assertNull(service.uiState.value.autocorrectWord)
+        space(service)
+        assertEquals("teh ", editor.text.toString())
+    }
+
+    /**
+     * Space takes the top suggestion only inside the autocorrect branch:
+     * with autocorrect off the strip head goes in nowhere, so it is not
+     * marked as the word a space will write.
+     */
+    @Test
+    fun `with autocorrect off the strip head is not marked`() {
+        val editor = RecordingEditor()
+        val service = keyboardOn(editor, autocorrect = false)
+        teach(service, "teh", "the")
+
+        type(service, "teh")
+        standsAlone(service)
+        settle { service.uiState.value.stripTyped == "teh" }
+
+        assertNull(service.uiState.value.autocorrectWord)
+        space(service)
+        assertEquals("teh ", editor.text.toString())
+    }
+
+    /**
+     * The saved-clip trigger (`uyi`, expanding, never asking) stands the
+     * marking and the spacebar down too: a space expands the clip, it does
+     * not write the fix the engine was taught for the trigger's letters.
+     */
+    @Test
+    fun `an expanding trigger word is not marked or shown as corrected`() {
+        val editor = RecordingEditor()
+        val service = keyboardOn(editor)
+        teach(service, "uyi", "the")
+        (field("snippetStore").get(service) as SnippetStore).add(
+            Snippet(id = 0, label = "Clip", text = "clip text", trigger = "uyi"),
+        )
+
+        type(service, "uyi")
+        standsAlone(service)
+        awaitDecision(service, "uyi")
+        settle { service.uiState.value.stripTyped == "uyi" }
+
+        assertNull(drawn(service))
+        assertNull(service.uiState.value.autocorrectWord)
+        space(service)
+        assertEquals("clip text ", editor.text.toString())
     }
 }
