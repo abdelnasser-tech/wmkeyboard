@@ -2814,6 +2814,41 @@ internal fun migratedSecondRowTools(stored: List<ToolKey>): List<ToolKey> =
     if (stored == LegacySecondRowTools) DefaultSecondRowTools.toolKeys() else stored
 
 /**
+ * The strip buttons the Yandex preset used to pin beside the suggestions,
+ * removed at the user's request on 2026-12-24: Clipboard, AI reply and
+ * Translate. The grid and the emoji circle stay.
+ */
+internal val YwmRemovedStripTools: Set<ToolbarTool> = setOf(
+    ToolbarTool.CLIPBOARD,
+    ToolbarTool.AI_REPLY,
+    ToolbarTool.TRANSLATE,
+)
+
+/** [stored] strip buttons with the removed Yandex-preset trio taken out. */
+internal fun ywmStripShortcutsKept(stored: List<ToolbarTool>): List<ToolbarTool> =
+    stored.filterNot { it in YwmRemovedStripTools }
+
+/**
+ * [stored] "Also suggest from" picks with the English and Arabic cross
+ * links taken out (YWM Keyboard, 2026-12-24). Arabic under English made
+ * the strip read Latin typing as Arabic romanization, so `ff` offered
+ * Arabic words beside `if` and `of`, and English under Arabic did the
+ * reverse. Suggestions stay in the language being typed; every other
+ * pick is left as stored, and re-adding either link in Settings sticks
+ * because the migration that calls this runs once, behind a flag.
+ */
+internal fun ywmSecondariesKept(
+    stored: Map<String, List<String>>,
+): Map<String, List<String>> =
+    stored.mapValues { (primary, secondaries) ->
+        when (primary) {
+            "en" -> secondaries.filterNot { it == "ar" }
+            "ar" -> secondaries.filterNot { it == "en" }
+            else -> secondaries
+        }
+    }.filterValues { it.isNotEmpty() }
+
+/**
  * What a press and hold on a pinned tool does once the user has changed it
  * from the default. Absent from [ToolbarBehavior.holdActions] means the
  * default; see [holdActionOf].
@@ -3787,6 +3822,13 @@ data class AutoTextSettings(
      * repaired "dont", a word typed with the ' key. A lone ' stays straight.
      */
     val curlyApostrophe: Boolean = false,
+    /**
+     * Two hyphens typed straight after a word become the long dash
+     * U+2014, the way Yandex Keyboard's smart dash does. On by default
+     * for that parity. One backspace right after puts the two hyphens
+     * back, and structured fields are never touched.
+     */
+    val smartDash: Boolean = true,
     /** Capitalize the first letter of a sentence. */
     val capitalize: Boolean = true,
     /**
@@ -5073,7 +5115,7 @@ data class KeyboardSettings(
      */
     val osLanguageSwitcher: Boolean = false,
     /**
-     * Lead the switcher's subtype label with the app name ("WM Keyboard ·
+     * Lead the switcher's subtype label with the app name ("YWM Keyboard ·
      * English") rather than the bare language. The system decides how it styles
      * the label versus the app name — this only changes what the label itself
      * reads, so it cannot truly swap which is bold. No effect while
@@ -10477,6 +10519,13 @@ data class ClipboardSettings(
      */
     val bumpOnPaste: Boolean = false,
     /**
+     * Close the clipboard panel and return to the keys after a clip is
+     * inserted from it, the way Yandex Keyboard's close-after-insert does.
+     * On by default. Off keeps the panel up for pasting several clips in
+     * a row. The editor's Paste button and key are not affected either way.
+     */
+    val closeAfterInsert: Boolean = true,
+    /**
      * The first Backspace after a paste takes the whole pasted text back,
      * not its last character (FUTO's "Delete pasted/inserted text on
      * backspace"). Covers the Paste key and tool, a clip tapped in the panel
@@ -15512,6 +15561,7 @@ class SettingsRepository(private val context: Context) {
         private val CLIPBOARD_CARD_BUTTONS = booleanPreferencesKey("clipboard_card_buttons")
         private val CLIPBOARD_TYPE_OUT_PASTES = booleanPreferencesKey("clipboard_type_out_pastes")
         private val CLIPBOARD_BUMP_ON_PASTE = booleanPreferencesKey("clipboard_bump_on_paste")
+        private val CLIPBOARD_CLOSE_AFTER_INSERT = booleanPreferencesKey("clipboard_close_after_insert")
         private val CLIPBOARD_BACKSPACE_UNDOES_PASTE = booleanPreferencesKey("clipboard_backspace_undoes_paste")
         private val CLIPBOARD_TYPE_TAGS = booleanPreferencesKey("clipboard_type_tags")
         private val CLIPBOARD_KEEP_RICH_TEXT = booleanPreferencesKey("clipboard_keep_rich_text")
@@ -15733,6 +15783,11 @@ class SettingsRepository(private val context: Context) {
         /** The single tool #462 stored, before the strip took a list. Read as a one-tool list. */
         private val TOOLBAR_STRIP_SHORTCUT = stringPreferencesKey("toolbar_strip_shortcut")
         private val TOOLBAR_STRIP_SHORTCUTS = stringPreferencesKey("toolbar_strip_shortcuts")
+        /** Set once [migrateYwmStripButtons] has taken the removed trio off the strip. */
+        private val YWM_STRIP_BUTTONS_REMOVED = booleanPreferencesKey("ywm_strip_buttons_removed")
+        private val YWM_HOLD_DELAY_250 = booleanPreferencesKey("ywm_hold_delay_250")
+        /** Set once [migrateYwmEnArSecondaries] has cleared the English and Arabic cross links. */
+        private val YWM_EN_AR_SECONDARIES_CLEARED = booleanPreferencesKey("ywm_en_ar_secondaries_cleared")
         private val TOOLBAR_STRIP_OWN_SIZE = booleanPreferencesKey("toolbar_strip_own_size")
         private val TOOLBAR_STRIP_TOOL_WIDTH = intPreferencesKey("toolbar_strip_tool_width")
         private val TOOLBAR_STRIP_ICON_SIZE = intPreferencesKey("toolbar_strip_icon_size")
@@ -17553,6 +17608,7 @@ class SettingsRepository(private val context: Context) {
         AutoTextSettings(
             apostrophe = p[AUTO_APOSTROPHE] ?: defaults.autoText.apostrophe,
             curlyApostrophe = p[CURLY_APOSTROPHE] ?: defaults.autoText.curlyApostrophe,
+            smartDash = SmartDashPrefs.smartDash(p) ?: defaults.autoText.smartDash,
             capitalize = p[AUTO_CAPITALIZE] ?: defaults.autoText.capitalize,
             capitalizeWords = p[AUTO_CAPITALIZE_WORDS] ?: defaults.autoText.capitalizeWords,
             capitalizeWordParts = p[AUTO_CAPITALIZE_WORD_PARTS] ?: defaults.autoText.capitalizeWordParts,
@@ -18077,6 +18133,7 @@ class SettingsRepository(private val context: Context) {
             cardButtons = p[CLIPBOARD_CARD_BUTTONS] ?: defaults.clipboard.cardButtons,
             typeOutPastes = p[CLIPBOARD_TYPE_OUT_PASTES] ?: defaults.clipboard.typeOutPastes,
             bumpOnPaste = p[CLIPBOARD_BUMP_ON_PASTE] ?: defaults.clipboard.bumpOnPaste,
+            closeAfterInsert = p[CLIPBOARD_CLOSE_AFTER_INSERT] ?: defaults.clipboard.closeAfterInsert,
             backspaceUndoesPaste = p[CLIPBOARD_BACKSPACE_UNDOES_PASTE]
                 ?: defaults.clipboard.backspaceUndoesPaste,
             spaceBeforePaste = PasteSpacePrefs.spaceBeforePaste(p) ?: defaults.clipboard.spaceBeforePaste,
@@ -20207,6 +20264,75 @@ class SettingsRepository(private val context: Context) {
             prefs[TOOLBOX_ORDER] = encodeToolKeys(nextOrder)
             val encoded = encodeCustomButtons(rest)
             if (encoded == null) prefs.remove(CUSTOM_BUTTONS) else prefs[CUSTOM_BUTTONS] = encoded
+        }
+
+    /**
+     * Takes the Clipboard, AI reply and Translate buttons off the suggestion
+     * strip on installs that already stored them (YWM Keyboard, 2026-12-24).
+     * The Yandex preset stopped pinning them in 0.6.9.8, but a preset only
+     * runs when a theme is applied, so an existing install kept drawing the
+     * stored list. One-time, behind a flag, so putting one back in Settings
+     * afterwards sticks. Run on every start, beside [migratePluginTiles].
+     */
+    suspend fun migrateYwmStripButtons() =
+        editPrefs { prefs ->
+            if (prefs[YWM_STRIP_BUTTONS_REMOVED] == true) return@editPrefs
+            readStripShortcuts(prefs)?.let { stored ->
+                val kept = ywmStripShortcutsKept(stored)
+                if (kept != stored) {
+                    prefs[TOOLBAR_STRIP_SHORTCUTS] = kept.joinToString(",") { it.name }
+                }
+                prefs.remove(TOOLBAR_STRIP_SHORTCUT)
+            }
+            prefs[TOOLBAR_STRIP_END_TOOLS]?.let { csv ->
+                val end = csv.split(',')
+                    .mapNotNull { name -> runCatching { ToolbarTool.valueOf(name) }.getOrNull() }
+                val kept = ywmStripShortcutsKept(end)
+                if (kept != end) {
+                    prefs[TOOLBAR_STRIP_END_TOOLS] = kept.joinToString(",") { it.name }
+                }
+            }
+            prefs[YWM_STRIP_BUTTONS_REMOVED] = true
+        }
+
+    /**
+     * Sets the toolbar hold delay to 250ms on installs that never set it
+     * (YWM Keyboard, 2026-12-24). The Yandex preset set the key long-press
+     * to 250ms but not the toolbar hold, so Paste holding to Clipboard
+     * waited the system 400ms. One-time, behind a flag, and only while
+     * unset, so a delay the user picked is never overwritten. Run on
+     * every start, beside [migrateYwmStripButtons].
+     */
+    suspend fun migrateYwmHoldDelay() =
+        editPrefs { prefs ->
+            if (prefs[YWM_HOLD_DELAY_250] == true) return@editPrefs
+            if ((prefs[TOOLBAR_HOLD_DELAY] ?: 0) == 0) {
+                prefs[TOOLBAR_HOLD_DELAY] = 250
+            }
+            prefs[YWM_HOLD_DELAY_250] = true
+        }
+
+    /**
+     * Takes Arabic out of English's "Also suggest from" picks and English
+     * out of Arabic's (YWM Keyboard, 2026-12-24), so each keyboard
+     * suggests only its own language. The stored picks are what fed the
+     * strip: Arabic is a phonetic scheme, so on the English keyboard the
+     * engine read Latin letters as Arabic romanization. One-time, behind
+     * a flag, so re-adding either link in Settings afterwards sticks.
+     * Run on every start, beside [migrateYwmStripButtons].
+     */
+    suspend fun migrateYwmEnArSecondaries() =
+        editPrefs { prefs ->
+            if (prefs[YWM_EN_AR_SECONDARIES_CLEARED] == true) return@editPrefs
+            prefs[SECONDARY_LANGUAGES]?.let { raw ->
+                val kept = ywmSecondariesKept(decodeSecondaryLanguages(raw))
+                if (kept.isEmpty()) {
+                    prefs.remove(SECONDARY_LANGUAGES)
+                } else {
+                    prefs[SECONDARY_LANGUAGES] = encodeSecondaryLanguages(kept)
+                }
+            }
+            prefs[YWM_EN_AR_SECONDARIES_CLEARED] = true
         }
 
     /**
@@ -24947,7 +25073,8 @@ class SettingsRepository(private val context: Context) {
                 put("id", JsonPrimitive(index + 1L))
                 put("text", JsonPrimitive(text))
                 put("timestamp", JsonPrimitive(time))
-                if (clip.pinned) put("pinned", JsonPrimitive(true))
+                if (clip.pinned || clip.shortcut.isNotEmpty()) put("pinned", JsonPrimitive(true))
+                if (clip.shortcut.isNotEmpty()) put("shortcut", JsonPrimitive(clip.shortcut))
                 if (link) put("kind", JsonPrimitive("LINK"))
             }
         }
@@ -26800,6 +26927,9 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setCurlyApostrophe(value: Boolean) =
         editPrefs { it[CURLY_APOSTROPHE] = value }
+
+    suspend fun setSmartDash(value: Boolean) =
+        editPrefs { SmartDashPrefs.setSmartDash(it, value) }
 
     suspend fun setHapticFeedback(value: Boolean) =
         editPrefs { it[HAPTIC] = value }
@@ -30088,6 +30218,9 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setClipboardBumpOnPaste(value: Boolean) =
         editPrefs { it[CLIPBOARD_BUMP_ON_PASTE] = value }
+
+    suspend fun setClipboardCloseAfterInsert(value: Boolean) =
+        editPrefs { it[CLIPBOARD_CLOSE_AFTER_INSERT] = value }
 
     /** [ClipboardSettings.spaceBeforePaste] (#1682). */
     suspend fun setSpaceBeforePaste(value: Boolean) =

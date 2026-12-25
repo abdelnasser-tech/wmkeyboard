@@ -4985,5 +4985,4 @@
     <string name="launch_emulated_close">Schlie(en</string>
     <string name="launch_emulated_expand">Vollbild öffnen</string>
     <string name="launch_probe_message">Es wird überprüft, wie dieses Telefon Apps öffnet…</string>
-    <string name="subtype_app_label">WM Tastatur · %s</string>
 </resources>

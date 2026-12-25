@@ -60,6 +60,25 @@ class ClipboardSyncSanitizerTest {
     }
 
     @Test
+    fun `a shortcut travels cleaned and pinned, a bad or doubled one comes off`() {
+        val out = ClipboardSyncSanitizer.sanitize(
+            bundle(
+                """{"id":1,"text":"saved","timestamp":10,"shortcut":"uyi"}""",
+                """{"id":2,"text":"spaced","timestamp":11,"shortcut":" hai ","pinned":true}""",
+                """{"id":3,"text":"bad","timestamp":12,"shortcut":"two words!"}""",
+                """{"id":4,"text":"typed","timestamp":13,"shortcut":7}""",
+                """{"id":5,"text":"again","timestamp":14,"shortcut":"UYI","pinned":true}""",
+            ),
+        )
+        val items = out.getValue("items").jsonArray.map { it.jsonObject }
+        assertEquals(listOf("saved", "spaced", "bad", "typed", "again"), texts(out))
+        assertEquals("uyi", items[0]["shortcut"]?.jsonPrimitive?.content)
+        assertEquals(true, items[0]["pinned"]?.jsonPrimitive?.content?.toBoolean())
+        assertEquals("hai", items[1]["shortcut"]?.jsonPrimitive?.content)
+        assertEquals(listOf(null, null, null), items.drop(2).map { it["shortcut"]?.jsonPrimitive?.content })
+    }
+
+    @Test
     fun `a password-shaped clip the user kept like any other still travels`() {
         // "Keep it like any other clip" marks nothing, and the sanitizer does
         // not second-guess that by reading the text.

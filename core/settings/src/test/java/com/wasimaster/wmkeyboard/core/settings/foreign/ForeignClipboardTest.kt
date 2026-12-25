@@ -44,6 +44,34 @@ class ForeignClipboardTest {
     }
 
     @Test
+    fun `a saved clip's shortcut is kept and pins it, an unusable one is dropped`() {
+        val clips = ForeignClipboard.fromJson(
+            """[{"text":"the long saved text","shortcut":"uyi","pinned":false},
+               {"text":"another","trigger":"hai"},
+               {"text":"third","shortcut":"two words!"},
+               {"text":"fourth","shortcut":"UYI"}]""",
+        )!!
+        val byText = clips.associateBy { it.text }
+        assertEquals("uyi", byText.getValue("the long saved text").shortcut)
+        assertTrue(byText.getValue("the long saved text").pinned)
+        assertEquals("hai", byText.getValue("another").shortcut)
+        assertEquals("", byText.getValue("third").shortcut)
+        // One trigger inserts one clip: the second claim arrives without it.
+        assertEquals("", byText.getValue("fourth").shortcut)
+        assertTrue(byText.getValue("fourth").pinned)
+    }
+
+    @Test
+    fun `a repeated text keeps the shortcut from either copy`() {
+        val clips = ForeignClipboard.fromJson(
+            """{"history":[{"content":"same","timestamp":10}],
+               "pinned":[{"content":"same","timestamp":5,"shortcut":"osm"}]}""",
+        )!!
+        assertEquals("osm", clips.single().shortcut)
+        assertTrue(clips.single().pinned)
+    }
+
+    @Test
     fun `plain text is not a clipboard file`() {
         assertNull(ForeignClipboard.fromJson("just a line\nand another"))
     }

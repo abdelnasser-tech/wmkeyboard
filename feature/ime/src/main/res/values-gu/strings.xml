@@ -4948,5 +4948,4 @@
     <string name="launch_emulated_close">બંધ કરો</string>
     <string name="launch_emulated_expand">પૂર્ણ સ્ક્રીન ખોલો</string>
     <string name="launch_probe_message">આ ફોન એપ્સ કેવી રીતે ખોલે છે તે ચકાસી રહ્યા છીએ...</string>
-    <string name="subtype_app_label">WM કીબોર્ડ · %s</string>
 </resources>

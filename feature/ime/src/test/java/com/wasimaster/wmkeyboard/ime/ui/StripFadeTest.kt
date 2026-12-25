@@ -126,6 +126,28 @@ class StripFadeTest {
         assertEquals(75, fade.runDurationMs)
     }
 
+    @Test
+    fun `a section cascade past the total extends the Samsung clock`() {
+        val fade = StripWordFade()
+        fade.show(listOf("xabc"), animate = true, baseDurationMs = 300, morphClock = true)
+        fade.show(
+            listOf("yyyyyyyyyyyyabc"), animate = true, baseDurationMs = 300, morphClock = true,
+        )
+        assertEquals(300, fade.morphDurationMs)
+        assertEquals(483, fade.runDurationMs)
+    }
+
+    @Test
+    fun `Samsung's long interval uses its own average`() {
+        // Gaps divided by the count, minus 1: two updates 400 ms
+        // apart average 199 and are not long; 502 apart is 250.
+        assertTrue(samsungTypingIntervalLong(listOf(0L)))
+        assertTrue(!samsungTypingIntervalLong(listOf(0L, 400L)))
+        assertTrue(samsungTypingIntervalLong(listOf(0L, 502L)))
+        assertTrue(!samsungTypingIntervalLong(listOf(0L, 300L, 600L)))
+        assertTrue(samsungTypingIntervalLong(listOf(0L, 377L, 754L)))
+    }
+
     private companion object {
         const val DELTA = 0.001f
     }

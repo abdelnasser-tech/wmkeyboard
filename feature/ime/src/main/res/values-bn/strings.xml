@@ -4989,5 +4989,4 @@
     <string name="launch_emulated_close">বন্ধ করুন</string>
     <string name="launch_emulated_expand">ফুল স্ক্রিন খুলুন</string>
     <string name="launch_probe_message">এই ফোনটি কীভাবে অ্যাপ খোলে তা পরীক্ষা করা হচ্ছে…</string>
-    <string name="subtype_app_label">WM কিবোর্ড · %s</string>
 </resources>

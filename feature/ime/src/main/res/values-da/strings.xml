@@ -4991,5 +4991,4 @@
     <string name="launch_emulated_close">Luk</string>
     <string name="launch_emulated_expand">Åbn fuld skærm</string>
     <string name="launch_probe_message">Kontrollerer, hvordan denne telefon åbner apps…</string>
-    <string name="subtype_app_label">WM Tastatur · %s</string>
 </resources>

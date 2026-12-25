@@ -4990,5 +4990,4 @@
     <string name="launch_emulated_close">Zapri</string>
     <string name="launch_emulated_expand">Odpri celozaslonski način</string>
     <string name="launch_probe_message">Preverjanje, kako ta telefon odpira aplikacije…</string>
-    <string name="subtype_app_label">Tipkovnica WM · %s</string>
 </resources>

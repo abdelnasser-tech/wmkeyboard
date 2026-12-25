@@ -1338,6 +1338,15 @@ internal fun ClipboardSettings(
         }
         item {
             ToggleSetting(
+                R.string.clipboard_close_after_insert_title,
+                stringResource(R.string.clipboard_close_after_insert_subtitle),
+                settings.watch { it.clipboard.closeAfterInsert },
+                info = stringResource(R.string.clipboard_close_after_insert_info),
+                default = SettingsDefaults.clipboard.closeAfterInsert,
+            ) { scope.launch { repository.setClipboardCloseAfterInsert(it) } }
+        }
+        item {
+            ToggleSetting(
                 R.string.clipboard_backspace_undoes_paste_title,
                 stringResource(R.string.clipboard_backspace_undoes_paste_subtitle),
                 settings.watch { it.clipboard.backspaceUndoesPaste },

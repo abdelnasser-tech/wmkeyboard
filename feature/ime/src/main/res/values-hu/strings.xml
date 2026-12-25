@@ -4993,5 +4993,4 @@
     <string name="launch_emulated_close">Bezárás</string>
     <string name="launch_emulated_expand">Megnyitás teljes képernyőn</string>
     <string name="launch_probe_message">Annak ellenőrzése, hogy ez a telefon hogyan nyit meg alkalmazásokat…</string>
-    <string name="subtype_app_label">WM Billentyűzet · %s</string>
 </resources>

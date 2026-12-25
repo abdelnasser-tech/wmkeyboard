@@ -4995,5 +4995,4 @@
     <string name="launch_emulated_close">Zatvori</string>
     <string name="launch_emulated_expand">Otvori preko cijelog zaslona</string>
     <string name="launch_probe_message">Provjerava se kako ovaj telefon otvara aplikacije…</string>
-    <string name="subtype_app_label">WM tipkovnica · %s</string>
 </resources>

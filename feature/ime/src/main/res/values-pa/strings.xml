@@ -4939,5 +4939,4 @@
     <string name="launch_emulated_close">ਬੰਦ ਕਰੋ</string>
     <string name="launch_emulated_expand">ਪੂਰੀ ਸਕ੍ਰੀਨ ਖੋਲ੍ਹੋ</string>
     <string name="launch_probe_message">ਜਾਂਚ ਕੀਤੀ ਜਾ ਰਹੀ ਹੈ ਕਿ ਇਹ ਫ਼ੋਨ ਐਪਸ ਨੂੰ ਕਿਵੇਂ ਖੋਲ੍ਹਦਾ ਹੈ…</string>
-    <string name="subtype_app_label">WM ਕੀਬੋਰਡ · %s</string>
 </resources>

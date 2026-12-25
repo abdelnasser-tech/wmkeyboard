@@ -5,9 +5,9 @@
       %s with the subtype's locale display name, giving e.g. "YWM Keyboard · English".
       Lives in :feature:ime because only WMKeyboardService reads it.
     -->
-    <string name="subtype_app_label">YWM Keyboard · %s</string>
+    <string name="subtype_app_label" translatable="false">YWM Keyboard · %s</string>
     <!-- The same while About › Short app name is on. Nothing to translate: a name and the %s. -->
-    <string name="subtype_app_label_short" translatable="false">WMK · %s</string>
+    <string name="subtype_app_label_short" translatable="false">YWM · %s</string>
     <!--
       The bare locale-name slot, for a romanized language whose switcher label
       is the app's own name for it (Subtypes.kt, issue #497). Nothing to

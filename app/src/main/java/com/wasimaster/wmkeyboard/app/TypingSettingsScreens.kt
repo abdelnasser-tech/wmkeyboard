@@ -1080,6 +1080,15 @@ internal fun TypingWritingSettings(
                 default = SettingsDefaults.autoText.hugPunctuationMarks,
             ) { repository.setHugPunctuationMarks(it) }
         }
+        item(level = SettingLevel.STANDARD) {
+            ToggleSetting(
+                R.string.typing_smart_dash_title,
+                stringResource(R.string.typing_smart_dash_subtitle),
+                settings.watch { it.autoText.smartDash },
+                info = stringResource(R.string.typing_smart_dash_info),
+                default = SettingsDefaults.autoText.smartDash,
+            ) { scope.launch { repository.setSmartDash(it) } }
+        }
         item(level = SettingLevel.ADVANCED) {
             ToggleSetting(
                 R.string.typing_language_punctuation_spacing_title,

@@ -4985,5 +4985,4 @@
     <string name="launch_emulated_close">ปิด</string>
     <string name="launch_emulated_expand">เปิดเต็มจอ</string>
     <string name="launch_probe_message">กำลังตรวจสอบว่าโทรศัพท์เครื่องนี้เปิดแอปอย่างไร…</string>
-    <string name="subtype_app_label">WM Keyboard · %s</string>
 </resources>

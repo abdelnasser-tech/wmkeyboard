@@ -1570,6 +1570,7 @@ internal object SettingsRowIcons {
         put(R.string.clipboard_collect_joiner_title) { Icons.Outlined.LibraryAdd }
         put(R.string.clipboard_type_out_title) { Icons.Outlined.Keyboard }
         put(R.string.clipboard_bump_on_paste_title) { Icons.Outlined.VerticalAlignTop }
+        put(R.string.clipboard_close_after_insert_title) { Icons.AutoMirrored.Outlined.KeyboardReturn }
         put(R.string.clipboard_backspace_undoes_paste_title) { Icons.AutoMirrored.Outlined.Backspace }
         put(R.string.clipboard_type_tags_title) { Icons.AutoMirrored.Outlined.Label }
         put(R.string.clipboard_keep_rich_text_title) { Icons.Outlined.FormatBold }
@@ -2323,6 +2324,7 @@ internal object SettingsRowIcons {
 
         // ---- Typing, key press, modes ----
         put(R.string.typing_hug_punctuation_title) { Icons.Outlined.Compress }
+        put(R.string.typing_smart_dash_title) { Icons.Outlined.HorizontalRule }
         put(R.string.typing_language_punctuation_spacing_title) { Icons.Outlined.Translate }
         put(R.string.typing_suggestion_overflow_title) { Icons.Outlined.ContentCut }
         put(R.string.typing_space_short_swipe_title) { Icons.Outlined.Swipe }

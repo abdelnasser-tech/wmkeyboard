@@ -1,5 +1,6 @@
 package com.wasimaster.wmkeyboard.ime.ui
 
+import com.wasimaster.wmkeyboard.core.settings.DeviceClass
 import com.wasimaster.wmkeyboard.core.settings.MotionBudget
 import kotlinx.coroutines.delay
 
@@ -17,6 +18,16 @@ import kotlinx.coroutines.delay
 object ThemeFramePacing {
     @Volatile
     var budget: MotionBudget = MotionBudget.NORMAL
+
+    /**
+     * The phone's class alone, once classified, for motion whose pace
+     * follows the class and never the load: Samsung's suggestion
+     * morph runs 150 ms on a medium or low class phone and 300 on a
+     * high one, whatever the phone is doing right now. Starts high,
+     * the idle budget's own assumption, until classification lands.
+     */
+    @Volatile
+    var deviceClass: DeviceClass = DeviceClass.HIGH
 }
 
 /**

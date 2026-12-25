@@ -118,6 +118,17 @@ internal class SpaceContext(state: KeyboardUiState) {
     }
 }
 
+/**
+ * Whether the strip itself offers [typed] exactly as typed, in any slot and
+ * any case. Then the typed word is a suggestion in its own right, and a
+ * space must not autocorrect it into another slot's word: the strip showing
+ * `Transformations` beside a blue `Transformation` was offering to fix a
+ * normal word. The typed-word lead slot is not part of [suggestions], so
+ * this never fires on the verbatim echo alone.
+ */
+internal fun exactWordOffered(typed: String, suggestions: List<String>): Boolean =
+    typed.isNotEmpty() && suggestions.any { it.equals(typed, ignoreCase = true) }
+
 /** A change on the spacebar: [text] as the field will hold it, while [context] lasts. */
 internal class SpacebarCorrection(val text: String, val context: SpaceContext)
 

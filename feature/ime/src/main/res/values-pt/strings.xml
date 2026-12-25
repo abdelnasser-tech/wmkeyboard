@@ -4988,5 +4988,4 @@
     <string name="launch_emulated_close">Fechar</string>
     <string name="launch_emulated_expand">Abrir em tela cheia</string>
     <string name="launch_probe_message">Verificando como este telefone abre aplicativos...</string>
-    <string name="subtype_app_label">Teclado WM · %s</string>
 </resources>

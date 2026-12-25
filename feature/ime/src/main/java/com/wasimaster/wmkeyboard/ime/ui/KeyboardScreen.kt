@@ -5799,7 +5799,91 @@ internal fun CachedTextLine(
                 // Read here so a font still loading invalidates this layout
                 // when it lands; the cache never hands back a stale one.
                 result.multiParagraph.intrinsics.hasStaleResolvedFonts
-                swap.note(Snapshot.withoutReadObservation { laidOut.value }, result, fade)
+                // Samsung ellipsizes a long candidate first, then morphs
+                // the displayed string, ellipsis and all. Lay the
+                // displayed form out beside the full one for the morph;
+                // the resting draw keeps the full layout.
+                fun morphLayout(): TextLayoutResult {
+                    // At or over Samsung's 20-char renderer limit there is
+                    // no morph to lay the displayed form out for.
+                    if (!morph || !result.isLineEllipsized(0) ||
+                        result.layoutInput.text.length >= 20
+                    ) {
+                        return result
+                    }
+                    val text = result.layoutInput.text.text
+                    val maxWidth = constraints.maxWidth
+                    fun widthOf(candidate: String): Int =
+                        measurer.naturalLine(AnnotatedString(candidate), style, density, layoutDirection)
+                            .size.width
+                    var displayed = "\u2026"
+                    if (overflow == TextOverflow.MiddleEllipsis) {
+                        // Samsung ellipsizes through the platform text
+                        // layout, whose middle split balances the width
+                        // kept on each side, not the character count: an
+                        // equal-count split of a word with narrow letters
+                        // up front keeps a different string than the
+                        // resting ellipsized line shows, and the morph
+                        // would land on a snap. Rank every split by most
+                        // characters kept, then closest width balance,
+                        // then the extra character on the left, and take
+                        // the first that fits measured whole.
+                        val prefix = IntArray(text.length + 1) {
+                            if (it == 0) 0 else widthOf(text.take(it))
+                        }
+                        val suffix = IntArray(text.length + 1) {
+                            if (it == 0) 0 else widthOf(text.takeLast(it))
+                        }
+                        val splits = mutableListOf<Triple<Int, Int, Int>>()
+                        for (keep in text.length - 1 downTo 1) {
+                            for (left in 0..keep) {
+                                val balance = kotlin.math.abs(prefix[left] - suffix[keep - left])
+                                splits += Triple(keep, left, balance)
+                            }
+                        }
+                        splits.sortWith(
+                            compareByDescending<Triple<Int, Int, Int>> { it.first }
+                                .thenBy { it.third }
+                                .thenBy { kotlin.math.abs(it.second * 2 - it.first - 1) },
+                        )
+                        for ((keep, left, _) in splits) {
+                            val candidate = text.take(left) + "\u2026" + text.takeLast(keep - left)
+                            if (widthOf(candidate) <= maxWidth) {
+                                displayed = candidate
+                                break
+                            }
+                        }
+                    } else {
+                        for (keep in text.length - 1 downTo 1) {
+                            val candidate = if (overflow == TextOverflow.StartEllipsis) {
+                                "\u2026" + text.takeLast(keep)
+                            } else {
+                                text.take(keep) + "\u2026"
+                            }
+                            if (widthOf(candidate) <= maxWidth) {
+                                displayed = candidate
+                                break
+                            }
+                        }
+                    }
+                    return measurer.measure(
+                        text = AnnotatedString(displayed),
+                        style = style,
+                        overflow = TextOverflow.Clip,
+                        softWrap = false,
+                        maxLines = 1,
+                        constraints = Constraints(maxWidth = maxWidth),
+                        layoutDirection = layoutDirection,
+                        density = density,
+                    )
+                }
+                swap.note(
+                    Snapshot.withoutReadObservation { laidOut.value },
+                    result,
+                    fade,
+                    Snapshot.withoutReadObservation { swap.currentMorph },
+                    morphLayout(),
+                )
                 laidOut.value = result
                 val width = constraints.constrainWidth(result.size.width)
                 val height = constraints.constrainHeight(result.size.height)
@@ -5816,11 +5900,12 @@ internal fun CachedTextLine(
                     drawText(line, color = color)
                     return@drawBehind
                 }
-                val old = swap.leaving
+                val old = swap.leavingMorph ?: swap.leaving
+                val shownLine = swap.currentMorph ?: line
                 val plan = swap.plan
-                if (morph && fade != null && old != null && plan != null && morphable(old, line)) {
+                if (morph && fade != null && old != null && plan != null && morphable(old, shownLine)) {
                     with(SamsungMorph) {
-                        drawMorph(plan, old, line, color, fade.elapsedMs(swap.run), fade.morphDurationMs)
+                        drawMorph(plan, old, shownLine, color, fade.elapsedMs(swap.run), fade.morphDurationMsFor(swap.run))
                     }
                     return@drawBehind
                 }
@@ -5846,6 +5931,10 @@ internal fun CachedTextLine(
 private class LineSwap {
     var leaving: TextLayoutResult? = null
         private set
+    var leavingMorph: TextLayoutResult? = null
+        private set
+    var currentMorph: TextLayoutResult? = null
+        private set
     var run = 0
         private set
 
@@ -5853,27 +5942,43 @@ private class LineSwap {
     var plan: SamsungMorph.Plan? = null
         private set
 
-    fun note(before: TextLayoutResult?, now: TextLayoutResult, fade: StripWordFade?) {
+    fun note(
+        before: TextLayoutResult?,
+        now: TextLayoutResult,
+        fade: StripWordFade?,
+        beforeMorph: TextLayoutResult?,
+        nowMorph: TextLayoutResult,
+    ) {
+        currentMorph = nowMorph
         if (fade == null || before?.layoutInput?.text == now.layoutInput.text) return
         leaving = before
+        leavingMorph = beforeMorph ?: before
         run = fade.run
-        plan = before?.let {
-            SamsungMorph.plan(it.layoutInput.text.text, now.layoutInput.text.text)
+        // Samsung's 20-char renderer gate is on the full suggestion,
+        // before ellipsize: a displayed form under 20 whose full word
+        // is 20 or over still swaps instantly.
+        plan = if (before == null ||
+            before.layoutInput.text.length >= 20 || now.layoutInput.text.length >= 20
+        ) {
+            null
+        } else {
+            SamsungMorph.plan(
+                (beforeMorph ?: before).layoutInput.text.text,
+                nowMorph.layoutInput.text.text,
+            )
         }
     }
 }
 
 /**
  * Whether two layouts may morph character by character: plain text with no
- * spans (a glide expansion label or rank mark is not one word), neither
- * ellipsized, so a character's bounding box is that character, and both
+ * spans (a glide expansion label or rank mark is not one word), both
  * under Samsung's 20-character renderer limit.
  */
 private fun morphable(old: TextLayoutResult, new: TextLayoutResult): Boolean =
     old.layoutInput.text.spanStyles.isEmpty() &&
         new.layoutInput.text.spanStyles.isEmpty() &&
-        old.layoutInput.text.length < 20 && new.layoutInput.text.length < 20 &&
-        !old.isLineEllipsized(0) && !new.isLineEllipsized(0)
+        old.layoutInput.text.length < 20 && new.layoutInput.text.length < 20
 
 /** Names of the two Chinese scripts that, as a candidate, bring up the 繁 button (#962). */
 private val HAN_SCRIPT_NAMES = setOf("简体", "繁体", "簡體", "繁體", "简体字", "繁体字", "簡體字", "繁體字")
@@ -7564,9 +7669,12 @@ internal fun RowScope.LatinSuggestionChips(
         // The user's own text scale rides on whichever base is in force, so a
         // theme that sets its own suggestion size is scaled rather than replaced.
         // Samsung's candidates top out at 17dp, so its style takes that size
-        // outright instead of the ambient 16sp.
+        // outright instead of the ambient 16sp. The dimens are dp, not sp:
+        // dividing by the system font scale keeps the drawn size at 17dp
+        // whatever accessibility text size is set, as Samsung's does. The
+        // user's own strip text scale still multiplies it below.
         val unscaledSize = when {
-            samsungStrip -> SamsungSuggestionFontSize
+            samsungStrip -> (SamsungSuggestionFontSizeDp / density.fontScale).sp
             baseStyle.fontSize.isSpecified -> baseStyle.fontSize
             else -> SuggestionFontSize
         }
@@ -7919,16 +8027,46 @@ internal fun RowScope.LatinSuggestionChips(
                 val fit = if (scrollable) {
                     // Natural width: nothing to fit, the row scrolls instead.
                     SuggestionTextFit(1f, 1f)
-                } else remember(label, family, weight, wordWidth, slotSize, baseStyle, fitting, line?.plainShare) {
+                } else remember(label, family, weight, wordWidth, slotSize, baseStyle, fitting, line?.plainShare, samsungStrip) {
                     val measured = measurer
                         .naturalLine(label, stripWordStyle(lineStyle, slotSize, family, weight), density, direction)
                         .size.width
-                    fitSuggestionText(
-                        measuredWidthPx = measured.toFloat(),
-                        availableWidthPx = with(density) { wordWidth.toPx() },
-                        fitting = fitting,
-                        plainShare = line?.plainShare ?: 1f,
-                    )
+                    if (samsungStrip) {
+                        // Samsung autosizes the candidate uniformly from
+                        // 17dp down to a 12dp floor, never condensing, and
+                        // ellipsizes the middle past the floor. The morph
+                        // runs through all of it, size lerping as it goes.
+                        // The floor is 12dp absolute, not 12/17 of whatever
+                        // size this slot starts at: a secondary word or a
+                        // reduced text scale starts below 17dp and must not
+                        // autosize under Samsung's minimum. The fitted size
+                        // steps in whole pixels, the platform autosize step
+                        // granularity, floored so the word still fits.
+                        val availablePx = with(density) { wordWidth.toPx() }
+                        val basePx = with(density) { slotSize.toPx() }
+                        val floorScale = if (basePx > 0f) {
+                            (SamsungSuggestionMinFontSizeDp * density.density / basePx)
+                                .coerceAtMost(1f)
+                        } else {
+                            1f
+                        }
+                        val scale = if (measured > 0 && basePx > 0f) {
+                            val fittedPx = kotlin.math.floor(
+                                basePx * availablePx / measured.toFloat(),
+                            )
+                            (fittedPx / basePx).coerceIn(floorScale, 1f)
+                        } else {
+                            1f
+                        }
+                        SuggestionTextFit(scale, 1f)
+                    } else {
+                        fitSuggestionText(
+                            measuredWidthPx = measured.toFloat(),
+                            availableWidthPx = with(density) { wordWidth.toPx() },
+                            fitting = fitting,
+                            plainShare = line?.plainShare ?: 1f,
+                        )
+                    }
                 }
                 CachedTextLine(
                     text = label,
@@ -7962,15 +8100,19 @@ internal fun RowScope.LatinSuggestionChips(
                     natural = fit.fontScale == 1f && !fit.condensed,
                     // Cutting the middle keeps the word's ending, which is
                     // what tells "international" from "internationally".
-                    overflow = when (overflow) {
+                    // Samsung's candidate ellipsize is always the middle.
+                    overflow = if (samsungStrip) {
+                        TextOverflow.MiddleEllipsis
+                    } else when (overflow) {
                         SuggestionOverflow.MIDDLE -> TextOverflow.MiddleEllipsis
                         SuggestionOverflow.END -> TextOverflow.Ellipsis
                     },
                     fade = wordFade,
                     // Samsung's renderer animates only the first three
                     // slots, scrolling strip included; the rest swap
-                    // instantly. A squeezed fit has no true char boxes.
-                    morph = samsungStrip && index < 3 && fit.fontScale == 1f && !fit.condensed,
+                    // instantly. An autosized or ellipsized word still
+                    // morphs, on its displayed form.
+                    morph = samsungStrip && index < 3,
                 )
             }
         }
@@ -8258,8 +8400,11 @@ private val SuggestionPillInset = 5.dp
 /** Fallback base size when the ambient text style doesn't name one (Material's `bodyLarge`). */
 private val SuggestionFontSize = 16.sp
 
-/** Samsung's candidate text size (`candidate_max_text_size`), taken under its suggestion style. */
-private val SamsungSuggestionFontSize = 17.sp
+/** Samsung's candidate text size (`candidate_max_text_size`), in dp as the dimen is. */
+private const val SamsungSuggestionFontSizeDp = 17f
+
+/** Samsung's candidate autosize floor (`candidate_min_text_size`), in dp as the dimen is. */
+private const val SamsungSuggestionMinFontSizeDp = 12f
 
 /** Samsung's auto-replace candidate colour (`candidate_auto_replace_text_color`), light and dark. */
 private val SamsungAutoReplaceColor = Color(0xFF387AFF)
@@ -12751,6 +12896,14 @@ private fun DraggableTool(
      */
     holdMenu: Boolean = false,
     onHoldMenu: () -> Unit = {},
+    /**
+     * Whether a bound hold action fires the moment the hold registers,
+     * finger still down, instead of on the lift. For Paste holding to
+     * Clipboard (YWM Keyboard): the panel opens at the threshold, the
+     * release after it does nothing, and travel after it does not pick
+     * the tool up. Every other bound hold keeps the lift.
+     */
+    holdFiresOnThreshold: Boolean = false,
     /** How long the hold takes, in ms; 0 is the system's touch-and-hold delay (#665). */
     holdDelayMs: Int = 0,
     /** Whether this is a second-toolbar button (#1217): a pick-up then comes off that row, not the bar. */
@@ -12839,7 +12992,7 @@ private fun DraggableTool(
             // than the lambda above, which is why that one goes through a holder.
             .pointerInput(
                 enabled, tool, holdRepeatMs, holdArms, holdPanel, holdMenu, dragEnabled, holdDelayMs,
-                swipeUpArmed, swipeDownArmed, settingsOnLift,
+                swipeUpArmed, swipeDownArmed, settingsOnLift, holdFiresOnThreshold,
             ) {
                 if (!enabled) return@pointerInput
                 // Raw press-and-hold, mirroring the key rows' handler, instead
@@ -12875,6 +13028,8 @@ private fun DraggableTool(
                     var held = false
                     // The settings page opened while the finger was still down.
                     var settingsOpened = false
+                    // The bound hold action already fired at the threshold.
+                    var holdFired = false
                     val opensSettings = !holdArms && !holdPanel && holdRepeatMs == null && !holdMenu &&
                         (holdActionNow == null || holdActionNow == ToolHoldAction.OpenSettings)
                     val timer = scope.launch {
@@ -12908,6 +13063,19 @@ private fun DraggableTool(
                             while (true) {
                                 tapAction()
                                 delay(holdRepeatMs)
+                            }
+                        } else if (!opensSettings && !holdMenu && holdFiresOnThreshold) {
+                            // Paste holding to Clipboard opens the panel
+                            // now, finger still down (YWM Keyboard). The
+                            // lift after this does nothing: no second
+                            // fire, no tap fallthrough pasting.
+                            val bound = holdActionNow
+                            if (bound is ToolHoldAction.Run) {
+                                holdFired = true
+                                drag.cancel()
+                                drag.onHoldAction(bound.tool)
+                            } else {
+                                showHint(holdHintNow)
                             }
                         } else if (!opensSettings && !holdMenu) {
                             // A bound action runs on the lift: name it now,
@@ -12987,7 +13155,7 @@ private fun DraggableTool(
                                 }
                             } else {
                                 change.consume()
-                                if (travel > dragSlop && !dragged && dragEnabled) {
+                                if (travel > dragSlop && !dragged && dragEnabled && !holdFired) {
                                     dragged = true
                                     // A pick-up, not the hold: its name goes at once.
                                     keyPreview?.cancel(hintToken)
@@ -13042,6 +13210,7 @@ private fun DraggableTool(
                                 drag.cancel()
                                 if (released && !scrolled) tapAction()
                             }
+                            holdFired -> drag.cancel()
                             settingsOpened -> Unit
                             dragged -> drag.end()
                             // A hold that armed selection mode, or held the
@@ -14207,13 +14376,9 @@ private fun StripTools(
         addAll(customIds.map { StripCustomEntry(it) })
         if (state.settings.emojiToolbar && behavior.stripToolbox && behavior.stripToolboxAtEnd == side && !toolboxOnRow) add(null)
     }
-    // Yandex draws its strip buttons inside one pill (and the emoji in a
-    // matching circle at the far end); other themes keep bare buttons.
-    val yandexPill = drawn.isNotEmpty() && listOf(
-        state.settings.keyboardThemeId,
-        state.settings.autoTheme.lightThemeId,
-        state.settings.autoTheme.darkThemeId,
-    ).any { it == "builtin_yandex" || it == "builtin_yandex_light" }
+    // No pill behind the strip buttons (YWM Keyboard, 2026-12-24): the
+    // grey circle around the grid and emoji buttons is gone, bare icons
+    // on the strip background like Yandex.
     @Composable
     fun Entries() {
     for (entry in if (stripToolsHeldLtr(state)) drawn.asReversed() else drawn) {
@@ -14236,17 +14401,7 @@ private fun StripTools(
         }
     }
     }
-    if (yandexPill) {
-        Row(
-            modifier = Modifier
-                .clip(RoundedCornerShape(50))
-                .background(LocalKbTheme.current.chip)
-                .padding(horizontal = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) { Entries() }
-    } else {
-        Entries()
-    }
+    Entries()
 }
 
 /** A custom button among [StripTools]' entries, apart from a tool by its type. */
@@ -15784,6 +15939,10 @@ private fun PinnedToolCell(
             holdDelayMs = state.settings.toolbarBehavior.holdDelayMs,
             fromSecondRow = secondRow,
             settingsOnLift = customizing,
+            // Paste holding to Clipboard opens at the threshold, not
+            // on the lift (YWM Keyboard). Only that pairing.
+            holdFiresOnThreshold = tool.tool == ToolbarTool.PASTE &&
+                holdBound == ToolHoldAction.Run(ToolbarTool.CLIPBOARD),
         ) { dragModifier ->
             val paint = if (pinnedColors) toolAccentPaint(tool, state.settings) else null
             ToolCircle(

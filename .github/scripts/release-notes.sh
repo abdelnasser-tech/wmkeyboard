@@ -109,15 +109,10 @@ if [ "$have_apk" = true ]; then
 cat <<EOF
 ## Download
 
-### **⭐ [Download WM Keyboard ${version}](${base}/${prefix}-full-en-arm64-v8a.apk)** · $(size_of "${prefix}-full-en-arm64-v8a.apk")
+### **⭐ [Download YWM Keyboard ${version}](${base}/${prefix}-full-en-arm64-v8a.apk)** · $(size_of "${prefix}-full-en-arm64-v8a.apk")
 
 This is the one for almost every phone from 2017 on. It installs over any earlier
-version from GitHub and keeps all your settings.$(if [ "$prerelease" != true ]; then
-printf '%s' " Also on
-[Google Play](https://play.google.com/store/apps/details?id=com.wasimaster.wmkeyboard)
-and [F-Droid](https://f-droid.org/packages/com.wasimaster.wmkeyboard/) (F-Droid is
-often a few days behind)."
-fi)
+version from GitHub and keeps all your settings.
 
 **In your language:** on Android 11 or later the app switches to your phone's
 language by itself a few seconds after it first opens (a small download, so it

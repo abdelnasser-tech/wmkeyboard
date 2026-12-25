@@ -2,7 +2,7 @@
 
 ## Supported Versions
 
-Security updates are only provided for the latest release of WMKeyboard. We encourage all users to always update to the latest version to ensure they have the most recent security patches and features.
+Security updates are only provided for the latest release of YWM Keyboard. We encourage all users to always update to the latest version to ensure they have the most recent security patches and features.
 
 | Version | Supported          |
 | ------- | ------------------ |
@@ -11,7 +11,7 @@ Security updates are only provided for the latest release of WMKeyboard. We enco
 
 ## Reporting a Vulnerability
 
-We take the security of WMKeyboard seriously. If you discover a security vulnerability, please report it privately.
+We take the security of YWM Keyboard seriously. If you discover a security vulnerability, please report it privately.
 
 **Please do not open a public issue.** 
 
@@ -23,4 +23,4 @@ Instead, please use GitHub's private vulnerability reporting feature to report t
 
 Alternatively, you can report the vulnerability by emailing **arianmollik323@gmail.com**.
 
-We will review the report, triage the issue, and respond to you as soon as possible. Thank you for helping to keep WMKeyboard secure!
+We will review the report, triage the issue, and respond to you as soon as possible. Thank you for helping to keep YWM Keyboard secure!

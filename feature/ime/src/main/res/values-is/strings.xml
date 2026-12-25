@@ -4993,5 +4993,4 @@
     <string name="launch_emulated_close">Loka</string>
     <string name="launch_emulated_expand">Opna í fullum skjá</string>
     <string name="launch_probe_message">Athuga hvernig þessi sími opnar forrit…</string>
-    <string name="subtype_app_label">WM lyklaborð · %s</string>
 </resources>

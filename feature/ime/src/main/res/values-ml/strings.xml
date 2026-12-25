@@ -4966,5 +4966,4 @@
     <string name="launch_emulated_close">അടയ്ക്കുക</string>
     <string name="launch_emulated_expand">പൂർണ്ണ സ്ക്രീനിൽ തുറക്കുക</string>
     <string name="launch_probe_message">ഈ ഫോൺ ആപ്പുകൾ എങ്ങനെ തുറക്കുന്നു എന്ന് പരിശോധിക്കുന്നു...</string>
-    <string name="subtype_app_label">WM കീബോർഡ് · %s</string>
 </resources>

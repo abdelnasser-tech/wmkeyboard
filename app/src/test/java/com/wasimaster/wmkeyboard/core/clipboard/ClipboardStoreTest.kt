@@ -839,4 +839,20 @@ class ClipboardStoreTest {
         assertEquals("hai", parseClipShortcut(" hai "))
         assertEquals("", parseClipShortcut("a b!"))
     }
+
+    @Test fun shortcutSurvivesSaveAndOldFilesLoadWithoutOne() {
+        val file = Files.createTempFile("history", ".json").toFile()
+        val store = ClipboardStore(file, expiryMillis = 0)
+        val a = store.add("the long saved text", now = 1000)!!
+        assertTrue(store.setShortcut(a.id, "uyi"))
+        store.save()
+        val reloaded = ClipboardStore(file, expiryMillis = 0)
+        assertEquals("uyi", reloaded.items(now = 2000).single().shortcut)
+        assertTrue(reloaded.items(now = 2000).single().pinned)
+        // A history written before shortcuts existed loads with none, whole.
+        file.writeText("""{"items":[{"id":7,"text":"old","timestamp":1000,"pinned":true}]}""")
+        val old = ClipboardStore(file, expiryMillis = 0).items(now = 2000).single()
+        assertEquals("old", old.text)
+        assertEquals("", old.shortcut)
+    }
 }

@@ -29,6 +29,21 @@ internal object Inflections {
     /** Shortest stem worth reading as a verb; `hes`, `ifs` are not. */
     private const val MIN_STEM = 3
 
+    /**
+     * Shortest singular worth reading as a plural's stem; see [isRegularPlural].
+     * Four, not [MIN_STEM]: `thes` and `ands` are slips with an `s` on a short
+     * function word, and they must stay correctable.
+     */
+    private const val MIN_PLURAL_STEM = 4
+
+    /** Singulars whose plural is not the regular one: `childs` is a slip, not a form. */
+    private val IRREGULAR_PLURAL_STEMS: Set<String> = hashSetOf(
+        "child", "person", "man", "woman", "foot", "tooth", "goose", "mouse", "louse",
+        "sheep", "deer", "fish", "ox", "die", "penny", "cactus", "fungus", "analysis",
+        "crisis", "thesis", "phenomenon", "criterion", "datum", "medium", "index",
+        "appendix", "matrix", "vertex", "syllabus", "focus", "bacterium", "curriculum",
+    )
+
     /** How many times rarer than the form a word may be in its list and still count; see [takesEnding]. */
     private const val LISTED_RATIO = 50L
 
@@ -50,6 +65,42 @@ internal object Inflections {
             'g' -> n > MIN_STEM + 2 && lower.endsWith("ing") && lettersOnly(lower) && isParticiple(lower, n, known)
             else -> false
         }
+    }
+
+    /**
+     * Whether [lower] is the regular plural of a singular [known] holds:
+     * `transformations` of `transformation`, `cities` of `city`, `boxes` of
+     * `box`, `houses` of `house`. [known] answers for lower-case spellings.
+     *
+     * The noun twin of [isVerbForm], and the gap it left: that rule asks for
+     * a verb witness (a past or participle of the stem), which a noun never
+     * gives, so a plural the ranked list left out while keeping the singular
+     * was read as a typo and "corrected" to the singular on space. A valid
+     * word is never autocorrected away, and a regular plural of a listed
+     * singular is a valid word whether the list counted it or not.
+     *
+     * Only the shapes English actually writes: plain `-s` never after a hiss
+     * or a consonant `y` (`fixs`, `trys` stay slips), `-es` only after one,
+     * `-ies` only from a consonant `y`. The stem needs [MIN_PLURAL_STEM]
+     * letters, so `thes` stays a slip for `the`, and a singular with an
+     * irregular plural vouches for nothing (`childs`).
+     */
+    fun isRegularPlural(lower: String, known: (String) -> Boolean): Boolean {
+        val n = lower.length
+        if (n <= MIN_PLURAL_STEM || lower[n - 1] != 's' || lower[n - 2] == 's') return false
+        if (!lettersOnly(lower)) return false
+        fun fits(stem: String) = stem.length >= MIN_PLURAL_STEM &&
+            stem !in IRREGULAR_PLURAL_STEMS && known(stem)
+        // cities, dictionaries: a consonant y turned i.
+        if (lower.endsWith("ies")) return fits(lower.substring(0, n - 3) + "y")
+        // boxes, watches, classes, heroes: -es after a hiss or an o.
+        if (lower.endsWith("es")) {
+            val stem = lower.substring(0, n - 2)
+            if (takesEs(stem) && fits(stem)) return true
+        }
+        // transformations, houses: plain -s, where English writes it.
+        val stem = lower.substring(0, n - 1)
+        return !takesEs(stem) && !endsConsonantY(stem) && fits(stem)
     }
 
     /**

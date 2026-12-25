@@ -4984,5 +4984,4 @@
     <string name="launch_emulated_close">Fermer</string>
     <string name="launch_emulated_expand">Ouvrir en plein écran</string>
     <string name="launch_probe_message">Vérification de la façon dont ce téléphone ouvre les applications…</string>
-    <string name="subtype_app_label">Clavier WM · %s</string>
 </resources>

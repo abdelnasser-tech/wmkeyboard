@@ -6185,7 +6185,10 @@ private fun ThemeEditorContent(
                 SliderRow(
                     R.string.theme_font_scale_title,
                     value = look.watch { it.fontScale ?: 1f },
-                    range = 0.7f..1.5f,
+                    // Same ceiling as the global KeyFontScaleRange, so a
+                    // theme carrying more than 1.5 (the Yandex preset
+                    // uses 1.8) can be opened and edited here.
+                    range = 0.7f..2.0f,
                     display = { "%.2f×".format(it) },
                 ) { update { t -> t.copy(fontScale = (it * 100).roundToInt() / 100f) } }
             }
@@ -10102,6 +10105,7 @@ internal suspend fun SettingsRepository.useTheme(settings: KeyboardSettings, id:
         setDeleteHoldDeletesWords(false)
         setLongPressFollowsSystem(false)
         setLongPressDelayMs(250)
+        setToolbarHoldDelayMs(250)
         setVoiceEnabled(true)
         setGestureTyping(true)
         setBackspaceSwipeDelete(true)

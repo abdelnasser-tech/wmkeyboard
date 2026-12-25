@@ -243,7 +243,7 @@ dictionary is in every build.
 ## Install
 
 <p>
-<a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/wasi-master/wmkeyboard"><img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" alt="Get it on Obtainium" height="72"></a>
+<a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/abdelnasser-tech/ywmkeyboard"><img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" alt="Get it on Obtainium" height="72"></a>
 </p>
 
 - **Google Play** carries the standard build. Play delivers the heavier on-device parts (the AI
@@ -356,10 +356,10 @@ gives you a local preview.
 
 ## Community
 
-- **Bugs and feature requests:** [GitHub issues](https://github.com/wasi-master/wmkeyboard/issues).
+- **Bugs and feature requests:** [GitHub issues](https://github.com/abdelnasser-tech/ywmkeyboard/issues).
   The About screen in the app has a Report a bug row that pre-fills one, and a bot turns a
   release crash trace into a readable one on your issue within a couple of minutes.
-- **Questions and ideas:** [GitHub Discussions](https://github.com/wasi-master/wmkeyboard/discussions).
+- **Questions and ideas:** [GitHub Discussions](https://github.com/abdelnasser-tech/ywmkeyboard/discussions).
 - **Chat:** [t.me/wmkeyboard](https://t.me/wmkeyboard) on Telegram.
 - **Anything you would rather not or can't post publicly:** [arianmollik323@gmail.com](mailto:arianmollik323@gmail.com).
   Security reports go through [private vulnerability reporting](SECURITY.md).

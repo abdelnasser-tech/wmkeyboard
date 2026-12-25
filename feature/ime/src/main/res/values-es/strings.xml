@@ -4988,5 +4988,4 @@
     <string name="launch_emulated_close">Cerrar</string>
     <string name="launch_emulated_expand">Abrir en pantalla completa</string>
     <string name="launch_probe_message">Comprobando cómo abre las aplicaciones este teléfono...</string>
-    <string name="subtype_app_label">WM Keyboard · %s</string>
 </resources>

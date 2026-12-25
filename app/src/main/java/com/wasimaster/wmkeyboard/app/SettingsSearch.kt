@@ -548,6 +548,7 @@ private fun SearchStrings.typingWritingRows(): List<SettingsSearchEntry> {
         row(R.string.typing_dot_endings_title, R.string.typing_dot_endings_subtitle),
         row(R.string.typing_hug_punctuation_title, R.string.typing_hug_punctuation_subtitle),
         row(R.string.typing_hug_punctuation_marks_title, R.string.typing_hug_punctuation_marks_hint),
+        row(R.string.typing_smart_dash_title, R.string.typing_smart_dash_subtitle),
         row(
             R.string.typing_language_punctuation_spacing_title,
             R.string.typing_language_punctuation_spacing_subtitle,
@@ -1973,6 +1974,7 @@ private fun SearchStrings.clipboardRows(): List<SettingsSearchEntry> {
         row(R.string.clipboard_collect_joiner_title, R.string.clipboard_collect_joiner_subtitle),
         row(R.string.clipboard_type_out_title, R.string.clipboard_type_out_subtitle),
         row(R.string.clipboard_bump_on_paste_title, R.string.clipboard_bump_on_paste_subtitle),
+        row(R.string.clipboard_close_after_insert_title, R.string.clipboard_close_after_insert_subtitle),
         row(R.string.clipboard_backspace_undoes_paste_title, R.string.clipboard_backspace_undoes_paste_subtitle),
         row(R.string.clipboard_type_tags_title, R.string.clipboard_type_tags_subtitle),
         row(R.string.clipboard_keep_rich_text_title, R.string.clipboard_keep_rich_text_subtitle),

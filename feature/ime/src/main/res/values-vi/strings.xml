@@ -4990,5 +4990,4 @@
     <string name="launch_emulated_close">Đóng</string>
     <string name="launch_emulated_expand">Mở toàn màn hình</string>
     <string name="launch_probe_message">Đang kiểm tra cách điện thoại này mở ứng dụng…</string>
-    <string name="subtype_app_label">Bàn phím WM · %s</string>
 </resources>

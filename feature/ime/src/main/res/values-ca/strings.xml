@@ -4990,5 +4990,4 @@
     <string name="launch_emulated_close">Tanca</string>
     <string name="launch_emulated_expand">Obre a pantalla completa</string>
     <string name="launch_probe_message">Comprovant com Obre aquest telèfon les aplicacions…</string>
-    <string name="subtype_app_label">Teclat WM · %s</string>
 </resources>

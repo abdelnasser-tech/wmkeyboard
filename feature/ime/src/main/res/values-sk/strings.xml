@@ -4990,5 +4990,4 @@
     <string name="launch_emulated_close">Zatvoriť</string>
     <string name="launch_emulated_expand">Otvoriť na celú obrazovku</string>
     <string name="launch_probe_message">Kontroluje sa, ako tento telefón otvára aplikácie…</string>
-    <string name="subtype_app_label">Klávesnica WM · %s</string>
 </resources>

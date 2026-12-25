@@ -4986,5 +4986,4 @@
     <string name="launch_emulated_close">بستن</string>
     <string name="launch_emulated_expand">باز کردن تمام صفحه</string>
     <string name="launch_probe_message">بررسی نحوه باز کردن برنامه‌ها توسط این گوشی…</string>
-    <string name="subtype_app_label">صفحه‌کلید WM · %s</string>
 </resources>

@@ -126,10 +126,10 @@ class HyphenCompoundTypingTest {
     }
 
     @Test
-    fun `a second hyphen is a dash and ends the word`() {
+    fun `a second hyphen is a smart dash and ends the word`() {
         val (editor, service) = typing()
         service.type("well--")
-        assertEquals("well--", editor.text)
+        assertEquals("well\u2014", editor.text)
         assertEquals("", service.uiState.value.composingPreview)
     }
 

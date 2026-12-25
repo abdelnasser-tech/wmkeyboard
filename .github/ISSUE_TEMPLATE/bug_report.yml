@@ -6,7 +6,7 @@ name: 🐛 Bug Report
 description: File a bug report here
 title: "[BUG]: "
 labels: ["bug"]
-assignees: ["wasi-master"]
+assignees: ["abdelnasser-tech"]
 body:
   - type: markdown
     attributes:
@@ -17,7 +17,7 @@ body:
         > [!IMPORTANT]
         > The latest version is **0.6.9**. Many reported bugs are already fixed in it, so please update first and check the bug still happens.
         >
-        > See your version in **Settings › About** ([open it directly](https://wmkeyboard.pages.dev/open/#wmkeyboard://setting/about_version_title)). Get the latest from the [releases page](https://github.com/wasi-master/wmkeyboard/releases/latest).
+        > See your version in **Settings › About** ([open it directly](https://wmkeyboard.pages.dev/open/#wmkeyboard://setting/about_version_title)). Get the latest from the [releases page](https://github.com/abdelnasser-tech/ywmkeyboard/releases/latest).
 
   - type: checkboxes
     id: latest-version

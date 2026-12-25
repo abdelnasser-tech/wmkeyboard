@@ -4993,5 +4993,4 @@
     <string name="launch_emulated_close">Sluiten</string>
     <string name="launch_emulated_expand">Open volledig scherm</string>
     <string name="launch_probe_message">Controleren hoe deze telefoon apps opent…</string>
-    <string name="subtype_app_label">WM-toetsenbord · %s</string>
 </resources>

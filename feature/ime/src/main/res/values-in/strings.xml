@@ -4990,5 +4990,4 @@
     <string name="launch_emulated_close">Tutup</string>
     <string name="launch_emulated_expand">Buka layar penuh</string>
     <string name="launch_probe_message">Memeriksa cara ponsel ini membuka aplikasi…</string>
-    <string name="subtype_app_label">Keyboard WM · %s</string>
 </resources>

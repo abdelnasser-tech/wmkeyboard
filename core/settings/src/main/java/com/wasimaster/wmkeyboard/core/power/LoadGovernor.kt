@@ -60,7 +60,17 @@ class LoadGovernor(private val context: Context) {
     private val lock = Any()
     private val tracker = LoadLevelTracker()
     private var deviceClass = DeviceClass.MID
+    private var classified = false
     private var television = false
+
+    /**
+     * The phone's class once [classify] has run, null before that, so
+     * a reader that paces by class alone never takes the mid-range
+     * starting guess for a measurement. Readable with adapting off,
+     * when [state] reads as no load at all.
+     */
+    val classifiedDeviceClass: DeviceClass?
+        get() = synchronized(lock) { if (classified) deviceClass else null }
 
     @Volatile
     private var enabled = true
@@ -345,6 +355,7 @@ class LoadGovernor(private val context: Context) {
         )
         synchronized(lock) {
             deviceClass = found
+            classified = true
             television = tv
         }
         publish()
