@@ -78604,7 +78604,14 @@ open class WMKeyboardService : InputMethodService() {
      */
     private fun currentFieldAutofillHints(): Array<out String>? {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return null
-        return currentInputEditorInfo?.autofillHints
+        // Read reflectively: the compile stub in this build does not
+        // expose the API 26 getter as a Kotlin property.
+        return runCatching {
+            @Suppress("UNCHECKED_CAST")
+            currentInputEditorInfo?.javaClass
+                ?.getMethod("getAutofillHints")
+                ?.invoke(currentInputEditorInfo) as? Array<out String>
+        }.getOrNull()
     }
 
     private fun maybeAutoCapitalize(knownCaps: Int? = null) {
