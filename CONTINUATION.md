@@ -484,7 +484,7 @@ send verbatim rule preserved. Also landed: Samsung smoothness
 first-frame step-zero, revoke-grants coarse-location row, clipboard
 shortcut underscore/digit preview and space expansion, English and
 Arabizi stored cross-link cleanup v3. VersionCode base 71, manifest 712 with the
-arm64 digit. Assemble run, APK size, SHA-256 and signer verification are recorded in the delivery message and folded back here in the next docs update.
+arm64 digit. Assemble succeeded run 51842341299 job 160275871843 on main 26049af8 after one compile-fix push for autofill hints. APK 179278932 bytes SHA-256 a26d8bb6d5a08151ee1bb02fedee9786b145a30561c5473a7c3b36be3934f61e, signer certificate bytes identical to recorded cert, label YWM Keyboard, package com.muse.ywmkeyboard, versionCode 712, arm64-v8a only.
 Device verdicts owed: first letter capital in try field and chat
 box, sentence boundaries, email field lower, Arabic unchanged,
 unshift override, capital after send, Samsung slow and fast morph

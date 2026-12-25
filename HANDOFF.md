@@ -56,7 +56,7 @@ his Yandex setup, including toolbar hold.
   not an update, ever.
 - No build is in progress at handoff. Next version is 0.6.9.20,
   versionCode base 72, manifest 722, unless the user directs otherwise.
-  Assemble run, APK size, SHA-256 and signer verification are recorded in the delivery message and folded back here in the next docs update.
+  Assemble succeeded run 51842341299 job 160275871843 on main 26049af8 after one compile-fix push for autofill hints. APK 179278932 bytes SHA-256 a26d8bb6d5a08151ee1bb02fedee9786b145a30561c5473a7c3b36be3934f61e, signer certificate bytes identical to recorded cert, label YWM Keyboard, package com.muse.ywmkeyboard, versionCode 712, arm64-v8a only.
 - Device verdicts still owed are listed under Remaining work. Nothing
   in that list may be claimed fixed until the user reports it on device.
 
@@ -398,6 +398,6 @@ Device test owed: no.
   preserved. Also landed: Samsung smoothness first-frame step-zero,
   revoke-grants coarse-location row, clipboard shortcut
   underscore/digit preview, English/Arabizi cleanup v3.
-  Assemble run, APK size, SHA-256 and signer verification are recorded in the delivery message and folded back here in the next docs update. Device verdicts
+  Assemble succeeded run 51842341299 job 160275871843 on main 26049af8 after one compile-fix push for autofill hints. APK 179278932 bytes SHA-256 a26d8bb6d5a08151ee1bb02fedee9786b145a30561c5473a7c3b36be3934f61e, signer certificate bytes identical to recorded cert, label YWM Keyboard, package com.muse.ywmkeyboard, versionCode 712, arm64-v8a only. Device verdicts
   owed: Samsung 120Hz slow/fast morph video, coarse-location revoke,
   underscore/digit shortcut pill, and all earlier open verdicts.
