@@ -3769,6 +3769,29 @@ class SuggestionEngine(
             '-' in lower && writesPortuguese() && PortugueseClitics.isEnclitic(lower, ::listedOrLearned)
     }
 
+    /**
+     * Whether [word] stands as typed because it is a valid word, even when
+     * no list in the walk holds it: [isKnownWord], a word of the bundled
+     * AOSP list ([phraseList], which knows the plurals and verb forms the
+     * ranked list leaves out), or a regular plural of a listed singular
+     * ([Inflections.isRegularPlural]). For the rules that act on a typed word
+     * without asking [decideCorrection], Space takes the top suggestion
+     * above all, which must never replace a real word with the strip's head.
+     *
+     * The AOSP list is asked only as an exemption, never as a candidate
+     * source, and only while English is the language in front
+     * ([englishSources], as in [decoderCall]): typed German must not stand
+     * because an English list happens to hold the spelling. The plural rule
+     * follows [Inflections.isVerbForm]'s guard, English in the mix at all.
+     */
+    fun isValidAsTyped(word: String): Boolean {
+        if (isKnownWord(word)) return true
+        val lower = word.lowered()
+        if (englishSources && phraseList.contains(lower)) return true
+        return (englishSources || englishAsSecondary) &&
+            Inflections.isRegularPlural(lower) { inDictionaries(it) }
+    }
+
     /** Whether the user's own words hold [lower], in either Vietnamese tone style. */
     private fun learnedInEitherStyle(lower: String): Boolean {
         if (userLexicon.contains(lower)) return true
@@ -9797,6 +9820,18 @@ class SuggestionEngine(
         // A verb form (-s, -ed, -ing) the list left out while keeping the verb (#395).
         if (!known && (englishSources || englishAsSecondary) &&
             Inflections.isVerbForm(lower) { inDictionaries(it) }
+        ) {
+            return NO_CORRECTION
+        }
+        // A valid word the ranked list left out is never corrected away:
+        // the bundled AOSP list knows it (`transformations`), or it is the
+        // regular plural of a singular a list holds while the plural itself
+        // never made the cut. The verb rule above cannot see a noun plural,
+        // since it asks the stem for a past or participle witness, so the
+        // cheapest fix for `transformations` was deleting its `s`.
+        if (!known && englishSources && phraseList.contains(lower)) return NO_CORRECTION
+        if (!known && (englishSources || englishAsSecondary) &&
+            Inflections.isRegularPlural(lower) { inDictionaries(it) }
         ) {
             return NO_CORRECTION
         }

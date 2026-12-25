@@ -366,3 +366,22 @@ need migrations instead. Say so on every delivery where it applies.
   default ON (new key, absent reads ON, no re-import), smart dash
   default ON, upstream links clear-cut groups. Held: prediction eval
   tolerance user pick, docs site, Telegram, money, email, stores.
+- 2026-12-24: 0.6.9.12 follow-up round. User: English must not
+  recommend Arabic and vice versa (screenshot ff offering Arabic).
+  Root cause stored secondaryLanguages en-ar cross links plus Arabic
+  phonetic scheme reading Latin as romanization. One-time migration
+  clears only en-ar cross links, other secondaries untouched.
+  Autocorrect valid-word protection: regular plurals and AOSP list as
+  exemption only, exact suggestion never replaced on space,
+  Transformations stays, typos still correct, tolerance untouched.
+  Clipboard shortcut: storage and expansion already existed, card tag
+  chip and editor Shortcut field added, import and sync keep triggers;
+  a trigger YWM never stored must be set once in the new field.
+  Samsung speed, transformations, cadence builders: device-class
+  pacing, cascade extension, container timeline, clip double-scale
+  fix, size/baseline lerp every char, width-balanced ellipsize,
+  dp-exact autosize, integer alpha, high-refresh frame gate, surviving
+  slot finishes own morph, interval formula is Samsung arithmetic
+  sum of gaps divided by count minus 1 (verified bytecode, do not
+  "fix" it to average gap). Yandex 134.3 archive supplied as parity
+  reference, behavior and numbers only.

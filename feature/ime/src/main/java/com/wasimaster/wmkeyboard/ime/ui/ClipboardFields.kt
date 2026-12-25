@@ -286,6 +286,8 @@ data class ClipboardPanelActions(
     val onCombineSave: () -> Unit = {},
     /** The clip editor's Tags button, or the tags editor's Edit: save, and open the other on the same clip (#612). */
     val onEditSwitch: () -> Unit = {},
+    /** The clip editor's Shortcut field: save, and open the shortcut editor on the same clip. */
+    val onEditShortcutSwitch: () -> Unit = {},
     /** Leave Combine. */
     val onCombineCancel: () -> Unit = {},
     /** The selection bar's Delete: every picked clip, with one Undo (#612). */
@@ -4432,6 +4434,7 @@ private fun ClipFullTextPopup(
                         }
                     }
                     ClipNameText(item, Modifier.padding(start = 14.dp, end = 14.dp, top = 2.dp), kb.popupText, maxLines = 2)
+                    ClipShortcutChip(item, Modifier.padding(start = 14.dp, end = 14.dp, top = 4.dp))
                     // The clip's tags (#612), on a line that scrolls sideways.
                     if (item.tags.isNotEmpty()) {
                         ClipTagsLine(item, null, null, Modifier.padding(start = 14.dp, end = 14.dp, top = 2.dp))
@@ -5350,6 +5353,7 @@ private fun ClipNamedBody(item: ClipItem, lines: Int, hold: ClipHold, gap: Dp) {
     }
     if (face == null) {
         ClipNameText(item, Modifier.padding(bottom = gap))
+        ClipShortcutChip(item, Modifier.padding(bottom = gap))
         ClipBody(item, maxLines = clipShownLines(item, lines), hold = hold)
         return
     }
@@ -5358,6 +5362,7 @@ private fun ClipNamedBody(item: ClipItem, lines: Int, hold: ClipHold, gap: Dp) {
         if (face.title.isNotEmpty()) {
             ClipTitleText(face.title, Modifier.padding(bottom = gap), MaterialTheme.colorScheme.onSurface, maxLines = 1)
         }
+        ClipShortcutChip(item, Modifier.padding(bottom = gap))
         ClipBody(body, maxLines = clipShownLines(item, lines), hold = hold)
     }
 }
@@ -5375,15 +5380,40 @@ private fun ClipNameText(
     maxLines: Int = 1,
 ) {
     val name = item.shownName
-    // Yandex-style: the shortcut rides on the card as a small chip label.
-    val title = when {
-        name.isNotEmpty() && item.shortcut.isNotEmpty() -> "$name  ·  ${item.shortcut}"
-        name.isNotEmpty() -> name
-        else -> item.shortcut
+    if (name.isEmpty()) return
+    val description = stringResource(R.string.ime_clip_name_desc, name)
+    ClipTitleText(name, modifier.clearAndSetSemantics { contentDescription = description }, color, maxLines)
+}
+
+/**
+ * [item]'s shortcut trigger as a small tag chip on its card, the way Yandex
+ * marks a saved clip: the word that, typed with a space after it, inserts
+ * the clip. Nothing for a clip with no shortcut, and never for a secret.
+ */
+@Composable
+private fun ClipShortcutChip(item: ClipItem, modifier: Modifier = Modifier) {
+    if (item.shortcut.isEmpty() || item.sensitive) return
+    val kb = LocalKbTheme.current
+    val shape = RoundedCornerShape(50)
+    val description = stringResource(R.string.ime_clip_shortcut_desc, item.shortcut)
+    Box(
+        modifier = modifier
+            .clip(shape)
+            .background(kb.chip)
+            .border(1.dp, kb.accent.copy(alpha = 0.55f), shape)
+            .clearAndSetSemantics { contentDescription = description }
+            .padding(horizontal = 7.dp, vertical = 2.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            item.shortcut,
+            fontSize = 10.sp,
+            lineHeight = 12.sp,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+            color = kb.accent,
+        )
     }
-    if (title.isEmpty()) return
-    val description = stringResource(R.string.ime_clip_name_desc, title)
-    ClipTitleText(title, modifier.clearAndSetSemantics { contentDescription = description }, color, maxLines)
 }
 
 /** A clip's name or a note's title, over its body. */
@@ -5604,20 +5634,27 @@ internal fun ClipEditDialog(
     val clip = state.clipboardItems.firstOrNull { it.id == edit.id }
     // None beside a name, which is one line and done.
     val switchable = clip != null && !edit.name && !edit.shortcut && (!edit.tags || clip.clipEditable)
+    // The Shortcut field under the text box, as on Yandex's Edit screen: a
+    // fresh clip and a saved textual one can carry a trigger, a secret or a
+    // note cannot.
+    val shortcutField = edit.text &&
+        (edit.fresh || (clip != null && clip.kind.isTextual && !clip.sensitive && !clip.isNote))
     // Saving an empty list takes the tags off (#612), and an empty name the
     // name; an empty clip is never saved.
     val savable = !edit.text || edit.draft.isNotBlank()
     // Cancel, Save and that button, for a physical keyboard, whose Enter is a line break here.
+    val actionCount = 2 + (if (switchable) 1 else 0) + (if (shortcutField) 1 else 0)
     PanelFocusTarget(
         panel = PanelMode.CLIPBOARD,
         region = FocusRegion.ACTIONS,
-        count = if (switchable) 3 else 2,
-        columns = if (switchable) 3 else 2,
+        count = actionCount,
+        columns = actionCount,
         onActivate = { index ->
-            when (index) {
-                0 -> actions.onEditCancel()
-                1 -> actions.onEditSave()
-                else -> actions.onEditSwitch()
+            when {
+                index == 0 -> actions.onEditCancel()
+                index == 1 -> actions.onEditSave()
+                switchable && index == 2 -> actions.onEditSwitch()
+                else -> actions.onEditShortcutSwitch()
             }
         },
     )
@@ -5707,6 +5744,51 @@ internal fun ClipEditDialog(
                             ),
                             textColor = MaterialTheme.colorScheme.onSurface,
                             placeholderColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+                // The Shortcut field: the trigger this clip already has, or
+                // that it may have one. Pressing it saves the text and opens
+                // the shortcut editor, so a fresh clip gets both in one
+                // sitting instead of the trigger hiding in the hold menu.
+                if (shortcutField) {
+                    val current = clip?.shortcut.orEmpty()
+                    Row(
+                        modifier = Modifier
+                            .padding(top = 6.dp, end = 6.dp)
+                            .fillMaxWidth()
+                            .clip(fieldShape)
+                            .background(kb.chip)
+                            .chipBorder(kb, fieldShape)
+                            .focusRing(focused == (if (switchable) 3 else 2), fieldShape)
+                            .clickable(enabled = savable) { actions.onEditShortcutSwitch() }
+                            .padding(horizontal = 10.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Icon(
+                            Icons.Outlined.Keyboard,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp),
+                            tint = kb.popupText.copy(alpha = if (savable) 0.7f else 0.35f),
+                        )
+                        Spacer(Modifier.width(6.dp))
+                        Text(
+                            stringResource(R.string.ime_clip_shortcut),
+                            fontSize = 13.sp,
+                            maxLines = 1,
+                            color = kb.popupText.copy(alpha = if (savable) 1f else 0.4f),
+                        )
+                        Spacer(Modifier.weight(1f))
+                        Text(
+                            if (current.isEmpty()) {
+                                stringResource(R.string.ime_clip_shortcut_optional)
+                            } else {
+                                current
+                            },
+                            fontSize = 13.sp,
+                            fontWeight = if (current.isEmpty()) FontWeight.Normal else FontWeight.SemiBold,
+                            maxLines = 1,
+                            color = if (current.isEmpty()) kb.popupText.copy(alpha = 0.55f) else kb.accent,
                         )
                     }
                 }

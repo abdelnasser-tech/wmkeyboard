@@ -1,5 +1,6 @@
 package com.wasimaster.wmkeyboard.core.settings.foreign
 
+import com.wasimaster.wmkeyboard.core.clipboard.parseClipShortcut
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.InputStream
@@ -13,8 +14,18 @@ import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.longOrNull
 
-/** One text clip from another keyboard's history (#1542). */
-data class ForeignClip(val text: String, val timestamp: Long?, val pinned: Boolean)
+/**
+ * One text clip from another keyboard's history (#1542). [shortcut] is its
+ * saved-clip trigger, where the other keyboard kept one: typing it with a
+ * space after it inserts the clip, as a Yandex saved clip does. A clip with
+ * a shortcut is pinned, so it is saved rather than history that expires.
+ */
+data class ForeignClip(
+    val text: String,
+    val timestamp: Long?,
+    val pinned: Boolean,
+    val shortcut: String = "",
+)
 
 /**
  * The clipboard history in another keyboard's backup (#1542), for Import into
@@ -53,6 +64,7 @@ object ForeignClipboard {
     private val TEXT_KEYS = listOf("text", "content", "clipText", "value", "data")
     private val TIME_KEYS = listOf("timestamp", "timeStamp", "creationTimestampMs", "createdAt", "created", "time", "date")
     private val PIN_KEYS = listOf("pinned", "isPinned", "is_pinned")
+    private val SHORTCUT_KEYS = listOf("shortcut", "trigger", "abbreviation")
     private val SENSITIVE_KEYS = listOf("isSensitive", "sensitive", "is_sensitive")
     private val MEDIA_TYPES = setOf("IMAGE", "VIDEO", "FILE", "2", "3")
 
@@ -139,11 +151,20 @@ object ForeignClipboard {
         if (SENSITIVE_KEYS.any { (entry[it] as? JsonPrimitive)?.booleanOrNull == true }) return null
         val time = TIME_KEYS.firstNotNullOfOrNull { key -> (entry[key] as? JsonPrimitive)?.longOrNull }
             ?.let { if (it in 1..SECONDS_BEFORE_2100) it * 1000 else it }
-        val pinned = pinnedList || PIN_KEYS.any { (entry[it] as? JsonPrimitive)?.booleanOrNull == true }
-        return ForeignClip(text, time, pinned)
+        val shortcut = SHORTCUT_KEYS.firstNotNullOfOrNull { key ->
+            (entry[key] as? JsonPrimitive)?.takeIf { it.isString }?.content
+        }?.let(::parseClipShortcut).orEmpty()
+        val pinned = pinnedList || shortcut.isNotEmpty() ||
+            PIN_KEYS.any { (entry[it] as? JsonPrimitive)?.booleanOrNull == true }
+        return ForeignClip(text, time, pinned, shortcut)
     }
 
-    /** Each text once, the pinned copy winning, newest first, at most [MAX_CLIPS]. */
+    /**
+     * Each text once, the pinned copy winning and a shortcut from either
+     * copy kept, newest first, at most [MAX_CLIPS]. One trigger inserts one
+     * clip, so where two texts claim the same shortcut the newer keeps it
+     * and the other arrives as an ordinary saved clip.
+     */
     private fun tidy(clips: List<ForeignClip>): List<ForeignClip> {
         val byText = LinkedHashMap<String, ForeignClip>()
         for (clip in clips) {
@@ -153,10 +174,21 @@ object ForeignClipboard {
                 else -> seen.copy(
                     pinned = seen.pinned || clip.pinned,
                     timestamp = listOfNotNull(seen.timestamp, clip.timestamp).maxOrNull(),
+                    shortcut = seen.shortcut.ifEmpty { clip.shortcut },
                 )
             }
         }
-        return byText.values.sortedByDescending { it.timestamp ?: Long.MIN_VALUE }.take(MAX_CLIPS)
+        val taken = HashSet<String>()
+        return byText.values
+            .sortedByDescending { it.timestamp ?: Long.MIN_VALUE }
+            .map { clip ->
+                if (clip.shortcut.isEmpty() || taken.add(clip.shortcut.lowercase())) {
+                    clip
+                } else {
+                    clip.copy(shortcut = "")
+                }
+            }
+            .take(MAX_CLIPS)
     }
 
     private fun readCapped(input: InputStream): ByteArray? {

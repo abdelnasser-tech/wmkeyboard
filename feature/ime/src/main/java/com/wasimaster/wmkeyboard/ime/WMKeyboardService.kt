@@ -1743,6 +1743,9 @@ open class WMKeyboardService : InputMethodService() {
     private fun applyDeviceLoad(load: DeviceLoad) {
         deviceLoad = load
         ThemeFramePacing.budget = MotionBudget.of(load)
+        // The class alone, even with adapting off: Samsung's morph
+        // pace follows it and never the load.
+        loadGovernor.classifiedDeviceClass?.let { ThemeFramePacing.deviceClass = it }
         // A glide coverage check put off while the phone was struggling is
         // asked again once it is not.
         if (load.level != LoadLevel.HEAVY && glideCoverageDeferred) {
@@ -6433,7 +6436,7 @@ open class WMKeyboardService : InputMethodService() {
             serviceScope.launch { settingsRepository.seedNewDefaultModes() }
             serviceScope.launch { settingsRepository.settleSensitiveClipDefault() }
             serviceScope.launch { settingsRepository.migratePluginTiles() }
-            serviceScope.launch { settingsRepository.migrateYwmStripButtons(); settingsRepository.migrateYwmHoldDelay() }
+            serviceScope.launch { settingsRepository.migrateYwmStripButtons(); settingsRepository.migrateYwmHoldDelay(); settingsRepository.migrateYwmEnArSecondaries() }
             // Custom buttons made before they were tools get their place (#1345).
             serviceScope.launch { settingsRepository.placeCustomButtonTools() }
             watchPluginTools()
@@ -7396,7 +7399,7 @@ open class WMKeyboardService : InputMethodService() {
         loadDictionariesAndEmoji()
         serviceScope.launch { settingsRepository.seedNewDefaultModes() }
         serviceScope.launch { settingsRepository.migratePluginTiles() }
-        serviceScope.launch { settingsRepository.migrateYwmStripButtons(); settingsRepository.migrateYwmHoldDelay() }
+        serviceScope.launch { settingsRepository.migrateYwmStripButtons(); settingsRepository.migrateYwmHoldDelay(); settingsRepository.migrateYwmEnArSecondaries() }
         serviceScope.launch { settingsRepository.placeCustomButtonTools() }
         watchPluginTools()
         // An enabled-subtype list written before the unlock only lived until
@@ -28002,16 +28005,19 @@ open class WMKeyboardService : InputMethodService() {
      * ([com.wasimaster.wmkeyboard.core.settings.AutocorrectSettings.spaceTakesTop]):
      * what a space puts in for [typed] when the confidence gate made no fix,
      * cased like [typed]. Null when the setting is off, when [typed] is a word
-     * the keyboard knows (it goes in as typed, as SwiftKey keeps a real word),
-     * or when the head is not a plain word: [typed] itself, an emoji, an
-     * address or a phrase. [suggestions] must be the strip for [typed].
+     * the keyboard knows or a valid word it merely never counted (it goes in
+     * as typed, as SwiftKey keeps a real word), when the strip offers [typed]
+     * exactly in any slot ([exactWordOffered]), or when the head is not a
+     * plain word: [typed] itself, an emoji, an address or a phrase.
+     * [suggestions] must be the strip for [typed].
      */
     private fun stripHeadForSpace(state: KeyboardUiState, typed: String, suggestions: List<String>?): String? {
         if (!state.settings.correction.spaceTakesTop || typed.isEmpty() || suggestions.isNullOrEmpty()) return null
         if (!state.correctsWords || !state.allowsTypingIntelligence) return null
         if (state.composer.isTransliterating || state.composer.isConversion || state.layouts.ambiguousKeys) return null
+        if (exactWordOffered(typed, suggestions)) return null
         val head = suggestions.first()
-        if (head.equals(typed, ignoreCase = true) || head.any { it.isWhitespace() } || '@' in head) return null
+        if (head.any { it.isWhitespace() } || '@' in head) return null
         // A secondary language's word must not replace a word typed in
         // another script: with EN+AR paired, an Arabic strip head once
         // stood ready to swallow an English typo whole.
@@ -28021,7 +28027,7 @@ open class WMKeyboardService : InputMethodService() {
         if (typedScript != null && scriptOf(head) != typedScript) return null
         if (EmojiGraphemes.isEmojiOnly(head)) return null
         val engine = suggestionEngine ?: return null
-        if (engine.isKnownWord(typed) || engine.keepsOldSpelling(typed)) return null
+        if (engine.isValidAsTyped(typed) || engine.keepsOldSpelling(typed)) return null
         return caseLike(head, typed, state.language.letterCaseIsSpelling)
     }
 
@@ -73534,6 +73540,7 @@ open class WMKeyboardService : InputMethodService() {
         onEditSave = ::onClipEditSave,
         onEditCancel = ::onClipEditCancel,
         onEditSwitch = ::onClipEditSwitch,
+        onEditShortcutSwitch = ::onClipEditShortcut,
         onViewToggle = ::onClipboardViewToggle,
         onUndoDelete = ::onClipboardUndoDelete,
         onUndoDismiss = ::onClipboardUndoDismiss,
@@ -74468,6 +74475,22 @@ open class WMKeyboardService : InputMethodService() {
         val id = saveClipEdit() ?: return
         val clip = clipboardStore.items().firstOrNull { it.id == id } ?: return
         if (edit.tags) onClipEditStart(clip) else onClipTagsStart(clip)
+    }
+
+    /**
+     * The Shortcut field in the clip editor: saves the text, as Save does,
+     * and opens the shortcut editor on the same clip. A fresh clip is added
+     * first, so its trigger can be set in the same sitting, the way Yandex's
+     * Edit screen offers the text and the shortcut together. A search the
+     * editor was opened from is still where the shortcut editor goes back
+     * to: saving reopens it, and the shortcut editor takes it from there.
+     */
+    fun onClipEditShortcut() {
+        if (!isClipboardAccessible()) return
+        if (_uiState.value.clipEdit?.text != true) return
+        val id = saveClipEdit() ?: return
+        val clip = clipboardStore.items().firstOrNull { it.id == id } ?: return
+        onClipShortcutStart(clip)
     }
 
     /**

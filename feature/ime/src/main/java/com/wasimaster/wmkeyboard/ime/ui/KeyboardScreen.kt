@@ -5804,23 +5804,66 @@ internal fun CachedTextLine(
                 // displayed form out beside the full one for the morph;
                 // the resting draw keeps the full layout.
                 fun morphLayout(): TextLayoutResult {
-                    if (!morph || !result.isLineEllipsized(0)) return result
+                    // At or over Samsung's 20-char renderer limit there is
+                    // no morph to lay the displayed form out for.
+                    if (!morph || !result.isLineEllipsized(0) ||
+                        result.layoutInput.text.length >= 20
+                    ) {
+                        return result
+                    }
                     val text = result.layoutInput.text.text
                     val maxWidth = constraints.maxWidth
-                    fun fits(candidate: String): Boolean =
+                    fun widthOf(candidate: String): Int =
                         measurer.naturalLine(AnnotatedString(candidate), style, density, layoutDirection)
-                            .size.width <= maxWidth
+                            .size.width
                     var displayed = "\u2026"
-                    for (keep in text.length - 1 downTo 1) {
-                        val candidate = when (overflow) {
-                            TextOverflow.MiddleEllipsis ->
-                                text.take((keep + 1) / 2) + "\u2026" + text.takeLast(keep / 2)
-                            TextOverflow.StartEllipsis -> "\u2026" + text.takeLast(keep)
-                            else -> text.take(keep) + "\u2026"
+                    if (overflow == TextOverflow.MiddleEllipsis) {
+                        // Samsung ellipsizes through the platform text
+                        // layout, whose middle split balances the width
+                        // kept on each side, not the character count: an
+                        // equal-count split of a word with narrow letters
+                        // up front keeps a different string than the
+                        // resting ellipsized line shows, and the morph
+                        // would land on a snap. Rank every split by most
+                        // characters kept, then closest width balance,
+                        // then the extra character on the left, and take
+                        // the first that fits measured whole.
+                        val prefix = IntArray(text.length + 1) {
+                            if (it == 0) 0 else widthOf(text.take(it))
                         }
-                        if (fits(candidate)) {
-                            displayed = candidate
-                            break
+                        val suffix = IntArray(text.length + 1) {
+                            if (it == 0) 0 else widthOf(text.takeLast(it))
+                        }
+                        val splits = mutableListOf<Triple<Int, Int, Int>>()
+                        for (keep in text.length - 1 downTo 1) {
+                            for (left in 0..keep) {
+                                val balance = kotlin.math.abs(prefix[left] - suffix[keep - left])
+                                splits += Triple(keep, left, balance)
+                            }
+                        }
+                        splits.sortWith(
+                            compareByDescending<Triple<Int, Int, Int>> { it.first }
+                                .thenBy { it.third }
+                                .thenBy { kotlin.math.abs(it.second * 2 - it.first - 1) },
+                        )
+                        for ((keep, left, _) in splits) {
+                            val candidate = text.take(left) + "\u2026" + text.takeLast(keep - left)
+                            if (widthOf(candidate) <= maxWidth) {
+                                displayed = candidate
+                                break
+                            }
+                        }
+                    } else {
+                        for (keep in text.length - 1 downTo 1) {
+                            val candidate = if (overflow == TextOverflow.StartEllipsis) {
+                                "\u2026" + text.takeLast(keep)
+                            } else {
+                                text.take(keep) + "\u2026"
+                            }
+                            if (widthOf(candidate) <= maxWidth) {
+                                displayed = candidate
+                                break
+                            }
                         }
                     }
                     return measurer.measure(
@@ -5862,7 +5905,7 @@ internal fun CachedTextLine(
                 val plan = swap.plan
                 if (morph && fade != null && old != null && plan != null && morphable(old, shownLine)) {
                     with(SamsungMorph) {
-                        drawMorph(plan, old, shownLine, color, fade.elapsedMs(swap.run), fade.morphDurationMs)
+                        drawMorph(plan, old, shownLine, color, fade.elapsedMs(swap.run), fade.morphDurationMsFor(swap.run))
                     }
                     return@drawBehind
                 }
@@ -7626,9 +7669,12 @@ internal fun RowScope.LatinSuggestionChips(
         // The user's own text scale rides on whichever base is in force, so a
         // theme that sets its own suggestion size is scaled rather than replaced.
         // Samsung's candidates top out at 17dp, so its style takes that size
-        // outright instead of the ambient 16sp.
+        // outright instead of the ambient 16sp. The dimens are dp, not sp:
+        // dividing by the system font scale keeps the drawn size at 17dp
+        // whatever accessibility text size is set, as Samsung's does. The
+        // user's own strip text scale still multiplies it below.
         val unscaledSize = when {
-            samsungStrip -> SamsungSuggestionFontSize
+            samsungStrip -> (SamsungSuggestionFontSizeDp / density.fontScale).sp
             baseStyle.fontSize.isSpecified -> baseStyle.fontSize
             else -> SuggestionFontSize
         }
@@ -7990,9 +8036,25 @@ internal fun RowScope.LatinSuggestionChips(
                         // 17dp down to a 12dp floor, never condensing, and
                         // ellipsizes the middle past the floor. The morph
                         // runs through all of it, size lerping as it goes.
+                        // The floor is 12dp absolute, not 12/17 of whatever
+                        // size this slot starts at: a secondary word or a
+                        // reduced text scale starts below 17dp and must not
+                        // autosize under Samsung's minimum. The fitted size
+                        // steps in whole pixels, the platform autosize step
+                        // granularity, floored so the word still fits.
                         val availablePx = with(density) { wordWidth.toPx() }
-                        val scale = if (measured > 0) {
-                            (availablePx / measured.toFloat()).coerceIn(12f / 17f, 1f)
+                        val basePx = with(density) { slotSize.toPx() }
+                        val floorScale = if (basePx > 0f) {
+                            (SamsungSuggestionMinFontSizeDp * density.density / basePx)
+                                .coerceAtMost(1f)
+                        } else {
+                            1f
+                        }
+                        val scale = if (measured > 0 && basePx > 0f) {
+                            val fittedPx = kotlin.math.floor(
+                                basePx * availablePx / measured.toFloat(),
+                            )
+                            (fittedPx / basePx).coerceIn(floorScale, 1f)
                         } else {
                             1f
                         }
@@ -8338,8 +8400,11 @@ private val SuggestionPillInset = 5.dp
 /** Fallback base size when the ambient text style doesn't name one (Material's `bodyLarge`). */
 private val SuggestionFontSize = 16.sp
 
-/** Samsung's candidate text size (`candidate_max_text_size`), taken under its suggestion style. */
-private val SamsungSuggestionFontSize = 17.sp
+/** Samsung's candidate text size (`candidate_max_text_size`), in dp as the dimen is. */
+private const val SamsungSuggestionFontSizeDp = 17f
+
+/** Samsung's candidate autosize floor (`candidate_min_text_size`), in dp as the dimen is. */
+private const val SamsungSuggestionMinFontSizeDp = 12f
 
 /** Samsung's auto-replace candidate colour (`candidate_auto_replace_text_color`), light and dark. */
 private val SamsungAutoReplaceColor = Color(0xFF387AFF)

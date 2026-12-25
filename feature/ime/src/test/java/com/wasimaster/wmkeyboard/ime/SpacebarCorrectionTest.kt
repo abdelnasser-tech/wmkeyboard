@@ -1,7 +1,9 @@
 package com.wasimaster.wmkeyboard.ime
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** When a change is certain enough for the spacebar, and which one it is ([spaceOutput]). */
@@ -85,6 +87,16 @@ class SpacebarCorrectionTest {
         for (board in listOf(SpaceBoard.VIETNAMESE, SpaceBoard.PHONETIC)) {
             assertNull(spaceOutput(word(board, apostrophe = "don't", stripHead = "tech")))
         }
+    }
+
+    @Test
+    fun `the exact typed word on the strip stands as typed`() {
+        // Any slot, any case: a space must not fix a word the strip itself
+        // offers exactly, however blue another slot is.
+        assertTrue(exactWordOffered("Transformations", listOf("Transformation", "transformations")))
+        assertTrue(exactWordOffered("transformations", listOf("Transformations")))
+        assertFalse(exactWordOffered("teh", listOf("the", "tech")))
+        assertFalse(exactWordOffered("", listOf("the")))
     }
 
     @Test

@@ -111,6 +111,11 @@ class SamsungMorphTest {
         assertEquals(300, SamsungMorph.baseMs(1f))
         assertEquals(300, SamsungMorph.baseMs(0.5f))
         assertEquals(150, SamsungMorph.baseMs(2f))
+        // A medium or low class phone starts at 150 and stays there
+        // at every speed: the floor and the class total are one.
+        assertEquals(150, SamsungMorph.baseMs(1f, deviceTotalMs = 150))
+        assertEquals(150, SamsungMorph.baseMs(0.5f, deviceTotalMs = 150))
+        assertEquals(150, SamsungMorph.baseMs(2f, deviceTotalMs = 150))
     }
 
     @Test
@@ -152,6 +157,20 @@ class SamsungMorphTest {
         // The ordinary morph and whole-word fallbacks end inside the total.
         assertEquals(0, SamsungMorph.fallbackExtensionMs("hello", "hallo"))
         assertEquals(0, SamsungMorph.fallbackExtensionMs("a", "abcdefghijklmnopq"))
+    }
+
+    @Test
+    fun `a growing right-aligned section runs past the total`() {
+        // One leaving char, twelve entering, right-aligned: Samsung
+        // delays the entering side by 11 intervals of 19 and cascades
+        // 12 chars of 65, so the last ends at 483, not 300, and its
+        // animator set total says so.
+        assertEquals(183, SamsungMorph.timelineExtensionMs("xabc", "yyyyyyyyyyyyabc", 300))
+        // Ordinary sections and the single segment end inside it.
+        assertEquals(0, SamsungMorph.timelineExtensionMs("hello", "hallo", 300))
+        assertEquals(0, SamsungMorph.timelineExtensionMs("abc", "xabc", 300))
+        // A fallback cascade extends by its stagger, as before.
+        assertEquals(75, SamsungMorph.timelineExtensionMs("", "word", 300))
     }
 
     private companion object {

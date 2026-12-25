@@ -2464,7 +2464,7 @@ internal fun AboutSettings(
         // YWM Keyboard has no Play or F-Droid listing, so the only share
         // link offered is the fork repository. Sharing a store URL built
         // from the fork package name would send people to a dead listing.
-        item(waitsOnSetting = false) {
+        item(visible = true, waitsOnSetting = false) {
             NavRow(
                 R.string.about_share_github_link,
                 SOURCE_URL.removePrefix("https://"),

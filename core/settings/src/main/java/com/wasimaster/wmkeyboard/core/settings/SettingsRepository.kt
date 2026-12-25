@@ -2829,6 +2829,26 @@ internal fun ywmStripShortcutsKept(stored: List<ToolbarTool>): List<ToolbarTool>
     stored.filterNot { it in YwmRemovedStripTools }
 
 /**
+ * [stored] "Also suggest from" picks with the English and Arabic cross
+ * links taken out (YWM Keyboard, 2026-12-24). Arabic under English made
+ * the strip read Latin typing as Arabic romanization, so `ff` offered
+ * Arabic words beside `if` and `of`, and English under Arabic did the
+ * reverse. Suggestions stay in the language being typed; every other
+ * pick is left as stored, and re-adding either link in Settings sticks
+ * because the migration that calls this runs once, behind a flag.
+ */
+internal fun ywmSecondariesKept(
+    stored: Map<String, List<String>>,
+): Map<String, List<String>> =
+    stored.mapValues { (primary, secondaries) ->
+        when (primary) {
+            "en" -> secondaries.filterNot { it == "ar" }
+            "ar" -> secondaries.filterNot { it == "en" }
+            else -> secondaries
+        }
+    }.filterValues { it.isNotEmpty() }
+
+/**
  * What a press and hold on a pinned tool does once the user has changed it
  * from the default. Absent from [ToolbarBehavior.holdActions] means the
  * default; see [holdActionOf].
@@ -15766,6 +15786,8 @@ class SettingsRepository(private val context: Context) {
         /** Set once [migrateYwmStripButtons] has taken the removed trio off the strip. */
         private val YWM_STRIP_BUTTONS_REMOVED = booleanPreferencesKey("ywm_strip_buttons_removed")
         private val YWM_HOLD_DELAY_250 = booleanPreferencesKey("ywm_hold_delay_250")
+        /** Set once [migrateYwmEnArSecondaries] has cleared the English and Arabic cross links. */
+        private val YWM_EN_AR_SECONDARIES_CLEARED = booleanPreferencesKey("ywm_en_ar_secondaries_cleared")
         private val TOOLBAR_STRIP_OWN_SIZE = booleanPreferencesKey("toolbar_strip_own_size")
         private val TOOLBAR_STRIP_TOOL_WIDTH = intPreferencesKey("toolbar_strip_tool_width")
         private val TOOLBAR_STRIP_ICON_SIZE = intPreferencesKey("toolbar_strip_icon_size")
@@ -20288,6 +20310,29 @@ class SettingsRepository(private val context: Context) {
                 prefs[TOOLBAR_HOLD_DELAY] = 250
             }
             prefs[YWM_HOLD_DELAY_250] = true
+        }
+
+    /**
+     * Takes Arabic out of English's "Also suggest from" picks and English
+     * out of Arabic's (YWM Keyboard, 2026-12-24), so each keyboard
+     * suggests only its own language. The stored picks are what fed the
+     * strip: Arabic is a phonetic scheme, so on the English keyboard the
+     * engine read Latin letters as Arabic romanization. One-time, behind
+     * a flag, so re-adding either link in Settings afterwards sticks.
+     * Run on every start, beside [migrateYwmStripButtons].
+     */
+    suspend fun migrateYwmEnArSecondaries() =
+        editPrefs { prefs ->
+            if (prefs[YWM_EN_AR_SECONDARIES_CLEARED] == true) return@editPrefs
+            prefs[SECONDARY_LANGUAGES]?.let { raw ->
+                val kept = ywmSecondariesKept(decodeSecondaryLanguages(raw))
+                if (kept.isEmpty()) {
+                    prefs.remove(SECONDARY_LANGUAGES)
+                } else {
+                    prefs[SECONDARY_LANGUAGES] = encodeSecondaryLanguages(kept)
+                }
+            }
+            prefs[YWM_EN_AR_SECONDARIES_CLEARED] = true
         }
 
     /**
@@ -25028,7 +25073,8 @@ class SettingsRepository(private val context: Context) {
                 put("id", JsonPrimitive(index + 1L))
                 put("text", JsonPrimitive(text))
                 put("timestamp", JsonPrimitive(time))
-                if (clip.pinned) put("pinned", JsonPrimitive(true))
+                if (clip.pinned || clip.shortcut.isNotEmpty()) put("pinned", JsonPrimitive(true))
+                if (clip.shortcut.isNotEmpty()) put("shortcut", JsonPrimitive(clip.shortcut))
                 if (link) put("kind", JsonPrimitive("LINK"))
             }
         }

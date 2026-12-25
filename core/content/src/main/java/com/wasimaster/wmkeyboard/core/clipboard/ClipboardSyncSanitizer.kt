@@ -59,11 +59,20 @@ object ClipboardSyncSanitizer {
         val obj = element as? JsonObject ?: return emptyBundle()
         val items = obj["items"] as? JsonArray ?: return emptyBundle()
         val seenIds = HashSet<Long>()
+        val seenShortcuts = HashSet<String>()
         val kept = items.mapNotNull { item ->
             val clean = portable(item) ?: return@mapNotNull null
             val id = clean.clipId() ?: return@mapNotNull null
             // Two items with one id would collide in the store; the first stays.
-            clean.takeIf { seenIds.add(id) }
+            if (!seenIds.add(id)) return@mapNotNull null
+            // One trigger inserts one clip, so a shortcut two clips claim
+            // stays with the first and comes off the rest, which still travel.
+            val shortcut = (clean["shortcut"] as? JsonPrimitive)?.contentOrNull.orEmpty()
+            if (shortcut.isEmpty() || seenShortcuts.add(shortcut.lowercase())) {
+                clean
+            } else {
+                JsonObject(clean - "shortcut")
+            }
         }
         return buildJsonObject { put("items", JsonArray(kept)) }
     }
@@ -89,7 +98,7 @@ object ClipboardSyncSanitizer {
         val cut = capClipText(text, ClipboardStore.HARD_MAX_TEXT_CHARS)
         val html = (entry["htmlText"] as? JsonPrimitive)?.contentOrNull
         val dropHtml = html != null && (cut.length != text.length || !html.fitsHtmlCap())
-        val named = entry.withCleanName()
+        val named = entry.withCleanName().withCleanShortcut()
         val clean = when {
             cut.length == text.length && !dropHtml -> named
             else -> JsonObject(
@@ -159,6 +168,28 @@ object ClipboardSyncSanitizer {
             name.isEmpty() -> JsonObject(this - "name")
             name == text -> this
             else -> JsonObject(this + ("name" to JsonPrimitive(name)))
+        }
+    }
+
+    /**
+     * This entry with its shortcut as the store would keep one
+     * ([parseClipShortcut]), pinned, since a saved clip with a trigger does
+     * not expire. One that comes to nothing, or is not text, is left out: a
+     * clip is not lost over its shortcut.
+     */
+    private fun JsonObject.withCleanShortcut(): JsonObject {
+        val raw = this["shortcut"] ?: return this
+        val text = (raw as? JsonPrimitive)?.takeIf { it.isString }?.content.orEmpty()
+        val shortcut = parseClipShortcut(text)
+        return when {
+            shortcut.isEmpty() -> JsonObject(this - "shortcut")
+            shortcut == text && (this["pinned"] as? JsonPrimitive)?.booleanOrNull == true -> this
+            else -> JsonObject(
+                this + mapOf(
+                    "shortcut" to JsonPrimitive(shortcut),
+                    "pinned" to JsonPrimitive(true),
+                ),
+            )
         }
     }
 
