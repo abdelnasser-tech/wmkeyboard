@@ -97,6 +97,12 @@ class SpacebarCorrectionTest {
         assertTrue(exactWordOffered("transformations", listOf("Transformations")))
         assertFalse(exactWordOffered("teh", listOf("the", "tech")))
         assertFalse(exactWordOffered("", listOf("the")))
+        // And no fix may replace it, a singular for its plural least of
+        // all; only the offered word's own capital may land.
+        assertFalse(exactWordFixStands("Transformations", "Transformation"))
+        assertFalse(exactWordFixStands("shortcuts", "shortcut"))
+        assertTrue(exactWordFixStands("haus", "Haus"))
+        assertTrue(exactWordFixStands("transformations", null))
     }
 
     @Test

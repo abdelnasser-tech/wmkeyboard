@@ -173,6 +173,60 @@ class SamsungMorphTest {
         assertEquals(75, SamsungMorph.timelineExtensionMs("", "word", 300))
     }
 
+    @Test
+    fun `section anchor is a start x, clamped, not a right edge`() {
+        // Character start x positions in slot coordinates, 10px cells.
+        fun lefts(n: Int): (Int) -> Float = { it * 10f }
+        fun widths(@Suppress("UNUSED_PARAMETER") i: Int): Float = 10f
+        // Right-aligned leading section x -> yy before "cat": Samsung
+        // anchors at the last section character's start, so the drift
+        // is next start 10 minus prev start 0, not the right edges
+        // (20 minus 10 would also be 10 here, so use uneven widths
+        // below to tell them apart).
+        val leading = SamsungMorph.Section(0, 0, 0, 1, rightAligned = true)
+        assertEquals(
+            10f,
+            SamsungMorph.sectionAnchorDx(leading, 4, 5, lefts(4), ::widths, lefts(5)),
+            DELTA,
+        )
+        // Empty entering side of a leading section clamps to the
+        // first character of the new word: 0 minus prev start 0.
+        val prependGone = SamsungMorph.Section(0, 0, 0, -1, rightAligned = true)
+        assertEquals(
+            0f,
+            SamsungMorph.sectionAnchorDx(prependGone, 4, 3, lefts(4), ::widths, lefts(3)),
+            DELTA,
+        )
+        // Left-aligned section anchors at its first character.
+        val trailing = SamsungMorph.Section(3, 3, 3, 4, rightAligned = false)
+        assertEquals(
+            0f,
+            SamsungMorph.sectionAnchorDx(trailing, 4, 5, lefts(4), ::widths, lefts(5)),
+            DELTA,
+        )
+        // Left-aligned with an empty leaving side adds the clamped
+        // leaving character's width, anchoring at the old word's
+        // end: next start 45 (centred 5px right) minus (30 + 10).
+        val append = SamsungMorph.Section(4, 3, 4, 4, rightAligned = false)
+        assertEquals(
+            5f,
+            SamsungMorph.sectionAnchorDx(
+                append, 4, 5, lefts(4), ::widths, { it * 10f + 5f },
+            ),
+            DELTA,
+        )
+    }
+
+    @Test
+    fun `alpha truncates to integer paint steps`() {
+        // Samsung lerps integer alpha endpoints and truncates:
+        // entering at half is 127, never 128; leaving matches.
+        assertEquals(127f / 255f, SamsungMorph.quantizeAlpha(0.5f), DELTA)
+        assertEquals(0f, SamsungMorph.quantizeAlpha(0f), DELTA)
+        assertEquals(1f, SamsungMorph.quantizeAlpha(1f), DELTA)
+        assertEquals(254f / 255f, SamsungMorph.quantizeAlpha(0.999f), DELTA)
+    }
+
     private companion object {
         const val DELTA = 0.001f
     }

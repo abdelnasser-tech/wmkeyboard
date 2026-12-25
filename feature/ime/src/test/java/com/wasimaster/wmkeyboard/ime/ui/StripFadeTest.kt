@@ -127,6 +127,26 @@ class StripFadeTest {
     }
 
     @Test
+    fun `the system animator scale stretches the Samsung clock and floors at zero`() {
+        val fade = StripWordFade()
+        fade.show(listOf("the"), animate = true, baseDurationMs = 300, morphClock = true, animatorScale = 2f)
+        fade.show(listOf("they"), animate = true, baseDurationMs = 300, morphClock = true, animatorScale = 2f)
+        // Timeline parts still time against 300; the wall clock doubles.
+        assertEquals(300, fade.morphDurationMs)
+        assertEquals(600, fade.runDurationMs)
+        // Interrupted early, the halved 150 timeline plays in 300.
+        fade.show(listOf("them"), animate = true, baseDurationMs = 300, morphClock = true, animatorScale = 2f)
+        assertEquals(150, fade.morphDurationMs)
+        assertEquals(300, fade.runDurationMs)
+        // Scale 0 ends the run at once, never a zero-length clock.
+        val off = StripWordFade()
+        off.show(listOf("the"), animate = true, baseDurationMs = 300, morphClock = true, animatorScale = 0f)
+        off.show(listOf("they"), animate = true, baseDurationMs = 300, morphClock = true, animatorScale = 0f)
+        assertEquals(300, off.morphDurationMs)
+        assertEquals(1, off.runDurationMs)
+    }
+
+    @Test
     fun `a section cascade past the total extends the Samsung clock`() {
         val fade = StripWordFade()
         fade.show(listOf("xabc"), animate = true, baseDurationMs = 300, morphClock = true)
@@ -146,6 +166,42 @@ class StripFadeTest {
         assertTrue(samsungTypingIntervalLong(listOf(0L, 502L)))
         assertTrue(!samsungTypingIntervalLong(listOf(0L, 300L, 600L)))
         assertTrue(samsungTypingIntervalLong(listOf(0L, 377L, 754L)))
+    }
+
+    @Test
+    fun `a change past the third slot does not restart the Samsung clock`() {
+        val fade = StripWordFade()
+        fade.show(listOf("the", "then", "them", "extra"), animate = true, baseDurationMs = 300, morphClock = true, nowMs = 0L)
+        val run = fade.show(listOf("they", "then", "them", "extra"), animate = true, baseDurationMs = 300, morphClock = true, nowMs = 0L)
+        val phantom = fade.show(listOf("they", "then", "them", "other"), animate = true, baseDurationMs = 300, morphClock = true, nowMs = 200L)
+        assertEquals(run, phantom)
+        assertEquals(300, fade.runDurationMs)
+        // Past half of the real run: the phantom at 200 must not
+        // become the run this change is judged interrupted against.
+        fade.show(listOf("them", "then", "them", "other"), animate = true, baseDurationMs = 300, morphClock = true, nowMs = 250L)
+        assertEquals(300, fade.runDurationMs)
+    }
+
+    @Test
+    fun `candidate updates past the third slot still count toward the typing interval`() {
+        val fade = StripWordFade()
+        fade.show(listOf("the", "they", "them", "then"), animate = true, baseDurationMs = 300, morphClock = true, nowMs = 0L)
+        fade.show(listOf("the", "they", "them", "these"), animate = true, baseDurationMs = 300, morphClock = true, nowMs = 100L)
+        fade.show(listOf("the", "they", "them", "those"), animate = true, baseDurationMs = 300, morphClock = true, nowMs = 200L)
+        assertTrue(!fade.typingIntervalLong())
+    }
+
+    @Test
+    fun `a surviving slot keeps its own pace when the next set lands`() {
+        val fade = StripWordFade()
+        fade.show(listOf("the", "then"), animate = true, baseDurationMs = 300, morphClock = true, nowMs = 0L)
+        val firstRun = fade.show(listOf("they", "then"), animate = true, baseDurationMs = 300, morphClock = true, nowMs = 0L)
+        val secondRun = fade.show(listOf("them", "then"), animate = true, baseDurationMs = 300, morphClock = true, nowMs = 100L)
+        assertEquals(150, fade.runDurationMs)
+        // The clock snapped to 0 for the second run; the surviving
+        // first run reads gated time at its start, 100 of its 300.
+        assertEquals(100f / 300f, fade.progress(firstRun), DELTA)
+        assertEquals(0f, fade.progress(secondRun), DELTA)
     }
 
     private companion object {

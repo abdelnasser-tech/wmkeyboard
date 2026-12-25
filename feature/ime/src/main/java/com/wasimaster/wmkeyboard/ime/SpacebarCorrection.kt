@@ -129,6 +129,15 @@ internal class SpaceContext(state: KeyboardUiState) {
 internal fun exactWordOffered(typed: String, suggestions: List<String>): Boolean =
     typed.isNotEmpty() && suggestions.any { it.equals(typed, ignoreCase = true) }
 
+/**
+ * Whether [fix] may still replace [typed] when the strip offers [typed]
+ * exactly ([exactWordOffered]): only a change of case may, since that
+ * is the offered word itself cased, not another word. Every other fix,
+ * a singular for a plural above all, stands down.
+ */
+internal fun exactWordFixStands(typed: String, fix: String?): Boolean =
+    fix == null || fix.equals(typed, ignoreCase = true)
+
 /** A change on the spacebar: [text] as the field will hold it, while [context] lasts. */
 internal class SpacebarCorrection(val text: String, val context: SpaceContext)
 

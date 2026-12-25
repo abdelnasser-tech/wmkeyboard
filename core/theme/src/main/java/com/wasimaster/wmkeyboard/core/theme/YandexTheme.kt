@@ -42,16 +42,20 @@ private val YandexLight = ThemeSpec(
     // the user's 1044px-wide screenshots at about 412dp logical width
     // (2.53 screenshot px per dp): letter cap height 63px vs 72 to
     // 80px, strip icons 40px (15.8dp) lower, number row top 38px
-    // lower, Q row top 21px lower. Keys 79 (+3dp on each of four
-    // rows) plus number row 70 (+4dp) add 16dp of window height,
-    // matching the strip offset, and fontScale 1.8 (23sp base, so
-    // 41.4sp letters) puts the cap height near 76px, mid Yandex
-    // range. Strip stays 48dp and the editor panel stays 44dp via
-    // the preset. Theme overrides beat the stored global key_height;
-    // they apply immediately and leave with the theme.
+    // lower, Q row top 21px lower. The 16dp of added window height
+    // must not all sit in the letter rows: the Q top is only 21px
+    // (8.3dp) low, and it rises by four times the per-row increase,
+    // so keys 78 (+2dp on each of four rows) plus number row 74
+    // (+8dp) add the same 16dp, match the strip offset, and land
+    // the Q top on Yandex instead of about 10px above it.
+    // fontScale 1.8 (23sp base, so 41.4sp letters) puts the cap
+    // height near 76px, mid Yandex range. Strip stays 48dp and the
+    // editor panel stays 44dp via the preset. Theme overrides beat
+    // the stored global key_height; they apply immediately and
+    // leave with the theme.
     toolbarHeightDp = 48,
-    keyHeightDp = 79,
-    numberRowHeightDp = 70,
+    keyHeightDp = 78,
+    numberRowHeightDp = 74,
     keyGapScale = 1.15f,
     fontScale = 1.8f,
     hintFontScale = 1.2f,
@@ -93,8 +97,8 @@ val YandexThemes: List<ThemeSpec> = listOf(
         // bg FF000000, text FFFFFFFF, accent FFFF0000 (pure red).
         // Heights and letter size: see the light half.
         toolbarHeightDp = 48,
-        keyHeightDp = 79,
-        numberRowHeightDp = 70,
+        keyHeightDp = 78,
+        numberRowHeightDp = 74,
         keyGapScale = 1.15f,
         fontScale = 1.8f,
         hintFontScale = 1.2f,

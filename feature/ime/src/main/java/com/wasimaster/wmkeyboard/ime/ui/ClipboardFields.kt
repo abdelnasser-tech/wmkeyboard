@@ -68,6 +68,7 @@ import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.LibraryAdd
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.StopCircle
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.CheckCircle
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Checklist
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.ChevronRight
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Close
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.ContentCut
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.DragHandle
@@ -4435,6 +4436,34 @@ private fun ClipFullTextPopup(
                     }
                     ClipNameText(item, Modifier.padding(start = 14.dp, end = 14.dp, top = 2.dp), kb.popupText, maxLines = 2)
                     ClipShortcutChip(item, Modifier.padding(start = 14.dp, end = 14.dp, top = 4.dp))
+                    // Labeled Shortcut row (YWM 0.6.9.14): the trigger, or
+                    // Add shortcut, one obvious tap to the editor. The
+                    // unlabeled keyboard icon below stays as a second path.
+                    if (!item.sensitive && item.kind.isTextual) {
+                        Row(
+                            modifier = Modifier
+                                .padding(start = 14.dp, end = 14.dp, top = 6.dp)
+                                .clip(RoundedCornerShape(8.dp))
+                                .background(kb.chip)
+                                .then(if (actions.onShortcut != null) Modifier.clickable { actions.onShortcut.invoke() } else Modifier)
+                                .padding(horizontal = 10.dp, vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                stringResource(R.string.ime_clip_shortcut),
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = kb.popupText,
+                            )
+                            Spacer(Modifier.weight(1f))
+                            Text(
+                                item.shortcut.ifEmpty { stringResource(R.string.ime_clip_add_shortcut) },
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = kb.accent,
+                            )
+                        }
+                    }
                     // The clip's tags (#612), on a line that scrolls sideways.
                     if (item.tags.isNotEmpty()) {
                         ClipTagsLine(item, null, null, Modifier.padding(start = 14.dp, end = 14.dp, top = 2.dp))
@@ -5029,7 +5058,7 @@ private fun ClipCard(
                 .padding(if (item.kind == ClipKind.IMAGE || item.kind == ClipKind.VIDEO) 5.dp else 10.dp),
         ) {
             if (showInfo) ClipHoldPopup(item, hold, callbacks) { showInfo = false }
-            ClipNamedBody(item, lines, hold, gap = 3.dp)
+            ClipNamedBody(item, lines, hold, gap = 3.dp, onShortcut = { callbacks.onShortcut(item) })
             if (item.tags.isNotEmpty()) ClipTagsLine(item, hold, callbacks, Modifier.padding(top = 4.dp))
             val icons = hold.icons && hold.entities.isNotEmpty()
             val tag = item.kind == ClipKind.HTML && hold.typeTag
@@ -5312,7 +5341,7 @@ private fun ClipRow(
             }
         } else {
             Column(modifier = Modifier.weight(1f)) {
-                ClipNamedBody(item, lines, hold, gap = 2.dp)
+                ClipNamedBody(item, lines, hold, gap = 2.dp, onShortcut = { callbacks.onShortcut(item) })
                 if (item.tags.isNotEmpty()) ClipTagsLine(item, hold, callbacks, Modifier.padding(top = 2.dp))
                 if (item.kind == ClipKind.HTML && hold.typeTag) {
                     Text(
@@ -5347,13 +5376,13 @@ private fun ClipRow(
  * card's text had them, and doesn't call the title a clip's name.
  */
 @Composable
-private fun ClipNamedBody(item: ClipItem, lines: Int, hold: ClipHold, gap: Dp) {
+private fun ClipNamedBody(item: ClipItem, lines: Int, hold: ClipHold, gap: Dp, onShortcut: (() -> Unit)? = null) {
     val face = remember(item, hold.noteTitle) {
         if (hold.noteTitle.isEmpty()) null else NoteClips.face(item, hold.noteTitle)
     }
     if (face == null) {
         ClipNameText(item, Modifier.padding(bottom = gap))
-        ClipShortcutChip(item, Modifier.padding(bottom = gap))
+        ClipShortcutChip(item, Modifier.padding(bottom = gap), onShortcut)
         ClipBody(item, maxLines = clipShownLines(item, lines), hold = hold)
         return
     }
@@ -5362,7 +5391,7 @@ private fun ClipNamedBody(item: ClipItem, lines: Int, hold: ClipHold, gap: Dp) {
         if (face.title.isNotEmpty()) {
             ClipTitleText(face.title, Modifier.padding(bottom = gap), MaterialTheme.colorScheme.onSurface, maxLines = 1)
         }
-        ClipShortcutChip(item, Modifier.padding(bottom = gap))
+        ClipShortcutChip(item, Modifier.padding(bottom = gap), onShortcut)
         ClipBody(body, maxLines = clipShownLines(item, lines), hold = hold)
     }
 }
@@ -5391,22 +5420,31 @@ private fun ClipNameText(
  * the clip. Nothing for a clip with no shortcut, and never for a secret.
  */
 @Composable
-private fun ClipShortcutChip(item: ClipItem, modifier: Modifier = Modifier) {
-    if (item.shortcut.isEmpty() || item.sensitive) return
+private fun ClipShortcutChip(item: ClipItem, modifier: Modifier = Modifier, onShortcut: (() -> Unit)? = null) {
+    if (item.sensitive) return
+    // A saved clip with no shortcut shows Add shortcut (YWM 0.6.9.14):
+    // rendering nothing left no visible way to set one.
+    val adding = item.shortcut.isEmpty()
+    if (adding && (!item.pinned || onShortcut == null)) return
     val kb = LocalKbTheme.current
     val shape = RoundedCornerShape(50)
-    val description = stringResource(R.string.ime_clip_shortcut_desc, item.shortcut)
+    val description = if (adding) {
+        stringResource(R.string.ime_clip_add_shortcut)
+    } else {
+        stringResource(R.string.ime_clip_shortcut_desc, item.shortcut)
+    }
     Box(
         modifier = modifier
             .clip(shape)
             .background(kb.chip)
             .border(1.dp, kb.accent.copy(alpha = 0.55f), shape)
+            .then(if (onShortcut != null) Modifier.clickable { onShortcut() } else Modifier)
             .clearAndSetSemantics { contentDescription = description }
             .padding(horizontal = 7.dp, vertical = 2.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(
-            item.shortcut,
+            if (adding) stringResource(R.string.ime_clip_add_shortcut) else item.shortcut,
             fontSize = 10.sp,
             lineHeight = 12.sp,
             fontWeight = FontWeight.SemiBold,
@@ -5747,12 +5785,30 @@ internal fun ClipEditDialog(
                         )
                     }
                 }
+                // The shortcut editor's rules, kept on screen: the placeholder
+                // says them only while the box is empty, so a clip that already
+                // has a trigger never showed that Enter saves, that saving
+                // empty clears it, or that one word is all it takes.
+                if (edit.shortcut) {
+                    Text(
+                        stringResource(R.string.ime_clip_shortcut_hint),
+                        fontSize = 11.sp,
+                        lineHeight = 14.sp,
+                        color = kb.popupText.copy(alpha = 0.6f),
+                        modifier = Modifier.padding(top = 6.dp, end = 6.dp),
+                    )
+                }
                 // The Shortcut field: the trigger this clip already has, or
                 // that it may have one. Pressing it saves the text and opens
                 // the shortcut editor, so a fresh clip gets both in one
                 // sitting instead of the trigger hiding in the hold menu.
                 if (shortcutField) {
                     val current = clip?.shortcut.orEmpty()
+                    val fieldDescription = if (current.isEmpty()) {
+                        stringResource(R.string.ime_clip_add_shortcut)
+                    } else {
+                        stringResource(R.string.ime_clip_shortcut_desc, current)
+                    }
                     Row(
                         modifier = Modifier
                             .padding(top = 6.dp, end = 6.dp)
@@ -5761,6 +5817,10 @@ internal fun ClipEditDialog(
                             .background(kb.chip)
                             .chipBorder(kb, fieldShape)
                             .focusRing(focused == (if (switchable) 3 else 2), fieldShape)
+                            .semantics(mergeDescendants = true) {
+                                role = Role.Button
+                                contentDescription = fieldDescription
+                            }
                             .clickable(enabled = savable) { actions.onEditShortcutSwitch() }
                             .padding(horizontal = 10.dp, vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
@@ -5779,16 +5839,25 @@ internal fun ClipEditDialog(
                             color = kb.popupText.copy(alpha = if (savable) 1f else 0.4f),
                         )
                         Spacer(Modifier.weight(1f))
+                        // Empty says the action, not just that it is optional:
+                        // "Optional" read as a state, and nothing on the row
+                        // said pressing it opens the shortcut editor.
                         Text(
                             if (current.isEmpty()) {
-                                stringResource(R.string.ime_clip_shortcut_optional)
+                                stringResource(R.string.ime_clip_add_shortcut)
                             } else {
                                 current
                             },
                             fontSize = 13.sp,
-                            fontWeight = if (current.isEmpty()) FontWeight.Normal else FontWeight.SemiBold,
+                            fontWeight = FontWeight.SemiBold,
                             maxLines = 1,
-                            color = if (current.isEmpty()) kb.popupText.copy(alpha = 0.55f) else kb.accent,
+                            color = kb.accent.copy(alpha = if (savable) 1f else 0.4f),
+                        )
+                        Icon(
+                            Icons.Outlined.ChevronRight,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp),
+                            tint = kb.popupText.copy(alpha = if (savable) 0.55f else 0.3f),
                         )
                     }
                 }

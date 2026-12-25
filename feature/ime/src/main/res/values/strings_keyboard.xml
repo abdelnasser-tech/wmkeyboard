@@ -1178,12 +1178,17 @@
     <string name="ime_clip_name_placeholder">A name for this clip. Save it empty to have none.</string>
     <string name="ime_clip_name_desc">Clip named %1$s</string>
     <string name="ime_clip_shortcut">Shortcut</string>
+    <string name="ime_clip_add_shortcut">Add shortcut</string>
     <string name="ime_clip_shortcut_title">Shortcut for this clip</string>
     <string name="ime_clip_shortcut_placeholder">Optional. Type this word + space to insert the clip. Save empty for none.</string>
     <!-- The Shortcut field in the clip editor, when the clip has no trigger yet. -->
     <string name="ime_clip_shortcut_optional">Optional</string>
     <!-- How a screen reader says a saved clip's shortcut tag chip. -->
     <string name="ime_clip_shortcut_desc">Shortcut %1$s. Type it and a space to insert this clip.</string>
+    <!-- The Shortcut field in the clip editor when the clip has no trigger yet: the action pressing it takes. -->
+    <string name="ime_clip_add_shortcut">Add shortcut</string>
+    <!-- Under the shortcut editor's box, always: its rules, which the placeholder only shows while the box is empty. -->
+    <string name="ime_clip_shortcut_hint">One word: letters, numbers, _ or -. Type it and a space to insert this clip. Enter saves. Save empty to clear it.</string>
     <!-- The hold popup's action and the clip shortcut button that open the QR code tool on a text clip (#766). -->
     <string name="ime_clip_qr">QR code</string>
     <!-- Clipboard hold menu: search for the clip's text with the web search tool, or on Wikipedia. -->

@@ -386,3 +386,16 @@ need migrations instead. Say so on every delivery where it applies.
   "fix" it to average gap). Yandex 134.3 archive supplied as parity
   reference, behavior and numbers only.
 - 2026-12-24: 0.6.9.13 select-off cursor stays at anchor, merged with main through 0.6.9.12 (fontScale 1.8 kept).
+- 2026-12-24: 0.6.9.14. Clipboard shortcut visible: saved card with no
+  shortcut shows Add shortcut chip, detail sheet labeled Shortcut row,
+  editor field. Plural suggestions generated (shorycuts to shortcuts),
+  plural autocorrect protection widened (cookies, boxes, wolves, exact
+  offered never replaced), typo recall for missing letters
+  (nofication to notification), en/ar region-variant links cleared.
+  Samsung: animator scale read live, size/baseline lerp indelible-only
+  (section chars keep own size, Samsung exact, looks mismatched by
+  design), section anchor drift fix, phantom deep-slot runs killed,
+  clock keys on shown slots, refresh rate read per frame. Glyph
+  redistributed keyHeight 78 number row 74 fontScale 1.8. Device tests
+  owed: uyi one-tap set, shorycuts, nofication, Transformations,
+  Samsung video, glyph slide re-measure. Not proven 100% Samsung copy.

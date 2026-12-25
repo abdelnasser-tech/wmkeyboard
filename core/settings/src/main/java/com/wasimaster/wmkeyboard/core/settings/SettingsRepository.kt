@@ -2841,12 +2841,25 @@ internal fun ywmSecondariesKept(
     stored: Map<String, List<String>>,
 ): Map<String, List<String>> =
     stored.mapValues { (primary, secondaries) ->
-        when (primary) {
-            "en" -> secondaries.filterNot { it == "ar" }
-            "ar" -> secondaries.filterNot { it == "en" }
+        when (ywmBaseLanguage(primary)) {
+            "en" -> secondaries.filterNot { ywmBaseLanguage(it) == "ar" }
+            "ar" -> secondaries.filterNot { ywmBaseLanguage(it) == "en" }
             else -> secondaries
         }
     }.filterValues { it.isNotEmpty() }
+
+/**
+ * A language id's base language for [ywmSecondariesKept]: a region variant
+ * (`en_gb`, `ar-eg`) is still English or Arabic, so a cross link stored
+ * under one is cleared too. A romanized variant (`ar_rom`, Arabizi) is its
+ * own language typed in Latin letters and keeps its links, English
+ * included: it is not the Arabic script reading Latin typing.
+ */
+private fun ywmBaseLanguage(id: String): String {
+    val lower = id.lowercase()
+    if (lower.endsWith("_rom") || lower.endsWith("-rom")) return lower
+    return lower.substringBefore('-').substringBefore('_')
+}
 
 /**
  * What a press and hold on a pinned tool does once the user has changed it

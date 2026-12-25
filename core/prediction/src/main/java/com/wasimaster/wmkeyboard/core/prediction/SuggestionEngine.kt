@@ -493,13 +493,20 @@ class SuggestionEngine(
     /**
      * English words [wholeReading] may read a buffer as besides the walk's
      * own lists: the bundled AOSP list (160k words), which knows the plurals,
-     * verb forms and everyday words the 17k list leaves out. Read only there,
-     * and only while English is in the mix, so the strip and glide keep the
-     * list they had. Measured on the sentence harness it took the share of
-     * correctly typed words the reading changed from 0.6% to 0.1%.
+     * verb forms and everyday words the 17k list leaves out. Read only there
+     * and as the witness for a generated plural reading
+     * ([withPluralReadings]), and only while English is in the mix, so the
+     * strip and glide keep the list they had. Measured on the sentence
+     * harness it took the share of correctly typed words the reading changed
+     * from 0.6% to 0.1%.
      */
     @Volatile
     var phraseList: WordSource = PackedTrie.EMPTY
+        set(value) {
+            field = value
+            // The plural witness in the cached walk reads this list.
+            generation.incrementAndGet()
+        }
 
     /**
      * The words of the sentence before the caret, oldest first, as last set
@@ -682,8 +689,11 @@ class SuggestionEngine(
         // with the commit must not use up the one reading.
         if (back == 1) recheckedCommit = judged else recheckedCommit2 = judged
         // A word the user vouched for, or one only another of their languages
-        // holds, is no slip on a second look either ([standsAsTyped]).
+        // holds, is no slip on a second look either ([standsAsTyped]). Nor
+        // is a valid plural: a second look must not take `transformations`
+        // back to `transformation` behind the caret.
         if (standsAsTyped(taps.typed) || judgedWords.any(::standsAsTyped)) return null
+        if (validPluralOrAosp(taps.typed.lowered()) || judgedWords.any(::validPluralOrAosp)) return null
         val before = sentence.dropLast(tailSize).takeLast(WHOLE_READING_CONTEXT).map { WordKey.of(it) }
         val call = decoderCall(taps.timingMultiplier) ?: return null
         val model = touchModelField ?: return null
@@ -3408,9 +3418,77 @@ class SuggestionEngine(
             maxEdits = maxOf(FuzzyBeamSearch.defaultMaxEdits(lower.length), typoAllowance(lower.length)),
             touch = scoring, habits = editHabitsField, keys = keys,
         )
-        val ranked = mergeToneStyles(lower, dampMismatchedLanguages(walked))
+        val ranked = withPluralReadings(
+            lower, keys, mergeToneStyles(lower, dampMismatchedLanguages(walked)),
+        )
         rankedWalk = RankedWalk(lower, gen, lexGen, k, touch?.let(::ArrayList), keys, ranked)
         return ranked
+    }
+
+    /**
+     * [ranked] with the regular plural of each singular candidate the typed
+     * letters point to ([Inflections.pluralReading]) merged in.
+     *
+     * The walk can only offer words a list holds, and the ranked English
+     * list holds `shortcut` without `shortcuts`, so a typo of the plural was
+     * offered the singular and a space could write it. The plural is
+     * generated from the singular the walk already found, at that word's
+     * score plus what the reading earns, so the strip and autocorrect judge
+     * the same list. English in the mix only, as the plural exemption in
+     * [isValidAsTyped] is gated, and never on an ambiguous board, whose
+     * buffer is anchor letters rather than a spelling.
+     *
+     * Where the bundled AOSP list is loaded it also witnesses the form: a
+     * plural it does not hold (`veries` off `very`) is not generated, while
+     * one it holds (`shortcuts`) is. With no such list loaded the spelling
+     * rules alone decide, which is the fallback the exemption already uses.
+     * A plural a list or the lexicon already offered keeps the better score
+     * and the better of each tier's, so nothing already ranked is demoted.
+     */
+    private fun withPluralReadings(
+        lower: String,
+        keys: KeySets?,
+        ranked: List<FuzzyBeamSearch.ScoredCandidate>,
+    ): List<FuzzyBeamSearch.ScoredCandidate> {
+        if (ranked.isEmpty() || keys?.isAmbiguous == true) return ranked
+        if (!englishSources && !englishAsSecondary) return ranked
+        if (lower.length < 4 || lower.any { it !in 'a'..'z' }) return ranked
+        val best = LinkedHashMap<String, FuzzyBeamSearch.ScoredCandidate>()
+        for (c in ranked) {
+            val key = c.word.lowercase()
+            val prior = best[key]
+            if (prior == null || c.score > prior.score) best[key] = c
+        }
+        var added = false
+        for (c in ranked) {
+            // A completion or an accent reading is not a singular the typed
+            // letters settled on; its plural would be a guess on a guess.
+            if (c.completedChars > 0 || c.accents > 0) continue
+            val reading = Inflections.pluralReading(lower, c.word.lowercase()) ?: continue
+            val plural = reading.plural
+            if (englishSources && phraseList.wordCount > 0 &&
+                !phraseList.contains(plural) && !inDictionaries(plural)
+            ) {
+                continue
+            }
+            val score = c.score + reading.boost
+            val existing = best[plural]
+            if (existing != null && existing.score >= score) continue
+            fun tierScore(own: Double, prior: Double): Double {
+                val lifted = if (own.isFinite()) own + reading.boost else Double.NEGATIVE_INFINITY
+                return maxOf(lifted, prior)
+            }
+            best[plural] = FuzzyBeamSearch.ScoredCandidate(
+                plural, score, maxOf(0.0, c.editCost - reading.boost), reading.edits, 0, c.tier,
+                tierScore(c.dictScore, existing?.dictScore ?: Double.NEGATIVE_INFINITY),
+                tierScore(c.userScore, existing?.userScore ?: Double.NEGATIVE_INFINITY),
+            )
+            added = true
+        }
+        if (!added) return ranked
+        return best.values.sortedWith(
+            compareByDescending<FuzzyBeamSearch.ScoredCandidate> { it.score }.thenBy { it.word }
+        )
     }
 
     /**
@@ -3786,11 +3864,22 @@ class SuggestionEngine(
      */
     fun isValidAsTyped(word: String): Boolean {
         if (isKnownWord(word)) return true
-        val lower = word.lowered()
-        if (englishSources && phraseList.contains(lower)) return true
-        return (englishSources || englishAsSecondary) &&
-            Inflections.isRegularPlural(lower) { inDictionaries(it) }
+        return validPluralOrAosp(word.lowered())
     }
+
+    /**
+     * Whether [lower] stands as typed on the valid-word exemption alone,
+     * known or not: the bundled AOSP list holds it, or it is the regular
+     * plural of a listed singular. The narrow half of [isValidAsTyped],
+     * for the places that must still be able to correct a known word
+     * typed for another but must never take a plural back to its
+     * singular: the known-word branch of [decideOrdinary] and
+     * [recheckPrevious].
+     */
+    private fun validPluralOrAosp(lower: String): Boolean =
+        (englishSources && phraseList.contains(lower)) ||
+            ((englishSources || englishAsSecondary) &&
+                Inflections.isRegularPlural(lower) { inDictionaries(it) })
 
     /** Whether the user's own words hold [lower], in either Vietnamese tone style. */
     private fun learnedInEitherStyle(lower: String): Boolean {
@@ -4104,6 +4193,19 @@ class SuggestionEngine(
          * so the hidden ones and the walk's own can be dropped and two remain.
          */
         private const val DIRECT_SLIP_POOL = 8
+
+        /** Recalled words [typoRecall] asks for; the strip keeps the best. */
+        private const val TYPO_RECALL_POOL = 8
+
+        /**
+         * Least score a singular's plural is recalled at: a common stem
+         * (count 100, [TypoRecall.MIN_FREQUENCY]) less a far substitution,
+         * ln(101) - 1.61, rounded down.
+         */
+        private const val TYPO_RECALL_MIN_SCORE = 3.0
+
+        /** Nats a recalled plural stands under its singular's slip score. */
+        private const val TYPO_RECALL_PLURAL_STEP = 0.25
 
         /**
          * Where a glided leader's slips go on the strip ([withLeaderSlips]):
@@ -5112,6 +5214,23 @@ class SuggestionEngine(
             if (contractionStub(c.word, lower)) continue
             merged.merge(c.word, c.score - foreignShapeDamp(c, lower), ::maxOf)
         }
+        // A common word the typing is missing letters of, or a slip of a
+        // plural no list counted, when the walk found no one-edit fix:
+        // `nofication` offered nothing but itself and `shorycuts` never
+        // offered `shortcuts` (see [typoRecall]). Never for a word that
+        // stands as typed, so `Transformations` and a rare word the AOSP
+        // list holds are not recalled into a commoner neighbour.
+        if (!spelled && !ambiguous && lower.length >= TypoRecall.MIN_TYPED_LENGTH &&
+            lower.all { it in 'a'..'z' } && (englishSources || englishAsSecondary) &&
+            !isValidAsTyped(lower) &&
+            walked.none { it.edits == 1 && it.completedChars == 0 }
+        ) {
+            for ((word, score) in typoRecall(lower, touch)) {
+                if (!suppressed(word) && !contractionStub(word, lower)) {
+                    merged.merge(word, score, ::maxOf)
+                }
+            }
+        }
         if (tails.isNotEmpty()) mergeCompoundTails(lower, tails, foundedCompounds, walked, merged)
         if (accented != null) merged.merge(accented.first, accented.second, ::maxOf)
         // What a Vietnamese syllable could be with more marks on it (#1593):
@@ -5562,6 +5681,83 @@ class SuggestionEngine(
             }
         }
         return best.takeIf { it.isFinite() }
+    }
+
+    /**
+     * The strip's recall for a long English word no list vouches for and the
+     * walk could not fix in one edit (YWM Keyboard, 2026-12-24):
+     *
+     *  - a common word the typing is missing one or two letters of
+     *    ([TypoRecall.missingLetters]): `nofication` is `notification` with
+     *    `ti` skipped, two far insertions the walk prices past its edit cap
+     *    and prunes, so the strip showed the typo alone;
+     *  - a regular plural no list counted, when the typing is one slip
+     *    (substitution or transposition) of that plural: `shorycuts` and
+     *    `shrotcuts` are `shortcuts`, but the ranked list holds only
+     *    `shortcut`, so the nearest listed word was two edits away and the
+     *    plural itself was never a candidate. The singular one edit from
+     *    the typed stem is read off the tries ([OneEditWords]) and its
+     *    regular plural ([Inflections.regularPluralOf]) offered instead.
+     *
+     * The bundled AOSP list ([phraseList]) is a candidate source here and
+     * only here, at the decoder's weight, while English is in front: it
+     * knows the common words and plurals the ranked list leaves out, which
+     * is exactly the gap. Everywhere else it stays an exemption, never a
+     * source, and the walk, its edit cap and the prediction tolerance are
+     * untouched. The caller gates this to an unknown, not-valid-as-typed
+     * word with no one-edit walk candidate, so a valid or rare word is
+     * never recalled into a commoner neighbour and no one-edit fix is
+     * outbid. Suggestion only: [decideCorrection] never reads this, so a
+     * recalled word is offered, not force-applied, beyond what the strip
+     * head already does for any suggestion.
+     */
+    private fun typoRecall(
+        lower: String,
+        touch: List<TouchPoint?>?,
+    ): List<Pair<String, Double>> {
+        val sources = walkSources() + if (englishSources) {
+            phraseList.walkers().map {
+                FuzzyBeamSearch.WalkSource(it, 0.0, FuzzyBeamSearch.Tier.DICTIONARY)
+            }
+        } else {
+            emptyList()
+        }
+        val found = HashMap<String, Double>()
+        for (neighbour in TypoRecall.missingLetters(lower, sources, proximity, TYPO_RECALL_POOL)) {
+            found.merge(neighbour.word, neighbour.score, ::maxOf)
+        }
+        // A slip of a plural the lists left out. The typed stem is the word
+        // less its plural ending; its one-edit neighbours are singulars a
+        // slip away, and each one's regular plural is the candidate.
+        val stems = buildList {
+            if (lower.endsWith("ies")) add(lower.dropLast(3) + "y")
+            if (lower.endsWith("es")) add(lower.dropLast(2))
+            if (lower.endsWith("s")) add(lower.dropLast(1))
+        }.filter { it.length >= TypoRecall.MIN_TYPED_LENGTH - 1 }.distinct()
+        for (stem in stems) {
+            val stemTouch = touch?.takeIf { it.size == lower.length }?.take(stem.length)
+            for (neighbour in OneEditWords.of(
+                stem, sources, proximity, touchModelField, stemTouch, TYPO_RECALL_POOL,
+            )) {
+                // A common singular only, as in [TypoRecall]: its score is
+                // its list term less one edit, and a rare stem's plural is
+                // not evidence the user meant it.
+                if (neighbour.score < TYPO_RECALL_MIN_SCORE) continue
+                val plural = Inflections.regularPluralOf(neighbour.word.lowercase()) ?: continue
+                if (plural == lower || EditOps.distance(lower, plural) > 2) continue
+                if (!Inflections.isRegularPlural(plural) {
+                        inDictionaries(it) || (englishSources && phraseList.contains(it))
+                    }
+                ) {
+                    continue
+                }
+                found.merge(plural, neighbour.score - TYPO_RECALL_PLURAL_STEP, ::maxOf)
+            }
+        }
+        return found.entries
+            .sortedWith(compareByDescending<Map.Entry<String, Double>> { it.value }.thenBy { it.key })
+            .take(TYPO_RECALL_POOL)
+            .map { it.key to it.value }
     }
 
     /**
@@ -8141,6 +8337,14 @@ class SuggestionEngine(
      *        themselves, away from the start of a sentence. A word no list
      *        or learned word holds, capitalised that way, is a name: what
      *        would replace it is offered, never applied.
+     * @param exactOffered the strip offers [word] exactly as typed, in
+     *        some slot and some case. Then the word is a suggestion in
+     *        its own right and no fix may replace it with another slot's
+     *        word, however blue that slot is: the strip showing
+     *        `Transformations` beside a blue `Transformation` was
+     *        offering to fix a normal word. Only the letters are
+     *        protected; a capital the list asks for still goes in,
+     *        since that is the offered word itself, cased.
      */
     fun decideCorrection(
         word: String,
@@ -8150,8 +8354,9 @@ class SuggestionEngine(
         keys: KeySets? = null,
         fastTyping: Boolean = false,
         ownCapital: Boolean = false,
+        exactOffered: Boolean = false,
     ): CorrectionDecision {
-        val decision = spelledFix(
+        val raw = spelledFix(
             word,
             withListCapital(
                 word,
@@ -8159,6 +8364,20 @@ class SuggestionEngine(
             ),
             previousWord,
         )
+        val decision = if (exactOffered) {
+            val lower = word.lowered()
+            val apply = raw.apply?.takeIf { it.lowered() == lower }
+            val offer = raw.offer?.takeIf { it.lowered() == lower }
+            if (apply == raw.apply && offer == raw.offer) {
+                raw
+            } else if (apply != null) {
+                raw.copy(offer = offer)
+            } else {
+                CorrectionDecision(offer = offer)
+            }
+        } else {
+            raw
+        }
         val fixed = decision.apply ?: return decision
         if (!ownCapital || word.firstOrNull()?.isUpperCase() != true) return decision
         val lower = word.lowered()
@@ -9774,6 +9993,29 @@ class SuggestionEngine(
         Apostrophes.leadsAfter(word, previousWord)?.takeUnless { hidesRepair(word.lowered(), it) }?.let(::apostropheCase)
 
     /**
+     * The plural [fix] was reaching for, when [lower] is a typo of that
+     * plural rather than of the singular a list holds: `transformatoins`
+     * and `shorcuts` fix to `transformations` and `shortcuts`, never to
+     * the singular with the typed `s` thrown away. Null unless English
+     * is in the mix, [fix] is a listed singular with a regular plural
+     * ([Inflections.pluralOf]), and the plural is strictly closer to
+     * what was typed than the singular is, which is the typed plural
+     * suffix counting as evidence instead of as a stray letter. The
+     * plural itself need not be listed; that is the whole gap, since
+     * the ranked list holds `transformation` and not `transformations`.
+     */
+    private fun pluralFixFor(lower: String, fix: String): String? {
+        if (!englishSources && !englishAsSecondary) return null
+        if (fix == lower || ' ' in fix || !inDictionaries(fix)) return null
+        val plural = Inflections.pluralOf(fix) ?: return null
+        if (plural == lower || suppressed(plural)) return null
+        if (correctionStats.penalty(lower, plural) != CorrectionStats.Penalty.NONE) return null
+        val pluralDistance = EditOps.distance(lower, plural)
+        if (pluralDistance !in 1..2) return null
+        return plural.takeIf { pluralDistance < EditOps.distance(lower, fix) }
+    }
+
+    /**
      * The engine's own verdict on [word], from the dictionaries and the walk
      * alone; see [decideCorrection] for the contract.
      */
@@ -9794,6 +10036,11 @@ class SuggestionEngine(
         if (known && !accentShadowed(lower, touch) && !typoShadowed(lower, touch, keys) &&
             !romanizedSlipShadowed(lower)
         ) {
+            // A valid plural a list does hold stands too: the rare-spelling
+            // fix and the whole reading below exist for a known word typed
+            // for another, and neither may take `transformations` back to
+            // `transformation` just because the singular is commoner.
+            if (validPluralOrAosp(lower)) return NO_CORRECTION
             val rare = rareSpellingFix(word, lower, touch, keys)
             // A listed word is read whole too, held to the decoder's far higher
             // bar for a word a list holds: the last word of a message has no
@@ -9829,12 +10076,7 @@ class SuggestionEngine(
         // never made the cut. The verb rule above cannot see a noun plural,
         // since it asks the stem for a past or participle witness, so the
         // cheapest fix for `transformations` was deleting its `s`.
-        if (!known && englishSources && phraseList.contains(lower)) return NO_CORRECTION
-        if (!known && (englishSources || englishAsSecondary) &&
-            Inflections.isRegularPlural(lower) { inDictionaries(it) }
-        ) {
-            return NO_CORRECTION
-        }
+        if (!known && validPluralOrAosp(lower)) return NO_CORRECTION
         if (knownCompound(lower)) return NO_CORRECTION
         // Contact and app names are known words too — never "corrected" away.
         // So is a word of a clip or a note the user asked to have suggested
@@ -9861,10 +10103,14 @@ class SuggestionEngine(
             null
         }
         whole?.apply?.let { fixed ->
+            // A typo of a plural fixes to the plural, even when the
+            // decoder only had the singular to read it as.
+            val plural = pluralFixFor(lower, fixed.lowered())
+            val target = plural ?: fixed
             return CorrectionDecision(
-                apply = matchCase(word, fixed),
+                apply = matchCase(word, target),
                 certainty = whole.certainty,
-                complexity = if (' ' in fixed) 1.0 else complexityOfEdit(lower, fixed),
+                complexity = if (' ' in target) 1.0 else complexityOfEdit(lower, target),
             )
         }
 
@@ -9873,9 +10119,36 @@ class SuggestionEngine(
         // judged: a rank-20 word must never fire as a correction, nor may it
         // appear as the runner-up that tightens (or loosens) the gate.
         val typos = typoAllowance(lower.length)
-        val shaped = rankedFor(
+        // A typo of a plural is judged against the plural, not the
+        // singular the walk found: `transformatoins` is two edits from
+        // `transformation` (the swap, and the typed `s` deleted) and
+        // one from `transformations`, so judged as the singular it is
+        // filtered out as a two-edit shape at the user's confidence, or
+        // worse, applied as the singular. The candidate is renamed to
+        // its plural before the shape filter, with the saved deletion
+        // and second-edit surcharge credited back to its score, and
+        // the singular leaves the list so it cannot stand as the
+        // runner-up that blocks its own plural. Suggestion ranking is
+        // untouched; this is the autocorrect decision only.
+        val walked = rankedFor(
             lower, FuzzyBeamSearch.AUTOCORRECT_K / 2, touch, keys,
-        ).take(FuzzyBeamSearch.AUTOCORRECT_K).filter { c ->
+        ).take(FuzzyBeamSearch.AUTOCORRECT_K).map { c ->
+            val plural = if (c.completedChars == 0 && c.accents == 0 && c.slips == 0 && c.edits >= 1) {
+                pluralFixFor(lower, c.word)
+            } else {
+                null
+            } ?: return@map c
+            val saved = FuzzyBeamSearch.COST_DELETION +
+                if (c.edits >= 2) FuzzyBeamSearch.SECOND_EDIT_SURCHARGE else 0.0
+            fun credited(score: Double) =
+                if (score.isFinite()) score + saved else score
+            FuzzyBeamSearch.ScoredCandidate(
+                plural, c.score + saved, (c.editCost - saved).coerceAtLeast(0.0),
+                EditOps.distance(lower, plural), 0, c.tier,
+                credited(c.dictScore), credited(c.userScore), c.accents, c.slips,
+            )
+        }.groupBy { it.word }.values.map { same -> same.maxByOrNull { it.score }!! }
+        val shaped = walked.filter { c ->
             // Silent replacement only trusts classic one-edit shapes: a single
             // edit within one character of the typed length, or the
             // one-extra-letter completion the old insert-at-end edit produced.
@@ -9976,7 +10249,49 @@ class SuggestionEngine(
         // common: `sie` is `się`, not a slip for `nie`, and `zona` is `żona`,
         // not `ona` with a stray letter (#200). Accent readings still compete
         // among themselves, so `zle` stays open between `źle` and `żle`.
-        val candidates = shaped.filter { it.edits == 0 && it.accents > 0 }.ifEmpty { shaped }
+        var candidates = shaped.filter { it.edits == 0 && it.accents > 0 }.ifEmpty { shaped }
+
+        // A typo of an `-es`, `-ies` or `-ves` plural is three edits
+        // from the singular (`wathches` to `watch`: the slip, and the
+        // whole suffix deleted), past the walk's budget, so the rename
+        // above never sees it. Read the typed stem against the
+        // singulars instead and put the suffix back on the fix. Only
+        // when the first walk produced no plural of its own, only on a
+        // plain board (an ambiguous board's keys do not align with a
+        // shortened stem), and the synthesized plural replaces its
+        // singular in the list rather than competing with it.
+        val stemTypo = if (keys == null && digits == 0 && lower.endsWith('s') &&
+            candidates.none { it.accents > 0 } &&
+            candidates.none { Inflections.isRegularPlural(it.word) { s -> inDictionaries(s) } }
+        ) {
+            Inflections.pluralStemOf(lower)?.takeIf {
+                it.length != lower.length - 1 && it != lower
+            }
+        } else {
+            null
+        }
+        if (stemTypo != null) {
+            val stemTouch = touch?.takeIf { it.size == lower.length }?.take(stemTypo.length)
+            val stemFix = rankedFor(stemTypo, FuzzyBeamSearch.AUTOCORRECT_K / 2, stemTouch)
+                .take(FuzzyBeamSearch.AUTOCORRECT_K)
+                .firstOrNull { c ->
+                    c.completedChars == 0 && c.accents == 0 && c.slips == 0 &&
+                        c.edits in 1..2 && !suppressed(c.word) &&
+                        pluralFixFor(lower, c.word) != null
+                }
+            if (stemFix != null) {
+                val plural = pluralFixFor(lower, stemFix.word)!!
+                val synthesized = FuzzyBeamSearch.ScoredCandidate(
+                    plural, stemFix.score, stemFix.editCost,
+                    EditOps.distance(lower, plural), 0, stemFix.tier,
+                    stemFix.dictScore, stemFix.userScore,
+                )
+                candidates = (candidates.filter { it.word != stemFix.word && it.word != plural } +
+                    synthesized).sortedWith(
+                    compareByDescending<FuzzyBeamSearch.ScoredCandidate> { it.score }.thenBy { it.word }
+                )
+            }
+        }
 
         // Two independent sources naming the same word is confidence enough
         // on its own.
@@ -10159,7 +10474,7 @@ class SuggestionEngine(
             ?.takeIf { mayBeOffered }
             ?.takeIf { clearsOffer }
             ?.word
-            ?: whole?.offer
+            ?: whole?.offer?.let { pluralFixFor(lower, it.lowered()) ?: it }
         return CorrectionDecision(offer = offer?.let { matchCase(word, it) })
     }
 

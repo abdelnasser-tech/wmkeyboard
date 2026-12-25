@@ -27,6 +27,14 @@ import kotlin.math.min
  * Only the first three strip slots animate at all, scrollable or not;
  * the rest swap instantly, as Samsung's adapter binds them.
  *
+ * Only the indelible chars lerp text size and baseline between the
+ * two words. Every other piece keeps its own side's autosized size
+ * and baseline for the whole run, scaled only by its section or
+ * fallback factor: Samsung gives each piece its own paint at its
+ * side's size and only the indelible piece rewrites that size per
+ * frame, so a changed section beside a growing indelible really
+ * does sit at a different size mid-morph.
+ *
  * Everything here is derived analytically from the strip's one clock
  * ([StripWordFade]): the plan is built once per word change, and each frame
  * is a pure function of elapsed milliseconds. Per-character drawing clips
@@ -358,13 +366,12 @@ internal object SamsungMorph {
         } else {
             EaseSlide.transform(sub(elapsedMs, 50f, slideMs))
         }
-        // Text size and baseline lerp between the two words on the slide
-        // fraction, for every character, not only the indelibles: Samsung
-        // autosizes each candidate (17dp down to 12dp), so a changed
-        // section drawn at its own side's size would sit up to 5dp of
-        // size away from the indelibles beside it mid-morph. Each side's
-        // factor is the lerped size over that side's layout size, applied
-        // on top of the section's own 0.7 scale.
+        // Text size and baseline lerp between the two words on the
+        // slide fraction, for the indelible chars only. Samsung
+        // autosizes each candidate (17dp down to 12dp) and its
+        // indelible piece lerps paint size and baseline; section
+        // pieces keep their own side's size and baseline, so they
+        // are drawn at oldY/newY with no size factor.
         val oldSize = old.layoutInput.style.fontSize.value
         val newSize = new.layoutInput.style.fontSize.value
         val lerpedSize = if (oldSize.isFinite() && newSize.isFinite() &&
@@ -374,17 +381,15 @@ internal object SamsungMorph {
         } else {
             newSize
         }
-        val oldSizeFactor = if (oldSize > 0f) lerpedSize / oldSize else 1f
         val newSizeFactor = if (newSize > 0f) lerpedSize / newSize else 1f
         val lerpedBaseline = lerp(oldY + old.firstBaseline, newY + new.firstBaseline, slideP)
-        val oldDrawY = lerpedBaseline - old.firstBaseline
         val newDrawY = lerpedBaseline - new.firstBaseline
         // Samsung draws the hide side, then the show side, with the
         // indelible chars at full alpha between them.
         for (s in plan.sections) {
             drawSection(
                 plan, s, old, new, color, elapsedMs, total, slideP, oldX0, newX0,
-                oldDrawY, newDrawY, oldSizeFactor, newSizeFactor, entering = false,
+                oldY, newY, entering = false,
             )
         }
         // Indelible chars: full alpha, sliding from their old x to their new,
@@ -399,7 +404,7 @@ internal object SamsungMorph {
         for (s in plan.sections) {
             drawSection(
                 plan, s, old, new, color, elapsedMs, total, slideP, oldX0, newX0,
-                oldDrawY, newDrawY, oldSizeFactor, newSizeFactor, entering = true,
+                oldY, newY, entering = true,
             )
         }
     }
@@ -417,8 +422,6 @@ internal object SamsungMorph {
         newX0: Float,
         oldY: Float,
         newY: Float,
-        oldSizeFactor: Float,
-        newSizeFactor: Float,
         entering: Boolean,
     ) {
         val prevLen = s.prevLen
@@ -428,13 +431,12 @@ internal object SamsungMorph {
         val interval = timing.interval
         val hideCharMs = timing.hideCharMs
         val hideInterval = timing.hideInterval
-        // One section with a big length change scales about each char's
-        // left edge on the baseline; the fade itself is never rapid here.
-        // The single-segment regime has no 0.7 scale, only the size lerp,
-        // so it too pivots on the left edge and baseline: a centre pivot
-        // would pull the lerped baseline toward the strip's mid-height.
-        val pivotLeft = plan.singleSegment || (plan.sections.size == 1 &&
-            abs(plan.next.length - plan.prev.length) > 2)
+        // One section with a big length change scales about each
+        // char's left edge on its side's baseline; the fade itself is
+        // never rapid here. The single-segment regime has no scale
+        // at all, so its pivot never applies.
+        val pivotLeft = plan.sections.size == 1 &&
+            abs(plan.next.length - plan.prev.length) > 2
         val anchorDx = if (plan.singleSegment) {
             // Samsung's single-segment drift: how far the surviving
             // segment's first letter moves, applied to the changed chars.
@@ -454,7 +456,7 @@ internal object SamsungMorph {
             if (alpha <= 0f) continue
             val b = old.getBoundingBox(i)
             val x = oldX0 + b.left + anchorDx * slideP
-            val scale = (if (plan.singleSegment) 1f else lerp(1f, 0.7f, p)) * oldSizeFactor
+            val scale = if (plan.singleSegment) 1f else lerp(1f, 0.7f, p)
             drawCharSlice(old, b, x, oldY, color, alpha, scale, pivotLeft)
         }
         }
@@ -470,7 +472,7 @@ internal object SamsungMorph {
             if (alpha <= 0f) continue
             val b = new.getBoundingBox(i)
             val x = newX0 + b.left - anchorDx * (1f - slideP)
-            val scale = (if (plan.singleSegment) 1f else lerp(0.7f, 1f, p)) * newSizeFactor
+            val scale = if (plan.singleSegment) 1f else lerp(0.7f, 1f, p)
             drawCharSlice(new, b, x, newY, color, alpha, scale, pivotLeft)
         }
         }
@@ -501,52 +503,37 @@ internal object SamsungMorph {
         oldY: Float,
         newY: Float,
     ) {
-        // The size and baseline lerp runs here too, on the main curve over
-        // the full total, unless a side is empty: an empty side has no
-        // candidate size to lerp from, so the other side keeps its own.
+        // No size or baseline lerp in the fallback: there are no
+        // indelibles, and every piece keeps its own side's autosized
+        // size and baseline under its 0.9 or 0.7 scale.
         val pMain = EaseMain.transform(sub(elapsedMs, 0f, total))
-        val oldSize = old.layoutInput.style.fontSize.value
-        val newSize = new.layoutInput.style.fontSize.value
-        val sized = plan.prev.isNotEmpty() && plan.next.isNotEmpty() &&
-            oldSize.isFinite() && newSize.isFinite() && oldSize > 0f && newSize > 0f
-        val lerpedSize = if (sized) lerp(oldSize, newSize, pMain) else newSize
-        val oldSizeFactor = if (sized) lerpedSize / oldSize else 1f
-        val newSizeFactor = if (sized) lerpedSize / newSize else 1f
-        val lerpedBaseline = if (sized) {
-            lerp(oldY + old.firstBaseline, newY + new.firstBaseline, pMain)
-        } else {
-            newY + new.firstBaseline
-        }
-        val oldDrawY = if (sized) lerpedBaseline - old.firstBaseline else oldY
-        val newDrawY = if (sized) lerpedBaseline - new.firstBaseline else newY
         if (plan.prevWhole) {
             val p = pMain
             if (p < 1f) {
                 drawWholeWord(
-                    old, oldX0, oldDrawY, color, alpha = 1f - p,
-                    scale = lerp(1f, 0.9f, p) * oldSizeFactor,
+                    old, oldX0, oldY, color, alpha = 1f - p,
+                    scale = lerp(1f, 0.9f, p),
                 )
             }
         } else {
             drawCharCascade(
-                old, oldX0, oldDrawY, color, elapsedMs, total, entering = false,
+                old, oldX0, oldY, color, elapsedMs, total, entering = false,
                 // Leaving chars run right-to-left only into an empty next.
                 reverse = plan.next.isEmpty(), pivotLeft = plan.next.isEmpty(),
-                sizeFactor = oldSizeFactor,
             )
         }
         if (plan.nextWhole) {
             val p = EaseWholeNext.transform(sub(elapsedMs, 0f, total))
             if (p > 0f) {
                 drawWholeWord(
-                    new, newX0, newDrawY, color, alpha = p,
-                    scale = lerp(0.9f, 1f, p) * newSizeFactor,
+                    new, newX0, newY, color, alpha = p,
+                    scale = lerp(0.9f, 1f, p),
                 )
             }
         } else if (plan.prev.isEmpty()) {
             drawCharCascade(
-                new, newX0, newDrawY, color, elapsedMs, total, entering = true,
-                reverse = false, pivotLeft = true, sizeFactor = newSizeFactor,
+                new, newX0, newY, color, elapsedMs, total, entering = true,
+                reverse = false, pivotLeft = true,
             )
         } else {
             val containerMs = total + fallbackExtensionMs(plan.prev, plan.next)
@@ -555,8 +542,8 @@ internal object SamsungMorph {
                 scale(container, container, Offset(newX0 + new.size.width / 2f, size.height / 2f))
             }) {
                 drawCharCascade(
-                    new, newX0, newDrawY, color, elapsedMs, total, entering = true,
-                    reverse = false, pivotLeft = false, sizeFactor = newSizeFactor,
+                    new, newX0, newY, color, elapsedMs, total, entering = true,
+                    reverse = false, pivotLeft = false,
                 )
             }
         }
@@ -588,7 +575,6 @@ internal object SamsungMorph {
         entering: Boolean,
         reverse: Boolean,
         pivotLeft: Boolean,
-        sizeFactor: Float,
     ) {
         val text = layout.layoutInput.text.text
         for (i in text.indices) {
@@ -597,7 +583,7 @@ internal object SamsungMorph {
             val alpha = if (entering) rapidAlpha(p) else 1f - rapidAlpha(p)
             if (alpha <= 0f) continue
             val b = layout.getBoundingBox(i)
-            val scale = (if (entering) lerp(0.7f, 1f, p) else lerp(1f, 0.7f, p)) * sizeFactor
+            val scale = if (entering) lerp(0.7f, 1f, p) else lerp(1f, 0.7f, p)
             drawCharSlice(layout, b, x0 + b.left, y, color, alpha, scale, pivotLeft)
         }
     }
@@ -647,32 +633,49 @@ internal object SamsungMorph {
     }
 
     /**
-     * How far the section's anchor moves: its start for a left-aligned
-     * section, its end for the right-aligned leading one. An empty side
-     * anchors where the other side begins or ends.
+     * How far the section's anchor moves, Samsung's arithmetic: a
+     * left-aligned section anchors at its first character's start x
+     * on each side, the right-aligned leading section at its last
+     * character's start x, not its right edge. Indices clamp into
+     * the word, so an empty side anchors at the clamped character;
+     * the one exception is a left-aligned section with an empty
+     * leaving side, whose leaving anchor adds that character's
+     * width. [prevLeft]/[nextLeft] give a character's start x in
+     * slot coordinates and [prevWidth] its width.
      */
+    internal fun sectionAnchorDx(
+        s: Section,
+        prevLength: Int,
+        nextLength: Int,
+        prevLeft: (Int) -> Float,
+        prevWidth: (Int) -> Float,
+        nextLeft: (Int) -> Float,
+    ): Float {
+        fun clamp(index: Int, length: Int) = index.coerceIn(0, (length - 1).coerceAtLeast(0))
+        return if (s.rightAligned) {
+            nextLeft(clamp(s.nextEnd, nextLength)) - prevLeft(clamp(s.prevEnd, prevLength))
+        } else if (s.prevEnd < s.prevStart) {
+            val at = clamp(s.prevStart, prevLength)
+            nextLeft(clamp(s.nextStart, nextLength)) - (prevLeft(at) + prevWidth(at))
+        } else {
+            nextLeft(clamp(s.nextStart, nextLength)) - prevLeft(clamp(s.prevStart, prevLength))
+        }
+    }
+
     private fun sectionAnchorDx(
         s: Section,
         old: TextLayoutResult,
         new: TextLayoutResult,
         oldX0: Float,
         newX0: Float,
-    ): Float {
-        fun anchor(layout: TextLayoutResult, start: Int, end: Int, x0: Float): Float = when {
-            end < start -> x0 + if (s.rightAligned) {
-                // Nothing on this side: anchor at the following segment's start,
-                // which is where the section's end would be.
-                if (start < layout.layoutInput.text.length) layout.getBoundingBox(start).left
-                else layout.size.width.toFloat()
-            } else {
-                if (start > 0) layout.getBoundingBox(start - 1).right else 0f
-            }
-            s.rightAligned -> x0 + layout.getBoundingBox(end).right
-            else -> x0 + layout.getBoundingBox(start).left
-        }
-        return anchor(new, s.nextStart, s.nextEnd, newX0) -
-            anchor(old, s.prevStart, s.prevEnd, oldX0)
-    }
+    ): Float = sectionAnchorDx(
+        s,
+        prevLength = old.layoutInput.text.length,
+        nextLength = new.layoutInput.text.length,
+        prevLeft = { oldX0 + old.getBoundingBox(it).left },
+        prevWidth = { old.getBoundingBox(it).width },
+        nextLeft = { newX0 + new.getBoundingBox(it).left },
+    )
 
     /**
      * Cascade direction, Samsung's rule: a left-aligned section that
@@ -689,6 +692,6 @@ internal object SamsungMorph {
      * animated fraction, not a float: quantize the same way so a fading
      * character sits at most one step below the float value, never above.
      */
-    private fun quantizeAlpha(alpha: Float): Float =
+    internal fun quantizeAlpha(alpha: Float): Float =
         (alpha.coerceIn(0f, 1f) * 255f).toInt() / 255f
 }

@@ -28315,6 +28315,13 @@ open class WMKeyboardService : InputMethodService() {
         // The change the spacebar is showing for this word, when it shows one:
         // its answers are the ones used below, so what was shown goes in.
         val shown = if (autocorrect && !gluedToWord) shownCorrectionFor(state, typed) else null
+        // The strip offers the typed word exactly, in some slot: it is a
+        // suggestion in its own right and nothing below may replace it
+        // with another slot's word, not the autocorrect decision, not a
+        // decision precomputed before the strip caught up, not Space
+        // takes the top suggestion, and not an apostrophe repair. Only
+        // a change of case may still land ([exactWordFixStands]).
+        val exactOffered = state.stripTyped == typed && exactWordOffered(typed, state.suggestions)
         // Apostrophe restoration outranks autocorrect: "dont" is a known
         // contraction slip, not a typo for "font"/"done" to be guessed at.
         // Which route the language takes — English's table of contractions,
@@ -28323,7 +28330,9 @@ open class WMKeyboardService : InputMethodService() {
         // Not on an ambiguous board, whose buffer is anchor letters: its
         // reading is repaired instead, in the commit below.
         val apostrophized =
-            if (fixApostrophes && state.allowsTypingIntelligence && !gluedToWord && !state.layouts.ambiguousKeys) {
+            if (fixApostrophes && state.allowsTypingIntelligence && !gluedToWord && !exactOffered &&
+                !state.layouts.ambiguousKeys
+            ) {
                 if (shown != null) shown.landed.apostrophe else suggestionEngine?.elide(typed)
             } else {
                 null
@@ -28491,15 +28500,23 @@ open class WMKeyboardService : InputMethodService() {
                         previousWord = previousWord,
                         fastTyping = keystrokeTiming.isFast(),
                         ownCapital = composingCaseTrusted,
+                        exactOffered = exactOffered,
                     ) ?: SuggestionEngine.NO_CORRECTION
                 }
-                corrected = decision.apply?.takeIf { it != typed && !declinedHere }
-                offered = decision.offer?.takeIf { it != typed && !declinedHere }
+                // A precomputed decision was made before the strip
+                // necessarily caught up, so the exact-word guard is
+                // applied here as well as inside the engine.
+                corrected = decision.apply?.takeIf {
+                    it != typed && !declinedHere && (!exactOffered || exactWordFixStands(typed, it))
+                }
+                offered = decision.offer?.takeIf {
+                    it != typed && !declinedHere && (!exactOffered || exactWordFixStands(typed, it))
+                }
                 obviousness = decision.obviousness
                 // Space takes the top suggestion: what the gate turned down,
                 // the strip's best word goes in anyway. Never obvious, so the
                 // undo chip is always there for it.
-                if (corrected == null && !declinedHere) {
+                if (corrected == null && !declinedHere && !exactOffered) {
                     val head = if (shown != null) {
                         shown.stripHead
                     } else {
@@ -38354,6 +38371,10 @@ open class WMKeyboardService : InputMethodService() {
         val fast = keystrokeTiming.isFast()
         val ownCapital = composingCaseTrusted
         val state = _uiState.value
+        // The strip as it stands for this word, if it has caught up: an
+        // exact offer there stands as typed. The commit rechecks this
+        // against the strip at space time either way.
+        val exactOffered = state.stripTyped == typed && exactWordOffered(typed, state.suggestions)
         val composed = if (isVietnameseTransliterator(state)) state.composer.composeBuffer(typed) else null
         val vietnamese = composed?.let { vietnameseCommit(state, typed, it) }
         // The word the field holds, which is what a fix has to differ from. On
@@ -38375,7 +38396,7 @@ open class WMKeyboardService : InputMethodService() {
                 val decision = resolveLane.measured {
                     vietnamese?.decide(engine) ?: engine.decideCorrection(
                         typed, touch = touch, timingMultiplier = timing, keys = keys, fastTyping = fast,
-                        ownCapital = ownCapital,
+                        ownCapital = ownCapital, exactOffered = exactOffered,
                     )
                 }
                 // Withdrawn meanwhile — a word blocked mid-walk, say — lands nothing.
@@ -38503,6 +38524,14 @@ open class WMKeyboardService : InputMethodService() {
         val fix = if (resolution.isPhonetic) resolution.phoneticUncorrected else resolution.correction
         // Most words: nothing changes them, so there is nothing to check.
         if (fix == null && landed.apostrophe == null && stripHead == null) return null
+        // The strip offers the typed word exactly: the commit will keep
+        // it, so the spacebar must not show another word going in.
+        if (!resolution.isPhonetic && state.stripTyped == typed &&
+            exactWordOffered(typed, state.suggestions) &&
+            (!exactWordFixStands(typed, fix) || landed.apostrophe != null || stripHead != null)
+        ) {
+            return null
+        }
         if (!SpaceContext.mayCorrect(state) || spaceMayTakeWord(state, typed)) return null
         val language = state.composer.phoneticLanguage
         val board = when {
@@ -39435,6 +39464,11 @@ open class WMKeyboardService : InputMethodService() {
                     // word a space will write is named there instead.
                     autocorrectWord = ahead?.let {
                         if (it.isPhonetic && engine.phoneticFixedStrip != null) it.phoneticTop else it.correction
+                    }?.takeIf {
+                        // The exact typed word is on the strip: no other
+                        // slot is marked as the word a space will write.
+                        ahead?.isPhonetic == true || !exactWordOffered(typed, results) ||
+                            exactWordFixStands(typed, it)
                     } ?: head,
                 )
             }

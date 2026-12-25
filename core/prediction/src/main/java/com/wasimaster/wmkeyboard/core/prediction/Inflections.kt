@@ -42,6 +42,13 @@ internal object Inflections {
         "sheep", "deer", "fish", "ox", "die", "penny", "cactus", "fungus", "analysis",
         "crisis", "thesis", "phenomenon", "criterion", "datum", "medium", "index",
         "appendix", "matrix", "vertex", "syllabus", "focus", "bacterium", "curriculum",
+        // Already plural, or no plural at all: `serieses`, `newses` are not forms.
+        "series", "species", "news", "has", "was",
+    )
+
+    private val VES_PLURAL_STEMS: Set<String> = hashSetOf(
+        "wolf", "life", "knife", "wife", "leaf", "half", "calf", "shelf",
+        "thief", "loaf", "elf", "self", "scarf", "wharf",
     )
 
     /** How many times rarer than the form a word may be in its list and still count; see [takesEnding]. */
@@ -87,21 +94,142 @@ internal object Inflections {
      */
     fun isRegularPlural(lower: String, known: (String) -> Boolean): Boolean {
         val n = lower.length
-        if (n <= MIN_PLURAL_STEM || lower[n - 1] != 's' || lower[n - 2] == 's') return false
+        if (n <= MIN_STEM || lower[n - 1] != 's' || lower[n - 2] == 's') return false
         if (!lettersOnly(lower)) return false
-        fun fits(stem: String) = stem.length >= MIN_PLURAL_STEM &&
+        fun fits(stem: String, minStem: Int = MIN_PLURAL_STEM) = stem.length >= minStem &&
             stem !in IRREGULAR_PLURAL_STEMS && known(stem)
-        // cities, dictionaries: a consonant y turned i.
-        if (lower.endsWith("ies")) return fits(lower.substring(0, n - 3) + "y")
-        // boxes, watches, classes, heroes: -es after a hiss or an o.
+        // cities; cookies/movies fall through to plain -s on cookie/movie.
+        if (lower.endsWith("ies") && fits(lower.substring(0, n - 3) + "y")) return true
+        if (lower.endsWith("ves")) {
+            val base = lower.substring(0, n - 3)
+            if (base + "f" in VES_PLURAL_STEMS && fits(base + "f")) return true
+            if (base + "fe" in VES_PLURAL_STEMS && fits(base + "fe")) return true
+        }
+        // boxes, watches, classes, heroes: -es after a hiss, 3-letter stem stands.
         if (lower.endsWith("es")) {
             val stem = lower.substring(0, n - 2)
-            if (takesEs(stem) && fits(stem)) return true
+            if (takesEs(stem) && fits(stem, MIN_STEM)) return true
         }
         // transformations, houses: plain -s, where English writes it.
         val stem = lower.substring(0, n - 1)
         return !takesEs(stem) && !endsConsonantY(stem) && fits(stem)
     }
+
+    /**
+     * [singular]'s regular plural as English spells it, the inverse of
+     * [isRegularPlural]: `shortcuts`, `cities`, `boxes`, `heroes`, `days`.
+     * Null for a stem with no such plural: an irregular one (`childs`), a
+     * function word (`thes`, `thises`, `veries`), a science in `-ics`
+     * (`physicses`), or anything but small letters. Three-letter stems do
+     * generate (`boxes`, `days`, `dogs`): the list leaves some of those out
+     * too, and [isRegularPlural]'s longer stem is its guard against `thes`,
+     * which [NON_PLURAL_STEMS] carries here instead.
+     */
+    fun pluralOf(singular: String): String? {
+        if (singular.length < MIN_STEM || !lettersOnly(singular)) return null
+        if (singular in IRREGULAR_PLURAL_STEMS || singular in NON_PLURAL_STEMS) return null
+        if (singular.endsWith("ics")) return null
+        return when {
+            singular in VES_PLURAL_STEMS ->
+                singular.removeSuffix("fe").removeSuffix("f") + "ves"
+            endsConsonantY(singular) -> singular.substring(0, singular.length - 1) + "ies"
+            takesEs(singular) -> singular + "es"
+            else -> singular + "s"
+        }
+    }
+
+    /** Builder 9 recall spelling: [pluralOf] with the longer stem guard. */
+    fun regularPluralOf(singular: String): String? =
+        if (singular.length < MIN_PLURAL_STEM) null else pluralOf(singular)
+
+    /** Singular a typed plural shape was reaching for, or null. */
+    fun pluralStemOf(lower: String): String? {
+        val n = lower.length
+        if (n <= MIN_STEM || lower[n - 1] != 's' || !lettersOnly(lower)) return null
+        return when {
+            lower.endsWith("ies") -> lower.substring(0, n - 3) + "y"
+            lower.endsWith("ves") -> lower.substring(0, n - 3) + "f"
+            lower.endsWith("es") && takesEs(lower.substring(0, n - 2)) ->
+                lower.substring(0, n - 2)
+            lower[n - 2] != 's' -> lower.substring(0, n - 1)
+            else -> null
+        }
+    }
+
+    /** A generated plural and what it earns over its singular's score. */
+    class PluralReading(val plural: String, val boost: Double, val edits: Int)
+
+    /**
+     * The plural reading of a typed word that a listed [singular] candidate
+     * points to, or null when the typed letters do not point there.
+     *
+     * The ranked list holds `shortcut` without `shortcuts`, and the AOSP list
+     * that knows the plural is an exemption, never a candidate source, so
+     * `shorycuts` was offered the singular: two edits away (the slip and the
+     * `s` deleted) where the plural is one. Generating the plural of a walked
+     * singular puts that reading back, priced from the singular's own score.
+     *
+     * Only on the typed word's evidence, never as a completion: the plural
+     * must be nearer the typed letters than the singular (`shorycuts`,
+     * `shortcutz`), or as near with the plural `s` already typed
+     * (`watchs` for `watches`, `houss` for `houses`), or one edit farther
+     * where English respells the ending and the typed `s` is that ending
+     * spelled plain (`citys`, `boxs`, `heros`). A singular typed in full
+     * earns no plural beside it, and neither does a word whose `s` is its
+     * own (`thiss` stays `this`, never `thises`).
+     *
+     * The boost hands back the edit the plural does not spend, the
+     * second-edit surcharge included when the plural drops under two edits,
+     * plus a small intent term for a typed `s`, less a damp for the plural
+     * being the rarer form. With an `s` typed it never falls below
+     * [PLURAL_LEAD], so the plural reading leads its own singular.
+     */
+    fun pluralReading(typed: String, singular: String): PluralReading? {
+        if (typed.length < MIN_PLURAL_STEM || !lettersOnly(typed)) return null
+        val plural = pluralOf(singular) ?: return null
+        val pluralEdits = EditOps.distance(typed, plural)
+        if (pluralEdits > 2) return null
+        val singularEdits = EditOps.distance(typed, singular)
+        // A typed z where the plural s belongs is the same intent, spelled
+        // as it sounds: `shortcutz`.
+        val typedS = typed.last() == 's' || typed.last() == 'z'
+        // The endings English respells: a consonant y, a hiss, an o. Not a
+        // stem already ending in s, whose plural is no respelling.
+        val respells = endsConsonantY(singular) || (takesEs(singular) && singular.last() != 's')
+        val pointed = pluralEdits < singularEdits ||
+            (typedS && pluralEdits <= singularEdits) ||
+            (typedS && respells && pluralEdits == singularEdits + 1)
+        if (!pointed) return null
+        var boost = (singularEdits - pluralEdits) * FuzzyBeamSearch.COST_DELETION +
+            (if (typedS) PLURAL_INTENT else 0.0) - PLURAL_DAMP
+        if (singularEdits >= 2 && pluralEdits < 2) boost += FuzzyBeamSearch.SECOND_EDIT_SURCHARGE
+        if (typedS) boost = maxOf(boost, PLURAL_LEAD)
+        return PluralReading(plural, boost, pluralEdits)
+    }
+
+    /** What a typed plural `s` is worth as intent, in nats. */
+    private const val PLURAL_INTENT = 0.25
+
+    /** The plural is the rarer form of its singular, in nats. */
+    private const val PLURAL_DAMP = 0.1
+
+    /** Least a plural reading with its `s` typed leads its singular by, in nats. */
+    private const val PLURAL_LEAD = 0.15
+
+    /**
+     * Listed words with no regular plural to generate: function words whose
+     * `s` form is a slip or an apostrophe left off (`thes`, `thises`,
+     * `whats`, `veries`), never a plural. Nouns and verbs that merely look
+     * like them (`will`, `back`, `over`) are not here; their plurals are real.
+     */
+    private val NON_PLURAL_STEMS: Set<String> = hashSetOf(
+        "the", "and", "for", "are", "but", "not", "you", "all", "any", "can", "had", "her",
+        "was", "one", "our", "out", "get", "has", "him", "his", "how", "its", "may", "now",
+        "old", "see", "too", "this", "that", "with", "from", "they", "them", "then", "than",
+        "what", "when", "just", "into", "also", "much", "many", "some", "very", "only",
+        "most", "such", "here", "there", "where", "which", "while", "about", "would",
+        "could", "should", "these", "those", "their",
+    )
 
     /**
      * The endings that make one word out of another (#679), after the list

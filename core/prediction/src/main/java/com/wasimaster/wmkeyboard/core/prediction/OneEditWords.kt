@@ -184,3 +184,128 @@ internal object OneEditWords {
         }
     }
 }
+
+/**
+ * Common words the typing is missing one or two letters of, read straight
+ * off the tries: `nofication` for `notification`, `shorcuts` for
+ * `shortcuts` (YWM Keyboard, 2026-12-24).
+ *
+ * The fuzzy walk cannot offer these. Two missed letters are two insertions,
+ * and when neither missed letter sits beside a typed one on the board each
+ * insertion is priced far (-ln 0.25), so the pair costs 2.77 nats and the
+ * walk's [FuzzyBeamSearch.MAX_EDIT_COST] of 2.0 prunes the word before it
+ * is ever emitted; the strip stood on the typed word alone. Raising that
+ * cap, or the second-edit surcharge it guards, would reprice every
+ * two-edit reading in every language, which is the prediction tolerance
+ * and not this bug. So the shape is read directly, the way [OneEditWords]
+ * reads a known word's slips, and only this shape: every typed letter is
+ * in the word, in order, with one or two letters the typing skipped, the
+ * first two letters exact. A substitution or a transposition beside the
+ * missed letters is still the walk's to find.
+ *
+ * Only a common word is recalled ([MIN_FREQUENCY] in its own list): a rare
+ * word the typing happens to be a subsequence of is not evidence the user
+ * meant it, and a genuine rare word typed in full never reaches here,
+ * because the caller asks only for a word no list vouches for. Priced as
+ * the walk prices insertions, with no second-edit surcharge: the surcharge
+ * exists so a two-edit word cannot outbid a one-edit fix, and the caller
+ * merges these only when the walk found no one-edit fix to outbid.
+ */
+internal object TypoRecall {
+
+    /** Shortest typing worth recalling; below it a subsequence is a prefix. */
+    const val MIN_TYPED_LENGTH = 6
+
+    /** A recalled word's count in its list: common, not merely listed. */
+    const val MIN_FREQUENCY = 100
+
+    /** Runaway-state backstop per source, as the walk has its own. */
+    private const val MAX_STEPS = 30_000
+
+    /**
+     * Up to [limit] common words [typed] is missing one or two letters of,
+     * best first (ties by the word), merged over [sources] by best score.
+     */
+    fun missingLetters(
+        typed: String,
+        sources: List<FuzzyBeamSearch.WalkSource>,
+        proximity: KeyProximity,
+        limit: Int,
+    ): List<OneEditWords.Neighbour> {
+        if (typed.length < MIN_TYPED_LENGTH || limit <= 0) return emptyList()
+        val found = HashMap<String, Double>()
+        val buffer = ChildBuffer()
+        for (src in sources) {
+            Probe(typed, src, proximity, buffer, found).run()
+        }
+        found.remove(typed)
+        return found.entries
+            .sortedWith(compareByDescending<Map.Entry<String, Double>> { it.value }.thenBy { it.key })
+            .take(limit)
+            .map { OneEditWords.Neighbour(it.key, it.value) }
+    }
+
+    private class Probe(
+        val typed: String,
+        val src: FuzzyBeamSearch.WalkSource,
+        val proximity: KeyProximity,
+        val buffer: ChildBuffer,
+        val found: HashMap<String, Double>,
+    ) {
+        private val walker = src.walker
+        private val n = typed.length
+        private var steps = 0
+
+        /** Cheapest cost each (node, pos, insertions) state was reached at. */
+        private val seen = HashMap<Long, Double>()
+
+        fun run() = descend(walker.root, 0, 0, StringBuilder(n + 2), 0.0)
+
+        private fun descend(node: Int, pos: Int, insertions: Int, word: StringBuilder, cost: Double) {
+            if (++steps > MAX_STEPS) return
+            val key = (node.toLong() shl 16) or (pos.toLong() shl 4) or insertions.toLong()
+            val known = seen[key]
+            if (known != null && known <= cost) return
+            seen[key] = cost
+            if (pos == n) {
+                if (insertions in 1..2 && walker.isWord(node)) {
+                    val frequency = walker.frequency(node)
+                    if (frequency >= MIN_FREQUENCY) {
+                        found.merge(word.toString(), src.rankScore(frequency) - cost, ::maxOf)
+                    }
+                }
+                if (insertions == 2) return
+            }
+            // The next typed letter, as itself.
+            if (pos < n) {
+                val child = walker.child(node, typed[pos])
+                if (child >= 0) {
+                    word.append(typed[pos])
+                    descend(child, pos + 1, insertions, word, cost)
+                    word.deleteCharAt(word.length - 1)
+                }
+            }
+            // A letter the typing skipped. The first two typed letters are
+            // exact, so `nofication` recalls `notification` and never a word
+            // that merely contains its letters from some other start.
+            if (insertions == 2 || pos < 2) return
+            val count = walker.childrenInto(node, buffer)
+            val labels = buffer.labels.copyOf(count)
+            val nodes = buffer.nodes.copyOf(count)
+            for (i in 0 until count) {
+                val label = labels[i]
+                if (pos < n && label == typed[pos]) continue
+                val adjacent = (pos < n && proximity.areAdjacent(typed[pos], label)) ||
+                    proximity.areAdjacent(typed[pos - 1], label) || typed[pos - 1] == label
+                val price = if (adjacent) {
+                    FuzzyBeamSearch.COST_INSERT_ADJACENT
+                } else {
+                    FuzzyBeamSearch.COST_INSERT_FAR
+                }
+                word.append(label)
+                descend(nodes[i], pos, insertions + 1, word, cost + price)
+                word.deleteCharAt(word.length - 1)
+            }
+        }
+    }
+}

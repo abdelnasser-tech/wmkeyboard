@@ -219,11 +219,24 @@ internal class StripWordFade {
         baseDurationMs: Int = WORD_FADE_MS,
         morphClock: Boolean = false,
         animatorScale: Float = 1f,
+        nowMs: Long = System.nanoTime() / 1_000_000L,
     ): Int {
         if (words == shown) return run
         val previous = shown
-        val nowMs = System.nanoTime() / 1_000_000L
         noteUpdate(nowMs)
+        // Samsung animates only the first three slots; a change past
+        // them (the deep end of a scrolling strip) swaps instantly
+        // there and must not restart this clock, snap a surviving
+        // slot's gated value, or become the run the next real change
+        // is judged interrupted against. The update still counts
+        // toward the typing interval above: Samsung's cadence
+        // classifier sees candidate updates, not morph starts.
+        if (animate && morphClock && previous != null &&
+            words.take(3) == previous.take(3)
+        ) {
+            shown = words
+            return run
+        }
         val first = previous == null
         // Samsung compares the old animator's play time with half its
         // total duration. The gated fade value lags that by up to a
@@ -376,12 +389,13 @@ internal fun rememberStripWordFade(words: List<String>, enabled: Boolean, rowAlp
     // Samsung runs the morph on property animators, so the system
     // animator duration scale governs its pace (0.5 on the reference
     // device halves it); this clock is timed by hand and folds the
-    // scale in. Read once per composition of the strip: the setting
-    // changes in developer options, not under a typing user.
+    // scale in. Read on every composition of the strip, never
+    // remembered: the setting changes in developer options while
+    // this process stays alive, and a remembered value would keep
+    // the morph at the old pace until the process restarted. The
+    // settings read is served from the system's in-process cache.
     val context = LocalContext.current
-    val animatorScale = remember(context, samsung) {
-        if (samsung) SystemMotion.durationScale(context) else 1f
-    }
+    val animatorScale = if (samsung) SystemMotion.durationScale(context) else 1f
     val run = fade.show(words, animate, baseDurationMs, morphClock = samsung, animatorScale = animatorScale)
     // Samsung's every-other-frame gate is its high-refresh-rate
     // display mode config, read when the animation starts and on
@@ -391,7 +405,12 @@ internal fun rememberStripWordFade(words: List<String>, enabled: Boolean, rowAlp
     // mode holds every other one. Samsung's own config source and
     // threshold are not observable from the APK alone.
     val view = LocalView.current
-    val highRefresh = samsung && (view.display?.refreshRate ?: 0f) > 60f
+    // Read inside the gate, not captured here: Samsung reads its
+    // config on every animator update, and an adaptive panel can
+    // leave its high mode mid-morph; a value captured at
+    // composition would keep holding frames in 60 Hz mode.
+    fun highRefresh(): Boolean =
+        samsung && (view.display?.refreshRate ?: 0f) > 60f
     // Samsung's candidate animation is not ended by the next key; it runs
     // until the next set replaces it, halved if that lands in its first
     // half. The short fades still end on a touch. Its draw also holds
@@ -402,7 +421,7 @@ internal fun rememberStripWordFade(words: List<String>, enabled: Boolean, rowAlp
         fade.play(
             run,
             endOnTouch = !samsung,
-            everyOtherFrame = { highRefresh && fade.typingIntervalLong() },
+            everyOtherFrame = { highRefresh() && fade.typingIntervalLong() },
             firstStepMs = if (samsung) 0L else 8L,
         )
     }

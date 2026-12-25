@@ -7619,7 +7619,6 @@ internal fun RowScope.LatinSuggestionChips(
     fadeWords: Boolean = false,
 ) {
     val kb = LocalKbTheme.current
-    val wordFade = rememberStripWordFade(candidates, fadeWords, alpha)
     // Appearance › Toolbar › Long words: how a word too long for its slot fits.
     val fitting = LocalTextFitting.current
     // The theme's pill fills (#510): its own colours, or the accent washed thin.
@@ -7753,6 +7752,14 @@ internal fun RowScope.LatinSuggestionChips(
             fixed || leadAt > 0 || centerPrimary -> shown.indexOf(ranked.first())
             else -> 0
         }
+        // The clock keys on the slots as arranged, not the ranked
+        // candidates: centre-primary, fixed slots and a lead word
+        // reorder them, and a change that only rearranges the strip
+        // (or only touches words past the shown slots) must start
+        // and extend the morph the slots actually draw. Empty
+        // fixed slots are empty words, so a word arriving in one
+        // cascades in as Samsung's fallback does.
+        val wordFade = rememberStripWordFade(shown.map { it.orEmpty() }, fadeWords, alpha)
         // Scroll mode floors each word at the share it would have had among
         // the first [slotCount], however many more follow it.
         val shares = if (scrollable) minOf(shown.size, slotCount) else shown.size
