@@ -196,6 +196,7 @@ import com.wasimaster.wmkeyboard.core.clipboard.clipQueryMatcher
 import com.wasimaster.wmkeyboard.core.transliteration.Zawgyi
 import com.wasimaster.wmkeyboard.core.clipboard.expiresAt
 import com.wasimaster.wmkeyboard.core.clipboard.orderKey
+import com.wasimaster.wmkeyboard.core.clipboard.parseClipShortcut
 import com.wasimaster.wmkeyboard.core.clipboard.shelfAmong
 import com.wasimaster.wmkeyboard.core.clipboard.shownName
 import com.wasimaster.wmkeyboard.core.layout.PanelFieldKind
@@ -4435,17 +4436,25 @@ private fun ClipFullTextPopup(
                         }
                     }
                     ClipNameText(item, Modifier.padding(start = 14.dp, end = 14.dp, top = 2.dp), kb.popupText, maxLines = 2)
-                    ClipShortcutChip(item, Modifier.padding(start = 14.dp, end = 14.dp, top = 4.dp))
+                    // The chip only where the labeled row below cannot show:
+                    // both at once said the same trigger twice, and the chip
+                    // here was the one copy that did nothing when tapped.
+                    if (actions.onShortcut == null) {
+                        ClipShortcutChip(item, Modifier.padding(start = 14.dp, end = 14.dp, top = 4.dp))
+                    }
                     // Labeled Shortcut row (YWM 0.6.9.14): the trigger, or
                     // Add shortcut, one obvious tap to the editor. The
                     // unlabeled keyboard icon below stays as a second path.
-                    if (!item.sensitive && item.kind.isTextual) {
+                    // Only where the tap can act: a note, a clip being
+                    // picked, and an empty clip all drew the row with no
+                    // action behind it, Add shortcut included.
+                    if (!item.sensitive && item.kind.isTextual && actions.onShortcut != null) {
                         Row(
                             modifier = Modifier
                                 .padding(start = 14.dp, end = 14.dp, top = 6.dp)
                                 .clip(RoundedCornerShape(8.dp))
                                 .background(kb.chip)
-                                .then(if (actions.onShortcut != null) Modifier.clickable { actions.onShortcut.invoke() } else Modifier)
+                                .clickable { actions.onShortcut?.invoke() }
                                 .padding(horizontal = 10.dp, vertical = 8.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
@@ -5058,7 +5067,7 @@ private fun ClipCard(
                 .padding(if (item.kind == ClipKind.IMAGE || item.kind == ClipKind.VIDEO) 5.dp else 10.dp),
         ) {
             if (showInfo) ClipHoldPopup(item, hold, callbacks) { showInfo = false }
-            ClipNamedBody(item, lines, hold, gap = 3.dp, onShortcut = { callbacks.actions.onShortcut(item) })
+            ClipNamedBody(item, lines, hold, gap = 3.dp, onShortcut = if (hold.picked == null) ({ callbacks.actions.onShortcut(item) }) else null)
             if (item.tags.isNotEmpty()) ClipTagsLine(item, hold, callbacks, Modifier.padding(top = 4.dp))
             val icons = hold.icons && hold.entities.isNotEmpty()
             val tag = item.kind == ClipKind.HTML && hold.typeTag
@@ -5341,7 +5350,7 @@ private fun ClipRow(
             }
         } else {
             Column(modifier = Modifier.weight(1f)) {
-                ClipNamedBody(item, lines, hold, gap = 2.dp, onShortcut = { callbacks.actions.onShortcut(item) })
+                ClipNamedBody(item, lines, hold, gap = 2.dp, onShortcut = if (hold.picked == null) ({ callbacks.actions.onShortcut(item) }) else null)
                 if (item.tags.isNotEmpty()) ClipTagsLine(item, hold, callbacks, Modifier.padding(top = 2.dp))
                 if (item.kind == ClipKind.HTML && hold.typeTag) {
                     Text(
@@ -5423,9 +5432,15 @@ private fun ClipNameText(
 private fun ClipShortcutChip(item: ClipItem, modifier: Modifier = Modifier, onShortcut: (() -> Unit)? = null) {
     if (item.sensitive) return
     // A saved clip with no shortcut shows Add shortcut (YWM 0.6.9.14):
-    // rendering nothing left no visible way to set one.
+    // rendering nothing left no visible way to set one. Saved is pinned
+    // or kept on a named clipboard, which never expires either. Only a
+    // text clip can carry a trigger, and a note never can: a pinned
+    // picture's card and a pinned note both drew a dead Add chip whose
+    // tap the service turned away.
     val adding = item.shortcut.isEmpty()
-    if (adding && (!item.pinned || onShortcut == null)) return
+    if (adding && (onShortcut == null || item.isNote || !item.kind.isTextual ||
+            (!item.pinned && item.shelf.isEmpty()))
+    ) return
     val kb = LocalKbTheme.current
     val shape = RoundedCornerShape(50)
     val description = if (adding) {
@@ -5440,7 +5455,8 @@ private fun ClipShortcutChip(item: ClipItem, modifier: Modifier = Modifier, onSh
             .border(1.dp, kb.accent.copy(alpha = 0.55f), shape)
             .then(if (onShortcut != null) Modifier.clickable { onShortcut() } else Modifier)
             .clearAndSetSemantics { contentDescription = description }
-            .padding(horizontal = 7.dp, vertical = 2.dp),
+            .heightIn(min = 24.dp)
+            .padding(horizontal = 7.dp, vertical = 4.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(
@@ -5678,8 +5694,14 @@ internal fun ClipEditDialog(
     val shortcutField = edit.text &&
         (edit.fresh || (clip != null && clip.kind.isTextual && !clip.sensitive && !clip.isNote))
     // Saving an empty list takes the tags off (#612), and an empty name the
-    // name; an empty clip is never saved.
-    val savable = !edit.text || edit.draft.isNotBlank()
+    // name; an empty clip is never saved. A shortcut draft that is not one
+    // usable word cannot save either: it used to close as a success and
+    // clear the trigger the clip already had, so the hint under the box is
+    // what stands until the draft is a word, or empty to clear on purpose.
+    val savable = when {
+        edit.shortcut -> edit.draft.isBlank() || parseClipShortcut(edit.draft).isNotEmpty()
+        else -> !edit.text || edit.draft.isNotBlank()
+    }
     // Cancel, Save and that button, for a physical keyboard, whose Enter is a line break here.
     val actionCount = 2 + (if (switchable) 1 else 0) + (if (shortcutField) 1 else 0)
     PanelFocusTarget(

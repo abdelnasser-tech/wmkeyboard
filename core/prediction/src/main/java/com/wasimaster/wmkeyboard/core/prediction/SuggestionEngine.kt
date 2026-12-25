@@ -3464,7 +3464,10 @@ class SuggestionEngine(
             // A completion or an accent reading is not a singular the typed
             // letters settled on; its plural would be a guess on a guess.
             if (c.completedChars > 0 || c.accents > 0) continue
-            val reading = Inflections.pluralReading(lower, c.word.lowercase()) ?: continue
+            val reading = Inflections.pluralReading(lower, c.word.lowercase()) { plural ->
+                englishSources && phraseList.wordCount > 0 &&
+                    (phraseList.contains(plural) || inDictionaries(plural))
+            } ?: continue
             val plural = reading.plural
             if (englishSources && phraseList.wordCount > 0 &&
                 !phraseList.contains(plural) && !inDictionaries(plural)
@@ -4206,6 +4209,15 @@ class SuggestionEngine(
 
         /** Nats a recalled plural stands under its singular's slip score. */
         private const val TYPO_RECALL_PLURAL_STEP = 0.25
+
+        /**
+         * Least lead, in nats, a clear slip or a recalled word needs over
+         * its runner-up to apply past the learned gate: ln 2, two to one,
+         * the default slider's own margin. The slider can only raise it
+         * ([decideOrdinary] takes the larger of this and its gate), so
+         * this never loosens a careful setting.
+         */
+        private val CLEAR_FIX_MIN_MARGIN = ln(2.0)
 
         /**
          * Where a glided leader's slips go on the strip ([withLeaderSlips]):
@@ -5704,12 +5716,13 @@ class SuggestionEngine(
      * knows the common words and plurals the ranked list leaves out, which
      * is exactly the gap. Everywhere else it stays an exemption, never a
      * source, and the walk, its edit cap and the prediction tolerance are
-     * untouched. The caller gates this to an unknown, not-valid-as-typed
+     * untouched. The callers gate this to an unknown, not-valid-as-typed
      * word with no one-edit walk candidate, so a valid or rare word is
      * never recalled into a commoner neighbour and no one-edit fix is
-     * outbid. Suggestion only: [decideCorrection] never reads this, so a
-     * recalled word is offered, not force-applied, beyond what the strip
-     * head already does for any suggestion.
+     * outbid. The strip offers what this returns; [decideOrdinary] also
+     * applies it, through [recalledFix], when it leads every rival
+     * clearly, so the word the strip shows is the word a space writes
+     * and the slot is marked as such.
      */
     private fun typoRecall(
         lower: String,
@@ -8338,13 +8351,20 @@ class SuggestionEngine(
      *        or learned word holds, capitalised that way, is a name: what
      *        would replace it is offered, never applied.
      * @param exactOffered the strip offers [word] exactly as typed, in
-     *        some slot and some case. Then the word is a suggestion in
-     *        its own right and no fix may replace it with another slot's
-     *        word, however blue that slot is: the strip showing
-     *        `Transformations` beside a blue `Transformation` was
-     *        offering to fix a normal word. Only the letters are
-     *        protected; a capital the list asks for still goes in,
-     *        since that is the offered word itself, cased.
+     *        some slot and some case. That protects the word only when it
+     *        stands as typed ([isValidAsTyped] and not shadowed): the
+     *        strip showing `Transformations` beside a blue
+     *        `Transformation` was offering to fix a normal word, and no
+     *        fix may replace it with another slot's word. The typed-word
+     *        slot itself is not such an offer. The strip keeps a slot for
+     *        the word exactly as typed whether or not any list knows it,
+     *        so treating that echo as a suggestion in its own right
+     *        vetoed every correction: `wjat` sat in the centre slot
+     *        beside `what`, nothing was marked blue, and a space kept
+     *        the typo. A word no list vouches for is corrected as usual;
+     *        only the letters of a valid word are protected, and a
+     *        capital the list asks for still goes in, since that is the
+     *        offered word itself, cased.
      */
     fun decideCorrection(
         word: String,
@@ -8364,8 +8384,12 @@ class SuggestionEngine(
             ),
             previousWord,
         )
-        val decision = if (exactOffered) {
-            val lower = word.lowered()
+        val lowerWord = word.lowered()
+        val exactStands = exactOffered && isValidAsTyped(word) &&
+            !accentShadowed(lowerWord, touch) && !typoShadowed(lowerWord, touch, keys) &&
+            !romanizedSlipShadowed(lowerWord)
+        val decision = if (exactStands) {
+            val lower = lowerWord
             val apply = raw.apply?.takeIf { it.lowered() == lower }
             val offer = raw.offer?.takeIf { it.lowered() == lower }
             if (apply == raw.apply && offer == raw.offer) {
@@ -10065,7 +10089,10 @@ class SuggestionEngine(
         // rules vouch for it where a frequency list only counted it.
         if (spellAccepted(word)) return NO_CORRECTION
         // A verb form (-s, -ed, -ing) the list left out while keeping the verb (#395).
-        if (!known && (englishSources || englishAsSecondary) &&
+        // Asked whether or not a list holds the spelling: a form only the
+        // lexicon knows, or one a shadow rule above stopped counting as
+        // known, is still the verb's own form and stands.
+        if ((englishSources || englishAsSecondary) &&
             Inflections.isVerbForm(lower) { inDictionaries(it) }
         ) {
             return NO_CORRECTION
@@ -10076,7 +10103,15 @@ class SuggestionEngine(
         // never made the cut. The verb rule above cannot see a noun plural,
         // since it asks the stem for a past or participle witness, so the
         // cheapest fix for `transformations` was deleting its `s`.
-        if (!known && validPluralOrAosp(lower)) return NO_CORRECTION
+        // Asked whether or not a list holds the spelling, and after the
+        // shadow rules above on purpose: a plural a downloaded list holds
+        // only rarely, a thousand times rarer than its singular, reads as
+        // a corpus typo to [typoShadowed] and fell through to the walk,
+        // which deleted the `s` the known-word branch would have kept.
+        // Strengthening a shadow must not reopen that, so the exemption
+        // does not ask [known] first. A fix the user taught still lays
+        // over this in [withTaughtFix].
+        if (validPluralOrAosp(lower)) return NO_CORRECTION
         if (knownCompound(lower)) return NO_CORRECTION
         // Contact and app names are known words too — never "corrected" away.
         // So is a word of a clip or a note the user asked to have suggested
@@ -10403,6 +10438,23 @@ class SuggestionEngine(
         // alternative is a word that stays wrong forever with nothing ever
         // saying why.
         val probation = topPenalty == CorrectionStats.Penalty.PROBATION
+        // A clear slip the learned gate talks itself out of. The gate was
+        // fitted on scattered taps, where the word meant is read as one or
+        // more slips ([Confidence.Case.topSlips] averages above one), so a
+        // typo typed cleanly onto the neighbouring key, `wjat` for `what`
+        // and `forgog` for `forgot`, scores as a word typed right on
+        // purpose and is turned down however far the fix leads every
+        // rival. The margin rule the gate replaced had no such blind
+        // spot, so it still decides this one shape: a word no list
+        // vouches for, one neighbouring-key slip, swap, stray or missed
+        // letter from a listed word ([clearSlipShape]), leading its
+        // runner-up by the slider's gate and by at least two to one.
+        // Nothing else is loosened: a far substitution, a close rival, a
+        // valid word and a pair the user undid all stay with the gate.
+        val clearFix = top != null && probability != null && !known && !penalized &&
+            margin >= maxOf(gate, CLEAR_FIX_MIN_MARGIN) &&
+            top.dictScore.isFinite() && clearSlipShape(lower, top) &&
+            !isValidAsTyped(lower)
         val single = when {
             top == null -> null
             // Probation buys a question, never an answer. This pair is still
@@ -10411,14 +10463,14 @@ class SuggestionEngine(
             // A penalized candidate with no competition stays a suggestion:
             // the user already told us once that this exact fix was wrong.
             candidates.size == 1 && penalized -> null
-            probability != null -> top.word.takeIf { probability >= applyBar }
+            probability != null -> top.word.takeIf { probability >= applyBar || clearFix }
             margin < gate -> null
             else -> top.word
         }
         if (single != null && top != null) {
             return CorrectionDecision(
                 apply = matchCase(word, single),
-                certainty = if (probability != null) {
+                certainty = if (probability != null && probability >= applyBar) {
                     ((probability - applyBar) / (1.0 - applyBar)).coerceIn(0.0, 1.0)
                 } else {
                     certaintyOf(margin, gate)
@@ -10453,6 +10505,23 @@ class SuggestionEngine(
                 // complexity carries the whole verdict here.
                 certainty = 1.0,
                 complexity = 1.0,
+            )
+        }
+        // A recalled word ([typoRecall]) that stands alone: `nofication`
+        // is `notification` with two letters skipped, a shape the walk
+        // prunes and the strip only offered, so a space kept the typo
+        // beside its own fix. Offered is not marked, and Samsung marks
+        // this one. It applies only on the same terms as a clear slip
+        // above: no list vouches for what was typed, no one-edit fix is
+        // being outbid, and the recalled word leads both the next recall
+        // and the walk's best shaped candidate by the gate and by two to
+        // one. A valid or rare word never reaches here, since
+        // [isValidAsTyped] and the checks above have already stood it up.
+        recalledFix(lower, touch, candidates, gate)?.let { (fix, lead) ->
+            return CorrectionDecision(
+                apply = matchCase(word, fix),
+                certainty = certaintyOf(lead, gate),
+                complexity = complexityOfEdit(lower, fix),
             )
         }
         // Nothing was confident enough to apply. Something may still be worth
@@ -10770,6 +10839,61 @@ class SuggestionEngine(
      * and stays as typed. Not at the slider's most careful end. Only listed
      * words: a pair the user undid has lost its list score in [candidates].
      */
+    /**
+     * Whether [top] is one keyboard slip from [lower] and nothing more: a
+     * neighbouring key struck for the one meant (`wjat` for `what`, the
+     * `j` beside the `h`), a swap, a stray letter, or a missed letter
+     * beside the ones typed. Read off the letters, not [top]'s edit
+     * cost: with taps, a clean strike on the wrong key prices the
+     * substitution as far, which is the very case this exists for. A far
+     * substitution is a letter reached for on purpose and is not clear.
+     */
+    private fun clearSlipShape(lower: String, top: FuzzyBeamSearch.ScoredCandidate): Boolean {
+        if (lower.length < 3 || top.edits != 1 || top.completedChars != 0 || top.accents != 0) {
+            return false
+        }
+        val ops = EditOps.align(lower, top.word.lowercase()).filter { it !is EditOps.Op.Match }
+        val op = ops.singleOrNull() ?: return false
+        return when (op) {
+            is EditOps.Op.Sub -> proximity.areAdjacent(op.typed, op.intended)
+            is EditOps.Op.Swap, is EditOps.Op.Del -> true
+            is EditOps.Op.Ins -> (op.at > 0 && proximity.areAdjacent(lower[op.at - 1], op.intended)) ||
+                (op.at < lower.length && proximity.areAdjacent(lower[op.at], op.intended))
+            is EditOps.Op.Match -> false
+        }
+    }
+
+    /**
+     * The recalled word a space may put in for [lower], with its lead, or
+     * null; see the call in [decideOrdinary]. [candidates] is the walk's
+     * shaped list: a one-edit fix there is the walk's to judge, and a
+     * recall never outbids it.
+     */
+    private fun recalledFix(
+        lower: String,
+        touch: List<TouchPoint?>?,
+        candidates: List<FuzzyBeamSearch.ScoredCandidate>,
+        gate: Double,
+    ): Pair<String, Double>? {
+        if (lower.length < TypoRecall.MIN_TYPED_LENGTH || lower.any { it !in 'a'..'z' }) return null
+        if (!englishSources && !englishAsSecondary) return null
+        if (autocorrectConfidence >= MAX_AUTOCORRECT_CONFIDENCE) return null
+        if (isValidAsTyped(lower)) return null
+        if (candidates.any { it.edits == 1 && it.completedChars == 0 }) return null
+        val recalled = typoRecall(lower, touch)
+        val best = recalled.firstOrNull() ?: return null
+        if (best.second < TYPO_RECALL_MIN_SCORE) return null
+        if (suppressed(best.first) || contractionStub(best.first, lower)) return null
+        if (correctionStats.penalty(lower, best.first) != CorrectionStats.Penalty.NONE) return null
+        if (EditOps.distance(lower, best.first) !in 1..2) return null
+        val rival = maxOf(
+            recalled.getOrNull(1)?.second ?: SOLO_RUNNER_UP_SCORE,
+            candidates.firstOrNull()?.score ?: SOLO_RUNNER_UP_SCORE,
+        )
+        val lead = best.second - rival
+        return if (lead >= maxOf(gate, CLEAR_FIX_MIN_MARGIN)) best.first to lead else null
+    }
+
     private fun swapFix(
         lower: String,
         candidates: List<FuzzyBeamSearch.ScoredCandidate>,

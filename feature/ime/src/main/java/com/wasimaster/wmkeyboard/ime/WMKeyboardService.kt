@@ -10645,6 +10645,11 @@ open class WMKeyboardService : InputMethodService() {
             PanelMode.TRANSLATE -> scheduleTranslate(immediate = true)
             PanelMode.CLIPBOARD -> {
                 clipboardStore.reload()
+                // The file may carry shortcuts this process never saw (an
+                // import, a sync): the trigger index holds the old set
+                // until it is told, so a chip could show a word that does
+                // not expand, or an old word could keep expanding.
+                if (::snippetStore.isInitialized) snippetStore.invalidateTriggers()
                 _uiState.update { it.copy(clipboardItems = clipboardStore.items()) }
                 fetchLinkPreviews()
             }
@@ -13905,6 +13910,7 @@ open class WMKeyboardService : InputMethodService() {
         knownClipShelves = shelves
         if (userUnlocked && seen != null && !seen.containsAll(shelves)) {
             clipboardStore.reload()
+            if (::snippetStore.isInitialized) snippetStore.invalidateTriggers()
             _uiState.update { it.copy(clipboardItems = clipboardStore.items()) }
         }
         // The clips of a named clipboard the user deleted (#1542) go with it,
@@ -28001,6 +28007,16 @@ open class WMKeyboardService : InputMethodService() {
     }
 
     /**
+     * Whether an exact strip offer vetoes correcting [typed]: only when the
+     * typed word stands as typed. The strip always echoes the typed word
+     * (withTyped), so the echo alone must not veto fixing a typo (wjat
+     * beside what); a valid word (Transformations beside Transformation)
+     * still stands.
+     */
+    private fun exactOfferVetoes(typed: String, suggestions: List<String>): Boolean =
+        exactWordOffered(typed, suggestions) && suggestionEngine?.isValidAsTyped(typed) == true
+
+    /**
      * The strip's best word, for Space takes the top suggestion
      * ([com.wasimaster.wmkeyboard.core.settings.AutocorrectSettings.spaceTakesTop]):
      * what a space puts in for [typed] when the confidence gate made no fix,
@@ -28015,7 +28031,7 @@ open class WMKeyboardService : InputMethodService() {
         if (!state.settings.correction.spaceTakesTop || typed.isEmpty() || suggestions.isNullOrEmpty()) return null
         if (!state.correctsWords || !state.allowsTypingIntelligence) return null
         if (state.composer.isTransliterating || state.composer.isConversion || state.layouts.ambiguousKeys) return null
-        if (exactWordOffered(typed, suggestions)) return null
+        if (exactOfferVetoes(typed, suggestions)) return null
         val head = suggestions.first()
         if (head.any { it.isWhitespace() } || '@' in head) return null
         // A secondary language's word must not replace a word typed in
@@ -28321,7 +28337,15 @@ open class WMKeyboardService : InputMethodService() {
         // decision precomputed before the strip caught up, not Space
         // takes the top suggestion, and not an apostrophe repair. Only
         // a change of case may still land ([exactWordFixStands]).
-        val exactOffered = state.stripTyped == typed && exactWordOffered(typed, state.suggestions)
+        // A snippet or clipboard-shortcut trigger still standing here
+        // is the same kind of word: an expanding one already fired
+        // above, so what reaches this line asks first or was just put
+        // back by a backspace ([patternMutedAfter]), and either way
+        // the letters are the user's own trigger (`uyi`), not a typo
+        // for the walk to rewrite on the space that commits it.
+        val triggerHeld = trigger == typed && snippetStore.matchTrigger(typed) != null
+        val exactOffered = triggerHeld ||
+            (state.stripTyped == typed && exactOfferVetoes(typed, state.suggestions))
         // Apostrophe restoration outranks autocorrect: "dont" is a known
         // contraction slip, not a typo for "font"/"done" to be guessed at.
         // Which route the language takes — English's table of contractions,
@@ -29532,6 +29556,37 @@ open class WMKeyboardService : InputMethodService() {
     }
 
     /**
+     * The saved-clip preview pill for [typed]: a clip whose shortcut the
+     * word has reached, exact or by prefix, shown as its text beside the
+     * word candidates the way Yandex shows it. Null with none.
+     *
+     * A saved clip is an extra snippet with `confirm = false`, so it never
+     * reaches the ask-first path above and a space expands it as it always
+     * did; this only adds the pill, and tapping it takes the same
+     * [onSnippetOfferAccept] path a confirm chip takes, replacing [typed]
+     * (the whole trigger, or the prefix of it typed so far) with the clip.
+     * The clip text is shown and inserted verbatim: extra snippets do not
+     * propagate the trigger's casing, so `uyi` and `Uyi` both give the
+     * clip as saved.
+     */
+    private fun clipShortcutOfferSet(typed: String, composed: Boolean): SnippetOfferSet? {
+        val clips = snippetStore.clipboardShortcutOffers(typed)
+        if (clips.isEmpty()) return null
+        val chips = clips
+            .flatMap { snippetCandidates(it, typed).map(::chipOf) }
+            .distinctBy { it.text }
+        if (chips.isEmpty()) return null
+        return SnippetOfferSet(
+            kind = SnippetOfferKind.PICK,
+            rootId = clips.first().id,
+            rootLabel = clips.first().label,
+            consumed = typed,
+            composed = composed,
+            rootChips = chips,
+        )
+    }
+
+    /**
      * Offers the rest of what a snippet had to say, after its first expansion
      * has already replaced the trigger.
      *
@@ -29596,12 +29651,15 @@ open class WMKeyboardService : InputMethodService() {
      * asks at all.
      */
     private fun uncomposedSnippetOffer(state: KeyboardUiState): SnippetOfferSet? {
-        if (!snippetStore.hasConfirmTriggers()) return null
+        if (!snippetStore.hasConfirmTriggers() && !snippetStore.hasClipboardShortcuts()) return null
         val read = currentInputConnection?.getTextBeforeCursor(UNCOMPOSED_TRIGGER_LOOKBACK, 0)?.toString() ?: return null
         val run = uncomposedRun(read, state)
         if (run.isEmpty()) return null
-        val snippet = snippetStore.matchTrigger(run)?.takeIf { snippetStore.offers(it) } ?: return null
-        return pickSet(snippet, run, consumed = run, composed = false)
+        val snippet = snippetStore.matchTrigger(run)?.takeIf { snippetStore.offers(it) }
+        if (snippet != null) return pickSet(snippet, run, consumed = run, composed = false)
+        // A saved clip's shortcut previews here too; space still expands it
+        // through [tryUncomposedTrigger], the pill only adds the tap.
+        return clipShortcutOfferSet(run, composed = false)
     }
 
     /**
@@ -29779,6 +29837,12 @@ open class WMKeyboardService : InputMethodService() {
         // same read a pattern does. So it rides the same debounced job.
         val wantPrefix = typed.isNotEmpty() && snippetStore.hasConfirmPrefixTriggers() &&
             snippetStore.couldFinishPrefix(typed)
+        // A saved clip whose shortcut this word has reached previews as a
+        // pill beside the candidates. An ask-first trigger typed in full
+        // outranks it, as a real snippet outranks the clip in the index;
+        // the prefix and pattern offers below outrank it too, so it is
+        // held for their job rather than published over them.
+        val clipOffer = if (trigger == null) clipShortcutOfferSet(typed, composed = true) else null
         // Most specific first, the same order the commit path uses: a trigger
         // that reaches back past the buffer outranks a plain one that happens
         // to be its last word. Only once no such trigger is possible can a
@@ -29797,6 +29861,13 @@ open class WMKeyboardService : InputMethodService() {
         // A snippet offered by its start (#1714, #1740) needs the field too:
         // the run in front of the caret can reach past the composing word.
         val wantStart = snippetStore.hasStartOffers()
+        // The clip pill needs no field read, and a shortcut being typed is
+        // a stronger signal than an expansion the word merely starts, so
+        // it answers here rather than riding the debounced job below.
+        if (clipOffer != null && !wantPrefix && !wantPattern) {
+            publishSnippetOffer(clipOffer)
+            return
+        }
         if (!wantPrefix && !wantPattern && !wantStart) {
             publishSnippetOffer(null)
             return
@@ -29806,7 +29877,7 @@ open class WMKeyboardService : InputMethodService() {
             // No read is possible, so nothing can outrank the plain match that
             // was held back above. It still stands on the buffer alone.
             publishSnippetOffer(
-                trigger?.let { pickSet(it, typed, consumed = typed, composed = true) },
+                trigger?.let { pickSet(it, typed, consumed = typed, composed = true) } ?: clipOffer,
             )
             return
         }
@@ -29818,7 +29889,7 @@ open class WMKeyboardService : InputMethodService() {
         // waiting on the read to see whether something beats it: that chip is
         // about the buffer that is still there, and taking it down would make
         // it blink once a keystroke.
-        if (_uiState.value.snippetOffers?.composed == true && trigger == null) {
+        if (_uiState.value.snippetOffers?.composed == true && trigger == null && clipOffer == null) {
             publishSnippetOffer(null)
         }
         snippetOfferJob = serviceScope.launch {
@@ -29833,7 +29904,7 @@ open class WMKeyboardService : InputMethodService() {
             }
             if (window == null) {
                 publishSnippetOffer(
-                    trigger?.let { pickSet(it, typed, consumed = typed, composed = true) },
+                    trigger?.let { pickSet(it, typed, consumed = typed, composed = true) } ?: clipOffer,
                 )
                 return@launch
             }
@@ -29883,6 +29954,13 @@ open class WMKeyboardService : InputMethodService() {
             // match held back above gets its turn.
             if (trigger != null) {
                 publishSnippetOffer(pickSet(trigger, typed, consumed = typed, composed = true))
+                return@launch
+            }
+            // Then the saved-clip pill, ahead of a start or pattern offer:
+            // the shortcut is being typed on purpose, those are guesses
+            // about a word that merely resembles their text.
+            if (clipOffer != null) {
+                publishSnippetOffer(clipOffer)
                 return@launch
             }
             // The word in front of the caret, as the field has it.
@@ -38374,7 +38452,7 @@ open class WMKeyboardService : InputMethodService() {
         // The strip as it stands for this word, if it has caught up: an
         // exact offer there stands as typed. The commit rechecks this
         // against the strip at space time either way.
-        val exactOffered = state.stripTyped == typed && exactWordOffered(typed, state.suggestions)
+        val exactOffered = state.stripTyped == typed && exactOfferVetoes(typed, state.suggestions)
         val composed = if (isVietnameseTransliterator(state)) state.composer.composeBuffer(typed) else null
         val vietnamese = composed?.let { vietnameseCommit(state, typed, it) }
         // The word the field holds, which is what a fix has to differ from. On
@@ -38527,7 +38605,7 @@ open class WMKeyboardService : InputMethodService() {
         // The strip offers the typed word exactly: the commit will keep
         // it, so the spacebar must not show another word going in.
         if (!resolution.isPhonetic && state.stripTyped == typed &&
-            exactWordOffered(typed, state.suggestions) &&
+            exactOfferVetoes(typed, state.suggestions) &&
             (!exactWordFixStands(typed, fix) || landed.apostrophe != null || stripHead != null)
         ) {
             return null
@@ -39382,6 +39460,10 @@ open class WMKeyboardService : InputMethodService() {
                 recheckJob = serviceScope.launch {
                     val found = withContext(suggestionDispatcher) { engine.recheckPrevious() } ?: return@launch
                     if (composing.isNotEmpty()) return@launch
+                    // A trigger committed as typed (it asks first, or a
+                    // backspace put it back) is the user's own letters,
+                    // not a slip the second look may revise behind them.
+                    if (snippetStore.matchTrigger(found.wrong.trim()) != null) return@launch
                     applyRecheck(found)
                 }
             }
@@ -39441,6 +39523,16 @@ open class WMKeyboardService : InputMethodService() {
             } else {
                 stripHeadForSpace(state, typed, results)
             }
+            // The commit gives a snippet or clipboard-shortcut expansion the
+            // word ahead of any correction, and a spot where this fix was
+            // turned down often enough keeps the word as typed. Marking a
+            // correction in either case promises a replacement space will
+            // not make; the spacebar readout already stands down for both
+            // ([spaceMayTakeWord], [SpaceDecision.mayBeDeclined]).
+            val markBlocked = ahead?.isPhonetic != true && typed.isNotEmpty() && (
+                declinedSpots.mayBlock(typed, state.settings.correction.stopAfterDeclines) ||
+                    triggerText(state, typed)?.let { ::snippetStore.isInitialized && snippetMayTake(state, it) } == true
+                )
             _uiState.update {
                 it.copy(
                     suggestions = results,
@@ -39462,14 +39554,14 @@ open class WMKeyboardService : InputMethodService() {
                     // resolution left over from another word promises nothing.
                     // A fixed phonetic strip's head is not the commit, so the
                     // word a space will write is named there instead.
-                    autocorrectWord = ahead?.let {
+                    autocorrectWord = if (markBlocked) null else (ahead?.let {
                         if (it.isPhonetic && engine.phoneticFixedStrip != null) it.phoneticTop else it.correction
                     }?.takeIf {
                         // The exact typed word is on the strip: no other
                         // slot is marked as the word a space will write.
-                        ahead?.isPhonetic == true || !exactWordOffered(typed, results) ||
+                        ahead?.isPhonetic == true || !exactOfferVetoes(typed, results) ||
                             exactWordFixStands(typed, it)
-                    } ?: head,
+                    } ?: head),
                 )
             }
             if (state.settings.correction.spacebarPreview) publishedHead = PublishedHead(composing, typed, head)
@@ -46332,6 +46424,7 @@ open class WMKeyboardService : InputMethodService() {
         // this list, and saving a stale one would undo that.
         if (panel == PanelMode.CLIPBOARD) {
             clipboardStore.reload()
+            if (::snippetStore.isInitialized) snippetStore.invalidateTriggers()
             fetchLinkPreviews()
         }
         // Search by meaning catches up on what this panel searches, in the
@@ -74432,7 +74525,10 @@ open class WMKeyboardService : InputMethodService() {
     /** Opens the editor on [item]'s shortcut trigger; saving pins the clip (saved). */
     fun onClipShortcutStart(item: com.wasimaster.wmkeyboard.core.clipboard.ClipItem) {
         if (!isClipboardAccessible() || item.isNote || !item.kind.isTextual || item.sensitive) return
+        // The card is a frame old: what it says about the clip is checked
+        // against the store again, as the text editor's start does.
         val current = clipboardStore.items().firstOrNull { it.id == item.id } ?: return
+        if (!current.kind.isTextual || current.sensitive) return
         vibrate()
         _uiState.update {
             it.copy(
@@ -74543,6 +74639,13 @@ open class WMKeyboardService : InputMethodService() {
      */
     private fun saveClipEdit(): Long? {
         val edit = _uiState.value.clipEdit ?: return null
+        // Enter saves a shortcut the way Save does, so the same refusal
+        // stands here: a draft that is not one usable word keeps the
+        // editor open with the draft in it, and the clip keeps whatever
+        // trigger it had. The dialog's Save is disabled for it already.
+        if (edit.shortcut && edit.draft.isNotBlank() &&
+            com.wasimaster.wmkeyboard.core.clipboard.parseClipShortcut(edit.draft).isEmpty()
+        ) return null
         if (!edit.text) {
             val changed = if (edit.shortcut) {
                 clipboardStore.setShortcut(edit.id, edit.draft)

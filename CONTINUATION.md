@@ -1,6 +1,6 @@
 # YWM Keyboard: continuation, the whole truth
 
-Last updated: 2026-12-24, shipping 0.6.9.12. Update this file after EVERY
+Last updated: 2026-12-25, shipping 0.6.9.15. Update this file after EVERY
 build, delivery, user correction, and device verdict. If this file and
 reality disagree, reality wins and this file gets fixed in the same commit.
 Never record passwords, tokens, private keys, or keystore contents here or
@@ -399,3 +399,20 @@ need migrations instead. Say so on every delivery where it applies.
   redistributed keyHeight 78 number row 74 fontScale 1.8. Device tests
   owed: uyi one-tap set, shorycuts, nofication, Transformations,
   Samsung video, glyph slide re-measure. Not proven 100% Samsung copy.
+- 2026-12-25: 0.6.9.15. Space autocorrect root cause: strip echoes
+  typed word (withTyped) and exact-offer veto treated echo as valid
+  word, so wjat/forgog never marked or committed; veto now gated on
+  isValidAsTyped in engine and every IME site. Learned gate clear-slip
+  bypass, recalled fix applies (nofication, shorycuts). Valid words,
+  rare/proper, triggers protected; shadow fallthrough and ask-first
+  trigger holes closed. Clipboard shortcut pill in suggestion bar
+  while typing trigger or two-letter prefix, any case, tap inserts,
+  space expands. Shortcut visibility hardening (invalid draft no
+  longer clears trigger, unpin/sensitive drops trigger, reload
+  invalidates index). Yandex preset no longer re-links en/ar,
+  migration flag v2. Samsung: per-slot interruption timing, stale
+  plan guard, 14ms frame gate catch-up, draw allocations cached.
+  Glyph values pinned 78/74/1.8. Device tests owed: wjat, forgog,
+  Transformations, Uyi pill, ff no Arabic, Samsung video slow/fast/
+  interrupted, glyph slide. Not proven 100% Samsung copy. Prediction
+  eval tolerance decision still user-held, unchanged.

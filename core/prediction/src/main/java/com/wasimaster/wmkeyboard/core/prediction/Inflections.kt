@@ -48,7 +48,8 @@ internal object Inflections {
 
     private val VES_PLURAL_STEMS: Set<String> = hashSetOf(
         "wolf", "life", "knife", "wife", "leaf", "half", "calf", "shelf",
-        "thief", "loaf", "elf", "self", "scarf", "wharf",
+        "thief", "loaf", "elf", "self", "scarf", "wharf", "dwarf", "hoof",
+        "staff",
     )
 
     /** How many times rarer than the form a word may be in its list and still count; see [takesEnding]. */
@@ -96,8 +97,11 @@ internal object Inflections {
         val n = lower.length
         if (n <= MIN_STEM || lower[n - 1] != 's' || lower[n - 2] == 's') return false
         if (!lettersOnly(lower)) return false
+        // A function word vouches for nothing either: `thises`, `withs`
+        // and `veries` are slips with an `s` on a word that takes no
+        // plural, the same list [pluralOf] refuses to generate from.
         fun fits(stem: String, minStem: Int = MIN_PLURAL_STEM) = stem.length >= minStem &&
-            stem !in IRREGULAR_PLURAL_STEMS && known(stem)
+            stem !in IRREGULAR_PLURAL_STEMS && stem !in NON_PLURAL_STEMS && known(stem)
         // cities; cookies/movies fall through to plain -s on cookie/movie.
         if (lower.endsWith("ies") && fits(lower.substring(0, n - 3) + "y")) return true
         if (lower.endsWith("ves")) {
@@ -184,7 +188,11 @@ internal object Inflections {
      * being the rarer form. With an `s` typed it never falls below
      * [PLURAL_LEAD], so the plural reading leads its own singular.
      */
-    fun pluralReading(typed: String, singular: String): PluralReading? {
+    fun pluralReading(
+        typed: String,
+        singular: String,
+        witnessed: (String) -> Boolean = { false },
+    ): PluralReading? {
         if (typed.length < MIN_PLURAL_STEM || !lettersOnly(typed)) return null
         val plural = pluralOf(singular) ?: return null
         val pluralEdits = EditOps.distance(typed, plural)
@@ -196,8 +204,14 @@ internal object Inflections {
         // The endings English respells: a consonant y, a hiss, an o. Not a
         // stem already ending in s, whose plural is no respelling.
         val respells = endsConsonantY(singular) || (takesEs(singular) && singular.last() != 's')
+        // A singular already ending in `s` whose plural is no nearer
+        // than it is (`runss` beside `runs` and `runses`) points at the
+        // word itself, not at a second plural invented for it, unless
+        // a list witnesses that plural (`classes`, `buses`): with no
+        // witness the singular is the safe fix.
         val pointed = pluralEdits < singularEdits ||
-            (typedS && pluralEdits <= singularEdits) ||
+            (typedS && pluralEdits <= singularEdits &&
+                (singular.last() != 's' || witnessed(plural))) ||
             (typedS && respells && pluralEdits == singularEdits + 1)
         if (!pointed) return null
         var boost = (singularEdits - pluralEdits) * FuzzyBeamSearch.COST_DELETION +

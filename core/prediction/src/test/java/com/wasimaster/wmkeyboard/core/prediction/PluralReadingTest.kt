@@ -66,4 +66,18 @@ class PluralReadingTest {
         assertNull(Inflections.pluralReading("childs", "child"))
         assertNull(Inflections.pluralReading("thes", "the"))
     }
+
+    @Test
+    fun `an s-final word invents no second plural without a witness`() {
+        // `runss` is one edit from `runs` and from an invented
+        // `runses` alike; the word itself is the safe fix. A plural a
+        // list witnesses (`classes`) still reads.
+        assertNull(Inflections.pluralReading("runss", "runs"))
+        assertNull(Inflections.pluralReading("alwayss", "always"))
+        assertNull(Inflections.pluralReading("classs", "class"))
+        assertEquals(
+            "classes",
+            Inflections.pluralReading("classs", "class") { it == "classes" }!!.plural,
+        )
+    }
 }

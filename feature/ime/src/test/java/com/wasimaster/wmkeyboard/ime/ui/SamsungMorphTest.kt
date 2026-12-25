@@ -218,6 +218,106 @@ class SamsungMorphTest {
     }
 
     @Test
+    fun `the three interpolators keep their exact control points`() {
+        // Sampled at the quarter points of each curve's own window.
+        // Fade/scale (0.33, 0, 0.3, 1) over a 300 ms step.
+        assertEquals(0f, SamsungMorph.fadeScaleFraction(0f, 0f, 300f), CURVE_DELTA)
+        assertEquals(0.2585f, SamsungMorph.fadeScaleFraction(75f, 0f, 300f), CURVE_DELTA)
+        assertEquals(0.7368f, SamsungMorph.fadeScaleFraction(150f, 0f, 300f), CURVE_DELTA)
+        assertEquals(0.9486f, SamsungMorph.fadeScaleFraction(225f, 0f, 300f), CURVE_DELTA)
+        assertEquals(1f, SamsungMorph.fadeScaleFraction(300f, 0f, 300f), CURVE_DELTA)
+        // Slide (0.4, 0.2, 0, 1), delayed 50 and running total-50 in
+        // the multi-section regime: still at the start through the
+        // delay, at its midpoint value 175 ms in, done at the total.
+        assertEquals(0f, SamsungMorph.slideFraction(50f, 300f, singleSegment = false), CURVE_DELTA)
+        assertEquals(
+            0.4903f,
+            SamsungMorph.slideFraction(112.5f, 300f, singleSegment = false),
+            CURVE_DELTA,
+        )
+        assertEquals(
+            0.8867f,
+            SamsungMorph.slideFraction(175f, 300f, singleSegment = false),
+            CURVE_DELTA,
+        )
+        assertEquals(
+            0.9794f,
+            SamsungMorph.slideFraction(237.5f, 300f, singleSegment = false),
+            CURVE_DELTA,
+        )
+        assertEquals(1f, SamsungMorph.slideFraction(300f, 300f, singleSegment = false), CURVE_DELTA)
+        // The single segment slides on the main curve, no delay.
+        assertEquals(
+            0.7368f,
+            SamsungMorph.slideFraction(150f, 300f, singleSegment = true),
+            CURVE_DELTA,
+        )
+        // Whole-word entering (0.22, 0.25, 0, 1) over the full total.
+        assertEquals(0.6756f, SamsungMorph.wholeNextFraction(75f, 300f), CURVE_DELTA)
+        assertEquals(0.9047f, SamsungMorph.wholeNextFraction(150f, 300f), CURVE_DELTA)
+        assertEquals(0.9813f, SamsungMorph.wholeNextFraction(225f, 300f), CURVE_DELTA)
+        assertEquals(1f, SamsungMorph.wholeNextFraction(300f, 300f), CURVE_DELTA)
+    }
+
+    @Test
+    fun `scale endpoints are 0_7 per character and 0_9 whole-word`() {
+        assertEquals(0.7f, SamsungMorph.charScale(entering = true, 0f), DELTA)
+        assertEquals(0.85f, SamsungMorph.charScale(entering = true, 0.5f), DELTA)
+        assertEquals(1f, SamsungMorph.charScale(entering = true, 1f), DELTA)
+        assertEquals(1f, SamsungMorph.charScale(entering = false, 0f), DELTA)
+        assertEquals(0.85f, SamsungMorph.charScale(entering = false, 0.5f), DELTA)
+        assertEquals(0.7f, SamsungMorph.charScale(entering = false, 1f), DELTA)
+        // The single segment never scales, at any fraction.
+        assertEquals(1f, SamsungMorph.charScale(entering = true, 0f, singleSegment = true), DELTA)
+        assertEquals(1f, SamsungMorph.charScale(entering = false, 1f, singleSegment = true), DELTA)
+        assertEquals(0.9f, SamsungMorph.wholeScale(entering = true, 0f), DELTA)
+        assertEquals(0.95f, SamsungMorph.wholeScale(entering = true, 0.5f), DELTA)
+        assertEquals(1f, SamsungMorph.wholeScale(entering = true, 1f), DELTA)
+        assertEquals(1f, SamsungMorph.wholeScale(entering = false, 0f), DELTA)
+        assertEquals(0.9f, SamsungMorph.wholeScale(entering = false, 1f), DELTA)
+    }
+
+    @Test
+    fun `the indelible size factor lerps between the autosized sizes`() {
+        // 12dp floor to 17dp full: the slice is cut from the new
+        // layout, so the factor is the lerped size over 17.
+        assertEquals(12f / 17f, SamsungMorph.indelibleSizeFactor(12f, 17f, 0f), DELTA)
+        assertEquals(14.5f / 17f, SamsungMorph.indelibleSizeFactor(12f, 17f, 0.5f), DELTA)
+        assertEquals(1f, SamsungMorph.indelibleSizeFactor(12f, 17f, 1f), DELTA)
+        // Shrinking the other way starts above 1 and lands at 1.
+        assertEquals(17f / 12f, SamsungMorph.indelibleSizeFactor(17f, 12f, 0f), DELTA)
+        assertEquals(1f, SamsungMorph.indelibleSizeFactor(17f, 12f, 1f), DELTA)
+        // Equal sizes never scale; an unusable size never guesses.
+        assertEquals(1f, SamsungMorph.indelibleSizeFactor(17f, 17f, 0.5f), DELTA)
+        assertEquals(1f, SamsungMorph.indelibleSizeFactor(Float.NaN, 17f, 0.5f), DELTA)
+        assertEquals(1f, SamsungMorph.indelibleSizeFactor(12f, 0f, 0.5f), DELTA)
+    }
+
+    @Test
+    fun `only one section with a big length change pivots on the left`() {
+        // One section, length change past 2: left edge and baseline.
+        assertTrue(SamsungMorph.sectionPivotLeft(SamsungMorph.plan("a", "abcd")))
+        // A suffix delete is the single segment: it never scales, so
+        // the pivot never applies however big the change.
+        assertFalse(SamsungMorph.sectionPivotLeft(SamsungMorph.plan("abcd", "a")))
+        // A change of 2 or less scales about the character centre.
+        assertFalse(SamsungMorph.sectionPivotLeft(SamsungMorph.plan("a", "abc")))
+        assertFalse(SamsungMorph.sectionPivotLeft(SamsungMorph.plan("cat", "dog")))
+        // Two sections never pivot left, however big the change.
+        assertFalse(SamsungMorph.sectionPivotLeft(SamsungMorph.plan("xcatx", "ycatyzzzz")))
+    }
+
+    @Test
+    fun `a plan only draws the displayed forms it was built for`() {
+        val plan = SamsungMorph.plan("internat…ly", "internat…lly")
+        assertTrue(SamsungMorph.planMatches(plan, "internat…ly", "internat…lly"))
+        // The slot narrowed mid-morph and re-ellipsized shorter: the
+        // stale plan's indices no longer describe the new layout.
+        assertFalse(SamsungMorph.planMatches(plan, "internat…ly", "inter…lly"))
+        assertFalse(SamsungMorph.planMatches(plan, "inter…ly", "internat…lly"))
+    }
+
+    @Test
     fun `alpha truncates to integer paint steps`() {
         // Samsung lerps integer alpha endpoints and truncates:
         // entering at half is 127, never 128; leaving matches.
@@ -229,5 +329,8 @@ class SamsungMorphTest {
 
     private companion object {
         const val DELTA = 0.001f
+
+        /** CubicBezierEasing approximates the curve; samples allow for that. */
+        const val CURVE_DELTA = 0.002f
     }
 }

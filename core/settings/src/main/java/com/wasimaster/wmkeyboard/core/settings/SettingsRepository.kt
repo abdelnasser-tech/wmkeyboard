@@ -15799,8 +15799,13 @@ class SettingsRepository(private val context: Context) {
         /** Set once [migrateYwmStripButtons] has taken the removed trio off the strip. */
         private val YWM_STRIP_BUTTONS_REMOVED = booleanPreferencesKey("ywm_strip_buttons_removed")
         private val YWM_HOLD_DELAY_250 = booleanPreferencesKey("ywm_hold_delay_250")
-        /** Set once [migrateYwmEnArSecondaries] has cleared the English and Arabic cross links. */
-        private val YWM_EN_AR_SECONDARIES_CLEARED = booleanPreferencesKey("ywm_en_ar_secondaries_cleared")
+        /**
+         * Set once [migrateYwmEnArSecondaries] has cleared the English and
+         * Arabic cross links. The v2 key re-runs the cleanup once on
+         * installs where applying the Yandex theme after the first run
+         * wrote the pair back; the preset no longer writes it.
+         */
+        private val YWM_EN_AR_SECONDARIES_CLEARED = booleanPreferencesKey("ywm_en_ar_secondaries_cleared_v2")
         private val TOOLBAR_STRIP_OWN_SIZE = booleanPreferencesKey("toolbar_strip_own_size")
         private val TOOLBAR_STRIP_TOOL_WIDTH = intPreferencesKey("toolbar_strip_tool_width")
         private val TOOLBAR_STRIP_ICON_SIZE = intPreferencesKey("toolbar_strip_icon_size")

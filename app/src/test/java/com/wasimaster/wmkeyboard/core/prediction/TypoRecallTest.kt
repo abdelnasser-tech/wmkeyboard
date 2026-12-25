@@ -76,12 +76,14 @@ class TypoRecallTest {
         assertFalse("notification" in e.suggest("nofication", null))
     }
 
-    @Test fun recallIsSuggestionOnly() {
-        // Offered on the strip, never applied by the correction decision:
-        // a recalled word is a suggestion, not a force-correction.
+    @Test fun aClearRecallIsAppliedAndMarked() {
+        // Offered on the strip and, when it leads every rival clearly,
+        // applied by the correction decision: the slot shown is the
+        // word a space writes, marked as such, not a suggestion beside
+        // a typo a space then keeps.
         val e = engine("notification" to 2_000, "shortcut" to 1_500, "the" to 10_000)
         assertEquals("notification", e.suggest("nofication", null).firstOrNull())
-        assertNull(e.shouldAutocorrect("nofication"))
-        assertNull(e.shouldAutocorrect("shorycuts"))
+        assertEquals("notification", e.shouldAutocorrect("nofication"))
+        assertEquals("shortcuts", e.shouldAutocorrect("shorycuts"))
     }
 }

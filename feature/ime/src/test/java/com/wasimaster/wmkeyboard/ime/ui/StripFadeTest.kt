@@ -93,11 +93,11 @@ class StripFadeTest {
         // Samsung never snaps a run for arriving quickly: a change in the
         // first half of the previous run halves the new one to 150 ms.
         val fade = StripWordFade()
-        fade.show(listOf("the"), animate = true, baseDurationMs = 300)
-        val run = fade.show(listOf("they"), animate = true, baseDurationMs = 300)
+        fade.show(listOf("the"), animate = true, baseDurationMs = 300, morphClock = true, nowMs = 0L)
+        val run = fade.show(listOf("they"), animate = true, baseDurationMs = 300, morphClock = true, nowMs = 0L)
         assertEquals(0f, fade.progress(run), DELTA)
         assertEquals(300, fade.runDurationMs)
-        val interrupted = fade.show(listOf("them"), animate = true, baseDurationMs = 300)
+        val interrupted = fade.show(listOf("them"), animate = true, baseDurationMs = 300, morphClock = true, nowMs = 50L)
         assertEquals(0f, fade.progress(interrupted), DELTA)
         assertEquals(150, fade.runDurationMs)
     }
@@ -202,6 +202,181 @@ class StripFadeTest {
         // first run reads gated time at its start, 100 of its 300.
         assertEquals(100f / 300f, fade.progress(firstRun), DELTA)
         assertEquals(0f, fade.progress(secondRun), DELTA)
+    }
+
+    @Test
+    fun `each slot is halved by its own animator, not its neighbour's`() {
+        // Slot 0 cascades past the total to 483, slot 1 ends at 300.
+        // A change at 200 is inside slot 0's first half and past
+        // slot 1's, so Samsung halves slot 0 alone.
+        val fade = StripWordFade()
+        fade.show(listOf("xabc", "hello"), animate = true, baseDurationMs = 300, morphClock = true, nowMs = 0L)
+        fade.show(
+            listOf("yyyyyyyyyyyyabc", "hallo"), animate = true, baseDurationMs = 300,
+            morphClock = true, nowMs = 0L,
+        )
+        assertEquals(483, fade.runDurationMs)
+        val run = fade.show(
+            listOf("yyyyyyyyyyyyabd", "hallo2"), animate = true, baseDurationMs = 300,
+            morphClock = true, nowMs = 200L,
+        )
+        assertEquals(150, fade.morphDurationMsFor(run, slot = 0))
+        assertEquals(300, fade.morphDurationMsFor(run, slot = 1))
+    }
+
+    @Test
+    fun `a slot that sat the last run out is not halved by it`() {
+        // Slot 1 never animated, so its change 100 ms into slot 0's
+        // run takes the full total, as Samsung's untouched slot does.
+        val fade = StripWordFade()
+        fade.show(listOf("the", "then"), animate = true, baseDurationMs = 300, morphClock = true, nowMs = 0L)
+        fade.show(listOf("they", "then"), animate = true, baseDurationMs = 300, morphClock = true, nowMs = 0L)
+        val run = fade.show(
+            listOf("they", "them"), animate = true, baseDurationMs = 300,
+            morphClock = true, nowMs = 100L,
+        )
+        assertEquals(300, fade.morphDurationMsFor(run, slot = 1))
+        assertEquals(300, fade.runDurationMs)
+    }
+
+    @Test
+    fun `a slot on the shorter total lands before the strip clock`() {
+        // Slot 0 interrupted into 150 beside slot 1's full 300: at
+        // the clock's start both read 0, and slot 0's own total is
+        // the one its draw times against.
+        val fade = StripWordFade()
+        fade.show(listOf("xabc", "hello"), animate = true, baseDurationMs = 300, morphClock = true, nowMs = 0L)
+        fade.show(
+            listOf("yyyyyyyyyyyyabc", "hallo"), animate = true, baseDurationMs = 300,
+            morphClock = true, nowMs = 0L,
+        )
+        val run = fade.show(
+            listOf("yyyyyyyyyyyyabd", "hallo2"), animate = true, baseDurationMs = 300,
+            morphClock = true, nowMs = 200L,
+        )
+        assertEquals(0f, fade.progress(run, slot = 0), DELTA)
+        assertEquals(0f, fade.elapsedMs(run, slot = 0), DELTA)
+        assertEquals(300, fade.morphDurationMs)
+    }
+
+    @Test
+    fun `the every-other-frame gate holds odd frames and always lands`() {
+        // Gate on: even frames draw, odd frames hold the last step.
+        assertTrue(stripFadeFrameDraws(0, elapsedMs = 0, durationMs = 300, touched = false, everyOtherFrame = true))
+        assertTrue(!stripFadeFrameDraws(1, elapsedMs = 8, durationMs = 300, touched = false, everyOtherFrame = true))
+        assertTrue(stripFadeFrameDraws(2, elapsedMs = 17, durationMs = 300, touched = false, everyOtherFrame = true))
+        assertTrue(!stripFadeFrameDraws(3, elapsedMs = 25, durationMs = 300, touched = false, everyOtherFrame = true))
+        // Gate off: every frame draws.
+        assertTrue(stripFadeFrameDraws(1, elapsedMs = 8, durationMs = 300, touched = false, everyOtherFrame = false))
+        // The final step lands even on a held frame, and so does a touch.
+        assertTrue(stripFadeFrameDraws(1, elapsedMs = 300, durationMs = 300, touched = false, everyOtherFrame = true))
+        assertTrue(stripFadeFrameDraws(1, elapsedMs = 8, durationMs = 300, touched = true, everyOtherFrame = true))
+        // A late frame catches up instead of holding: at an actual
+        // 60 Hz cadence (16 to 17 ms deltas) the gate must not cap
+        // the morph at 30 steps a second, while 120 Hz (8 to 9 ms)
+        // and 90 Hz (11 to 12 ms) deltas keep the every-other hold.
+        assertTrue(stripFadeFrameDraws(1, elapsedMs = 17, durationMs = 300, touched = false, everyOtherFrame = true, frameDeltaMs = 17))
+        assertTrue(!stripFadeFrameDraws(1, elapsedMs = 8, durationMs = 300, touched = false, everyOtherFrame = true, frameDeltaMs = 8))
+        assertTrue(!stripFadeFrameDraws(1, elapsedMs = 11, durationMs = 300, touched = false, everyOtherFrame = true, frameDeltaMs = 11))
+        assertTrue(!stripFadeFrameDraws(3, elapsedMs = 36, durationMs = 300, touched = false, everyOtherFrame = true, frameDeltaMs = 12))
+    }
+
+    @Test
+    fun `drawn steps per morph at 60, 90 and 120 Hz`() {
+        // Frames landing inside a 300 ms morph, gate on (long
+        // typing interval): 120 Hz draws every other frame for 60
+        // steps a second, 90 Hz every other for 45, and a panel
+        // actually running at 60 Hz draws every frame, never 30.
+        fun drawnSteps(frameMs: Double): Int {
+            var draws = 0
+            var frame = 0
+            var last = -1L
+            while (true) {
+                val now = Math.round(frame * frameMs)
+                if (now >= 300) break
+                val delta = if (last < 0L) 0L else now - last
+                last = now
+                if (stripFadeFrameDraws(frame, now, 300, touched = false, everyOtherFrame = true, frameDeltaMs = delta)) draws++
+                frame++
+            }
+            return draws
+        }
+        assertEquals(18, drawnSteps(1000.0 / 120))
+        assertEquals(14, drawnSteps(1000.0 / 90))
+        assertEquals(18, drawnSteps(1000.0 / 60))
+    }
+
+    @Test
+    fun `a resting slot changing alone is not interrupted by its neighbour`() {
+        // Samsung decides interruption per slot. Slot 0 morphs from
+        // 0; at 100 ms, inside that morph's first half, only the
+        // resting slot 1 changes, so it takes the full total.
+        val fade = StripWordFade()
+        fade.show(listOf("the", "then", "them"), animate = true, baseDurationMs = 300, morphClock = true, nowMs = 0L)
+        fade.show(listOf("they", "then", "them"), animate = true, baseDurationMs = 300, morphClock = true, nowMs = 0L)
+        fade.show(listOf("they", "those", "them"), animate = true, baseDurationMs = 300, morphClock = true, nowMs = 100L)
+        assertEquals(300, fade.morphDurationMs)
+        assertEquals(300, fade.runDurationMs)
+        // Control: the morphing slot itself changing at 100 halves.
+        val control = StripWordFade()
+        control.show(listOf("the", "then", "them"), animate = true, baseDurationMs = 300, morphClock = true, nowMs = 0L)
+        control.show(listOf("they", "then", "them"), animate = true, baseDurationMs = 300, morphClock = true, nowMs = 0L)
+        control.show(listOf("them", "then", "them"), animate = true, baseDurationMs = 300, morphClock = true, nowMs = 100L)
+        assertEquals(150, control.morphDurationMs)
+    }
+
+    @Test
+    fun `a slot is judged against its own timeline, not a neighbour's extension`() {
+        // Slot 0's cascade extends its timeline to 483; slot 1's own
+        // timeline is the plain 300. Slot 1 changing alone at 200 is
+        // past half of its own 300, so no halving, even though 200
+        // is inside half of the strip clock's 483.
+        val fade = StripWordFade()
+        fade.show(listOf("xabc", "hello", "them"), animate = true, baseDurationMs = 300, morphClock = true, nowMs = 0L)
+        fade.show(listOf("yyyyyyyyyyyyabc", "hallo", "them"), animate = true, baseDurationMs = 300, morphClock = true, nowMs = 0L)
+        assertEquals(483, fade.runDurationMs)
+        fade.show(listOf("yyyyyyyyyyyyabc", "hello", "them"), animate = true, baseDurationMs = 300, morphClock = true, nowMs = 200L)
+        assertEquals(300, fade.morphDurationMs)
+        assertEquals(300, fade.runDurationMs)
+    }
+
+    @Test
+    fun `interruption is strict under half and never chains below 150`() {
+        // Just under half of 300 halves; exactly half does not.
+        val under = StripWordFade()
+        under.show(listOf("the"), animate = true, baseDurationMs = 300, morphClock = true, nowMs = 0L)
+        under.show(listOf("they"), animate = true, baseDurationMs = 300, morphClock = true, nowMs = 0L)
+        under.show(listOf("them"), animate = true, baseDurationMs = 300, morphClock = true, nowMs = 149L)
+        assertEquals(150, under.morphDurationMs)
+        val atHalf = StripWordFade()
+        atHalf.show(listOf("the"), animate = true, baseDurationMs = 300, morphClock = true, nowMs = 0L)
+        atHalf.show(listOf("they"), animate = true, baseDurationMs = 300, morphClock = true, nowMs = 0L)
+        atHalf.show(listOf("them"), animate = true, baseDurationMs = 300, morphClock = true, nowMs = 150L)
+        assertEquals(300, atHalf.morphDurationMs)
+        // Interrupting a halved run early sets 150 again, never 75.
+        val chain = StripWordFade()
+        chain.show(listOf("the"), animate = true, baseDurationMs = 300, morphClock = true, nowMs = 0L)
+        chain.show(listOf("they"), animate = true, baseDurationMs = 300, morphClock = true, nowMs = 0L)
+        chain.show(listOf("them"), animate = true, baseDurationMs = 300, morphClock = true, nowMs = 50L)
+        assertEquals(150, chain.morphDurationMs)
+        chain.show(listOf("then"), animate = true, baseDurationMs = 300, morphClock = true, nowMs = 100L)
+        assertEquals(150, chain.morphDurationMs)
+        assertEquals(150, chain.runDurationMs)
+    }
+
+    @Test
+    fun `a surviving slot is not evicted by a burst of later sets`() {
+        // Slot 0 morphs from 0 over 300. Eight later sets toggle
+        // slot 1 inside that morph; the ninth run must not evict
+        // slot 0's still-running morph into a snap to progress 1.
+        val fade = StripWordFade()
+        fade.show(listOf("the", "then", "them"), animate = true, baseDurationMs = 300, morphClock = true, nowMs = 0L)
+        val surviving = fade.show(listOf("they", "then", "them"), animate = true, baseDurationMs = 300, morphClock = true, nowMs = 0L)
+        for (i in 1..8) {
+            val slot1 = if (i % 2 == 1) "those" else "then"
+            fade.show(listOf("they", slot1, "them"), animate = true, baseDurationMs = 300, morphClock = true, nowMs = i * 10L)
+        }
+        assertEquals(80f / 300f, fade.progress(surviving), DELTA)
     }
 
     private companion object {

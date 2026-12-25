@@ -5754,6 +5754,10 @@ internal fun CachedTextLine(
     // Samsung's per-character morph instead of the cross-fade, where the
     // word and its layout allow it (see SamsungMorph); gated per change.
     morph: Boolean = false,
+    // The strip slot this line sits in, where it has one: Samsung
+    // times each slot's morph from its own animator, so the draw
+    // reads that slot's total and pace, not the strip clock's longest.
+    slot: Int = -1,
 ) {
     val measurer = cache ?: LocalStripTextMeasurer.current ?: rememberTextMeasurer()
     // The composition's density, not the layout scope's: the cache compares
@@ -5895,7 +5899,7 @@ internal fun CachedTextLine(
             }
             .drawBehind {
                 val line = laidOut.value ?: return@drawBehind
-                val shown = fade?.progress(swap.run) ?: 1f
+                val shown = fade?.progress(swap.run, slot) ?: 1f
                 if (shown >= 1f) {
                     drawText(line, color = color)
                     return@drawBehind
@@ -5905,7 +5909,7 @@ internal fun CachedTextLine(
                 val plan = swap.plan
                 if (morph && fade != null && old != null && plan != null && morphable(old, shownLine)) {
                     with(SamsungMorph) {
-                        drawMorph(plan, old, shownLine, color, fade.elapsedMs(swap.run), fade.morphDurationMsFor(swap.run))
+                        drawMorph(plan, old, shownLine, color, fade.elapsedMs(swap.run, slot), fade.morphDurationMsFor(swap.run, slot))
                     }
                     return@drawBehind
                 }
@@ -8120,6 +8124,7 @@ internal fun RowScope.LatinSuggestionChips(
                     // instantly. An autosized or ellipsized word still
                     // morphs, on its displayed form.
                     morph = samsungStrip && index < 3,
+                    slot = index,
                 )
             }
         }

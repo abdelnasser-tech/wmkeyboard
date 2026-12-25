@@ -135,10 +135,16 @@ data class ClipItem(
 )
 
 /** [raw], a clip's name as typed, as the clip keeps it: one line, cut to [CLIP_NAME_MAX_LENGTH]. */
-/** [raw] as a clip shortcut: one token of letters/digits/_/-, capped; "" if unusable. */
+/**
+ * [raw] as a clip shortcut: one token of letters/digits/_/-, capped; "" if
+ * unusable. It starts and ends with a letter or digit: a trigger of only
+ * "_" or "-" can never fire, and one ending in either fires as a symbol
+ * trigger on that keystroke instead of on the space the hint promises.
+ */
 fun parseClipShortcut(raw: String): String {
     val token = raw.trim()
     if (token.isEmpty() || token.length > CLIP_SHORTCUT_MAX_LENGTH) return ""
+    if (!token.first().isLetterOrDigit() || !token.last().isLetterOrDigit()) return ""
     return if (token.all { it.isLetterOrDigit() || it == '_' || it == '-' }) token else ""
 }
 
@@ -657,7 +663,25 @@ class ClipboardStore(
                         // A clip moved to the top by 0.6.8 or 0.6.9 sat centuries ahead of
                         // the clock (#612); back to the time it was moved, as [move] puts one now.
                         val at = clip.position
-                        if (at != null && at >= LEGACY_STICKY_MILLIS) clip.copy(position = at % LEGACY_STICKY_MILLIS) else clip
+                        val placed = if (at != null && at >= LEGACY_STICKY_MILLIS) {
+                            clip.copy(position = at % LEGACY_STICKY_MILLIS)
+                        } else {
+                            clip
+                        }
+                        // A shortcut as the store would keep one, whatever
+                        // wrote the file: parsed, never on a secret or a
+                        // non-text clip, and pinned while it stands, so a
+                        // chip never shows a word that cannot expand.
+                        val shortcut = if (placed.sensitive || !placed.kind.isTextual) {
+                            ""
+                        } else {
+                            parseClipShortcut(placed.shortcut)
+                        }
+                        if (shortcut == placed.shortcut && (shortcut.isEmpty() || placed.pinned)) {
+                            placed
+                        } else {
+                            placed.copy(shortcut = shortcut, pinned = placed.pinned || shortcut.isNotEmpty())
+                        }
                     },
                 )
             }
@@ -826,6 +850,11 @@ class ClipboardStore(
                 // Sensitivity only ever tightens on a re-copy: the same text
                 // arriving once without the flag is not evidence it is safe.
                 sensitive = existing.sensitive || sensitive,
+                // A clip that turns sensitive loses its shortcut with it:
+                // expansion already refuses a secret, and every surface
+                // hides the trigger, so keeping it only left a word that
+                // silently stopped expanding.
+                shortcut = if (existing.sensitive || sensitive) "" else existing.shortcut,
             )
             items.add(0, refreshed)
             return refreshed
@@ -1030,8 +1059,12 @@ class ClipboardStore(
     @Synchronized
     fun setShortcut(id: Long, raw: String): Boolean {
         val shortcut = parseClipShortcut(raw)
+        // A draft that is not one usable word is a mistake, not a clear:
+        // saving it used to wipe the trigger the clip already had and
+        // close as a success. Empty still clears, as the editor says.
+        if (raw.isNotBlank() && shortcut.isEmpty()) return false
         val index = items.indexOfFirst { it.id == id }
-        if (index < 0 || !items[index].kind.isTextual) return false
+        if (index < 0 || !items[index].kind.isTextual || items[index].sensitive) return false
         if (items[index].shortcut == shortcut && (shortcut.isEmpty() || items[index].pinned)) return false
         for (i in items.indices) {
             if (i != index && shortcut.isNotEmpty() && items[i].shortcut.equals(shortcut, ignoreCase = true)) {
@@ -1048,7 +1081,17 @@ class ClipboardStore(
     @Synchronized
     fun setPinned(id: Long, pinned: Boolean) {
         val index = items.indexOfFirst { it.id == id }
-        if (index >= 0) items[index] = items[index].copy(pinned = pinned)
+        if (index < 0) return
+        val item = items[index]
+        // Unpinning unsaves the clip, so its shortcut goes with the pin:
+        // kept, the trigger would expand until expiry, the cap, or Clear
+        // unpinned took the clip, then stop with nothing saying why. A
+        // clip on a named clipboard never expires, pin or not, so its
+        // trigger stands.
+        items[index] = item.copy(
+            pinned = pinned,
+            shortcut = if (!pinned && item.shelf.isEmpty()) "" else item.shortcut,
+        )
     }
 
     /**
@@ -1096,7 +1139,13 @@ class ClipboardStore(
             tags = parseClipTags((item.tags + duplicate?.tags.orEmpty()).joinToString(",")),
             // And its name, when this clip has none.
             name = item.name.ifEmpty { duplicate?.name.orEmpty() },
-            shortcut = item.shortcut.ifEmpty { duplicate?.shortcut.orEmpty() },
+            // As on a re-copy: a merge that turns the clip sensitive
+            // drops the trigger rather than leaving one nothing shows.
+            shortcut = if (item.sensitive || duplicate?.sensitive == true) {
+                ""
+            } else {
+                item.shortcut.ifEmpty { duplicate?.shortcut.orEmpty() }
+            },
             editedAt = now,
         )
         items[index] = edited
@@ -1237,7 +1286,14 @@ class ClipboardStore(
         for (index in items.indices) {
             val item = items[index]
             val time = stamp[item.id] ?: continue
-            items[index] = item.copy(shelf = shelf, timestamp = time, position = null)
+            // Into the main clipboard unpinned, a shortcut goes the way
+            // unpinning takes it: the clip can expire there now.
+            items[index] = item.copy(
+                shelf = shelf,
+                timestamp = time,
+                position = null,
+                shortcut = if (shelf.isEmpty() && !item.pinned) "" else item.shortcut,
+            )
         }
         return moving.size
     }

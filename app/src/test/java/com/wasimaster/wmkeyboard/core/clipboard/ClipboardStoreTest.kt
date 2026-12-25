@@ -833,11 +833,53 @@ class ClipboardStoreTest {
         items = store.items(now = 3000)
         assertEquals("", items.first { it.id == a.id }.shortcut)
         assertEquals("HAI", items.first { it.id == b.id }.shortcut)
-        // Unusable shortcut clears.
-        assertTrue(store.setShortcut(b.id, "two words!"))
+        // An unusable shortcut is refused, not taken as a clear: the
+        // trigger the clip had stands. Empty still clears on purpose.
+        assertFalse(store.setShortcut(b.id, "two words!"))
+        assertEquals("HAI", store.items(now = 3000).first { it.id == b.id }.shortcut)
+        assertTrue(store.setShortcut(b.id, ""))
         assertEquals("", store.items(now = 3000).first { it.id == b.id }.shortcut)
         assertEquals("hai", parseClipShortcut(" hai "))
         assertEquals("", parseClipShortcut("a b!"))
+        // A trigger starts and ends with a letter or digit, or it can
+        // never fire on the space, or fires on its last symbol instead.
+        assertEquals("my-short_cut2", parseClipShortcut("my-short_cut2"))
+        assertEquals("", parseClipShortcut("-uyi"))
+        assertEquals("", parseClipShortcut("uyi-"))
+        assertEquals("", parseClipShortcut("_"))
+        assertEquals("", parseClipShortcut("-"))
+    }
+
+    @Test fun unpinningDropsTheShortcutUnlessTheClipIsShelved() {
+        val store = ClipboardStore(null, expiryMillis = 0)
+        val a = store.add("long text a", now = 1000)!!
+        assertTrue(store.setShortcut(a.id, "uyi"))
+        store.setPinned(a.id, false)
+        val unpinned = store.items(now = 2000).first { it.id == a.id }
+        assertFalse(unpinned.pinned)
+        assertEquals("", unpinned.shortcut)
+        // A named clipboard never expires, so its trigger survives unpinning.
+        val b = store.add("long text b", now = 3000)!!
+        assertEquals(1, store.moveToShelf(listOf(b.id), "shelf1"))
+        assertTrue(store.setShortcut(b.id, "hai"))
+        store.setPinned(b.id, false)
+        val shelved = store.items(now = 4000).first { it.id == b.id }
+        assertFalse(shelved.pinned)
+        assertEquals("hai", shelved.shortcut)
+    }
+
+    @Test fun aClipThatTurnsSensitiveLosesItsShortcut() {
+        val store = ClipboardStore(null, expiryMillis = 0)
+        val a = store.add("the long saved text", now = 1000)!!
+        assertTrue(store.setShortcut(a.id, "uyi"))
+        // The same text copied again with the sensitive flag: the mark
+        // tightens and the trigger goes, rather than stopping silently.
+        store.add("the long saved text", now = 2000, sensitive = true)
+        val turned = store.items(now = 3000).first { it.id == a.id }
+        assertTrue(turned.sensitive)
+        assertEquals("", turned.shortcut)
+        // And a sensitive clip cannot be given one back.
+        assertFalse(store.setShortcut(a.id, "uyi"))
     }
 
     @Test fun shortcutSurvivesSaveAndOldFilesLoadWithoutOne() {
@@ -854,5 +896,22 @@ class ClipboardStoreTest {
         val old = ClipboardStore(file, expiryMillis = 0).items(now = 2000).single()
         assertEquals("old", old.text)
         assertEquals("", old.shortcut)
+    }
+
+    @Test fun aStoredShortcutLoadsAsTheStoreWouldKeepIt() {
+        val file = Files.createTempFile("history", ".json").toFile()
+        file.writeText(
+            """{"items":[
+                {"id":1,"text":"one","timestamp":1000,"shortcut":" uyi "},
+                {"id":2,"text":"two","timestamp":1001,"shortcut":"uyi-","pinned":true},
+                {"id":3,"text":"three","timestamp":1002,"shortcut":"hai","sensitive":true,"pinned":true}
+            ]}""",
+        )
+        val items = ClipboardStore(file, expiryMillis = 0).items(now = 2000)
+        val one = items.first { it.id == 1L }
+        assertEquals("uyi", one.shortcut)
+        assertTrue(one.pinned)
+        assertEquals("", items.first { it.id == 2L }.shortcut)
+        assertEquals("", items.first { it.id == 3L }.shortcut)
     }
 }

@@ -93,13 +93,13 @@ class ValidWordProtectionTest {
         assertEquals("boxes", e.shouldAutocorrect("boses"))
     }
 
-    @Test fun anExactSuggestionIsNeverReplaced() {
+    @Test fun anExactValidWordIsNeverReplaced() {
         val e = engine("transformation" to 900, "the" to 10_000, "then" to 50)
-        // Without the strip's word this is an ordinary typo fix.
         assertEquals("the", e.shouldAutocorrect("teh"))
-        val decision = e.decideCorrection("teh", exactOffered = true)
-        assertNull(decision.apply)
-        assertNull(decision.offer)
+        // The strip's typed-word slot echoes a typo too; that echo is
+        // not an offer of the typo in its own right, and the fix stands.
+        assertEquals("the", e.decideCorrection("teh", exactOffered = true).apply)
+        // A valid word in that slot is protected, plural above all.
         val plural = e.decideCorrection("Transformations", exactOffered = true)
         assertNull(plural.apply)
         assertNull(plural.offer)
@@ -126,6 +126,54 @@ class ValidWordProtectionTest {
         assertFalse(e.isValidAsTyped("trys"))
         assertFalse(e.isValidAsTyped("childs"))
         assertFalse(e.isValidAsTyped("thes"))
+    }
+
+    @Test fun functionWordPluralsAreNotShielded() {
+        // The exemption and the generator read the same list: `veries`
+        // is never generated off `very`, and typed it is a slip, not a
+        // plural a list vouches for. Same for `thises` and `withs`.
+        val e = engine(
+            "very" to 5_000, "this" to 9_000, "with" to 9_000, "they" to 9_000,
+            "dwarf" to 900, "hoof" to 900, "staff" to 900,
+        )
+        assertFalse(e.isValidAsTyped("veries"))
+        assertFalse(e.isValidAsTyped("thises"))
+        assertFalse(e.isValidAsTyped("withs"))
+        assertFalse(e.isValidAsTyped("theys"))
+        // The -ves stems English actually writes stand without the
+        // AOSP list having to hold them.
+        assertTrue(e.isValidAsTyped("dwarves"))
+        assertTrue(e.isValidAsTyped("hooves"))
+        assertTrue(e.isValidAsTyped("staves"))
+    }
+
+    @Test fun aListedPluralTooRareForTheShadowRuleStillStands() {
+        // A downloaded list that holds `transformations` only as a
+        // corpus rarity, a thousand times rarer than the singular and
+        // past rank 50,000, reads it as a typo the corpus kept
+        // ([SuggestionEngine] typo shadow). The valid-word exemption
+        // is asked after that rule and does not ask whether the word
+        // counted as known, so the space still keeps the plural.
+        val entries = ArrayList<Pair<String, Int>>(60_002)
+        for (i in 0 until 60_000) {
+            var n = i
+            val sb = StringBuilder("qx")
+            repeat(4) {
+                sb.append('a' + n % 26)
+                n /= 26
+            }
+            entries.add(sb.toString() to maxOf(1_000, 22_761_659 / (i + 2)))
+        }
+        entries.add("transformation" to 1_322_226)
+        entries.add("transformations" to 60)
+        val e = SuggestionEngine(
+            PackedTrie.of(entries), BengaliPhoneticIndex(emptyList()), UserLexicon(null),
+        ).apply { autocorrectConfidence = 1.5 }
+        assertNull(e.shouldAutocorrect("transformations"))
+        assertNull(e.shouldAutocorrect("Transformations"))
+        val decision = e.decideCorrection("Transformations")
+        assertNull(decision.apply)
+        assertNull(decision.offer)
     }
 
     @Test fun offWhenEnglishIsNotInTheMix() {

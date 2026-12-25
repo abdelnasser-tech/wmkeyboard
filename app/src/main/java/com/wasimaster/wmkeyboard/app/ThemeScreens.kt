@@ -10140,7 +10140,11 @@ internal suspend fun SettingsRepository.useTheme(settings: KeyboardSettings, id:
         setSmartChipRepeats(false)
         // Yandex has no symbol strip above the numbers.
         setSymbolRowEnabled(false)
-        setSecondaryLanguages(mapOf("en" to listOf("ar"), "ar" to listOf("en")))
+        // English and Arabic are not cross-linked here (YWM Keyboard,
+        // 2026-12-24): each keyboard suggests only its own language, and
+        // writing the pair here brought the Arabic suggestions back on
+        // the English keyboard every time the theme changed, after
+        // migrateYwmEnArSecondaries had already cleared them once.
         setGlobeAsEmoji(false)
         // Yandex menu grid first: Alice, Translator, Voice, Clipboard,
         // Emoji, Themes, Settings; the rest keep their order after.

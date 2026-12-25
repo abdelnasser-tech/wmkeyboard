@@ -123,8 +123,9 @@ internal class SpaceContext(state: KeyboardUiState) {
  * any case. Then the typed word is a suggestion in its own right, and a
  * space must not autocorrect it into another slot's word: the strip showing
  * `Transformations` beside a blue `Transformation` was offering to fix a
- * normal word. The typed-word lead slot is not part of [suggestions], so
- * this never fires on the verbatim echo alone.
+ * normal word. The strip echoes the typed word (withTyped), so callers
+ * must gate this on the typed word standing as typed before treating it
+ * as a veto; the echo alone never vetoes fixing a typo.
  */
 internal fun exactWordOffered(typed: String, suggestions: List<String>): Boolean =
     typed.isNotEmpty() && suggestions.any { it.equals(typed, ignoreCase = true) }

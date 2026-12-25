@@ -1012,6 +1012,38 @@ class SnippetStore(private val storageFile: File?) {
     /** The snippet whose trigger matches [word] exactly (case-insensitive), if any. */
     fun matchTrigger(word: String): Snippet? = index().matchTrigger(word)
 
+    /**
+     * The [extraSnippets] the last [armed] read kept, after a real
+     * snippet's trigger shadowed any of theirs. Captured beside the index
+     * so the strip can ask about saved-clip shortcuts on every keystroke
+     * without re-reading (and re-sorting) the clipboard behind them.
+     */
+    private var armedExtra: List<Snippet> = emptyList()
+
+    /**
+     * Saved-clip shortcuts [typed] has reached, exact or by prefix, for the
+     * strip's preview pill. See [ClipboardShortcutOffer]. These snippets
+     * keep `confirm = false`, so this offer sits beside the word
+     * candidates and a space still expands the trigger; it is not the
+     * ask-first path, which would take the space expansion away.
+     */
+    @Synchronized
+    fun clipboardShortcutOffers(typed: String): List<Snippet> {
+        if (triggersPaused || typed.isEmpty()) return emptyList()
+        // Rebuilds after [invalidateTriggers], which is what re-reads the
+        // clips into [armedExtra]; a no-op identity check otherwise.
+        index()
+        return ClipboardShortcutOffer.matching(armedExtra, typed)
+    }
+
+    /** True when a saved clip carries a shortcut at all, the strip's gate for reading a field for one. */
+    @Synchronized
+    fun hasClipboardShortcuts(): Boolean {
+        if (triggersPaused) return false
+        index()
+        return armedExtra.isNotEmpty()
+    }
+
     /** [startOfferSnippets]'s last answer, and the index it was read beside. */
     private var startOffering: Pair<SnippetIndex, List<Snippet>>? = null
 
@@ -1148,9 +1180,14 @@ class SnippetStore(private val storageFile: File?) {
         val own = if (off.isEmpty()) snippets.toList() else snippets.filter { it.folderId !in off }
         val extra = runCatching { extraSnippets() }.getOrDefault(emptyList())
         // A real snippet's trigger wins over a clipboard shortcut.
-        if (extra.isEmpty()) return own
+        if (extra.isEmpty()) {
+            armedExtra = emptyList()
+            return own
+        }
         val taken = own.flatMapTo(HashSet()) { it.spellings().map { s -> s.lowercase() } }
-        return own + extra.filter { s -> s.spellings().none { it.lowercase() in taken } }
+        val kept = extra.filter { s -> s.spellings().none { it.lowercase() in taken } }
+        armedExtra = kept
+        return own + kept
     }
 
     private fun normalizeTrigger(trigger: String?): String? =
