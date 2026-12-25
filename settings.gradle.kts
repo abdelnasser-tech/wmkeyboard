@@ -7,6 +7,11 @@ pluginManagement {
                 includeGroupByRegex("androidx.*")
             }
         }
+        // Google mirror of Maven Central first: repo.maven.apache.org
+        // rate-limits CI runners with 429s and killed two 0.6.9.10
+        // assemble jobs before compilation (2026-12-24). Central stays
+        // as the fallback.
+        maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2") }
         mavenCentral()
         gradlePluginPortal()
     }
@@ -65,6 +70,11 @@ dependencyResolutionManagement {
             }
         }
         google()
+        // Google mirror of Maven Central first: repo.maven.apache.org
+        // rate-limits CI runners with 429s and killed two 0.6.9.10
+        // assemble jobs before compilation (2026-12-24). Central stays
+        // as the fallback.
+        maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2") }
         mavenCentral()
     }
 }

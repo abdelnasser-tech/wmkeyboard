@@ -298,7 +298,10 @@ need migrations instead. Say so on every delivery where it applies.
 5. Version bump, real release notes, push, watch assemble, download
    artifact, verify the APK itself, deliver immediately with install
    instructions and the exact device test. Update this file in the
-   same round.
+   same round. If assemble fails before compilation on a Maven Central
+   429, that is infra, not code: the Google mirror of Maven Central is
+   first in both settings files since 2026-12-24, Central is fallback.
+   Report the failure immediately, never sit on it.
 6. Label claims verified, inferred, or unproven, and keep the label
    until evidence earns a stronger one. Peer or builder reports are
    reports, not verified results.
