@@ -32,8 +32,9 @@ import java.util.IdentityHashMap
  * pass-through shares this service info, a widen or narrow must never be
  * the write that keeps explore-by-touch alive. That is defence in depth
  * behind the kill-switch in the service XML
- * (canRequestTouchExplorationMode=false, explicit on the combined,
- * pass-through, screen-reading and split entries), which makes the
+ * (canRequestTouchExplorationMode=false, explicit on all six entries:
+ * combined, pass-through, screen-reading, split, system buttons and
+ * touch mouse), which makes the
  * framework strip the flag whatever runtime code asks for: enabling
  * screen reading can therefore never switch explore-by-touch on and
  * stop the phone answering finger touch. Every other flag the host

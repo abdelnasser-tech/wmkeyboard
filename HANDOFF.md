@@ -1,6 +1,6 @@
 # YWM Keyboard handoff: continue cold, seamlessly
 
-Last updated: 2026-12-25, after 0.6.9.17 delivery.
+Last updated: 2026-12-25, after 0.6.9.18 delivery.
 
 ## Governing document
 
@@ -45,18 +45,16 @@ his Yandex setup, including toolbar hold.
 
 ## Current state at handoff
 
-- Current delivered version: 0.6.9.17, versionCode base 69, manifest
-  versionCode 692, main commit `aa90e2e0`, CI assemble run 51752558691
-  green. APK `YWM-Keyboard-0.6.9.17-arm64-v8a.apk`, 179,278,816 bytes,
-  SHA-256
+- Current delivered version: 0.6.9.18, versionCode base 70, manifest
+  versionCode 702. Previous 0.6.9.17 main `aa90e2e0` SHA-256
   `c5a0e785daf1365317b5e7e908e68a984f1d1857f375a23fb6c173b8f17094c6`.
 - Signer certificate SHA-256, verified identical certificate bytes in
   every delivered APK 0.6.9.8 through 0.6.9.17:
   `3cafd552f5740735a78d41a0494553f8f9f4b43d3485578530469612f14666f5`.
   Builds install over each other, no uninstall. A different signer is
   not an update, ever.
-- No build is in progress at handoff. Next version is 0.6.9.18,
-  versionCode base 70, manifest 702, unless the user directs otherwise.
+- No build is in progress at handoff. Next version is 0.6.9.19,
+  versionCode base 71, manifest 712, unless the user directs otherwise.
 - Device verdicts still owed are listed under Remaining work. Nothing
   in that list may be claimed fixed until the user reports it on device.
 
@@ -382,3 +380,10 @@ Device test owed: no.
 - 2026-12-25: HANDOFF.md created at user order for seamless cold
   continuation. State recorded through 0.6.9.17 delivery. CONTINUATION.md
   remains governing document.
+
+- 2026-12-25: 0.6.9.18 send-commit fix. Word correction must not
+  activate on Send; editor actions commit exactly as typed, space and
+  newline correction unchanged. Deferred: Samsung smoothness
+  first-frame step-zero, coarse-location revoke row, underscore/digit
+  shortcut preview, each needs clean rebase. Glyph values 78/74/1.8
+  shipped since 0.6.9.14.

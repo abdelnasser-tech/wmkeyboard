@@ -20,6 +20,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -67,6 +68,11 @@ internal fun PermissionsSettings(repository: SettingsRepository) {
     // own the way a group's SectionHeader does.
     Spacer(Modifier.height(12.dp))
     val locationDeclared = LocationAccess.declared(LocalContext.current)
+    // Bumped when the one-entry accessibility toggle below flips which
+    // components are listed: the five accessibility rows re-read Granted
+    // against the entry that now stands for them, instead of keeping the
+    // label (and tap target) from before the toggle until the next resume.
+    var entriesVersion by remember { mutableIntStateOf(0) }
 
     SettingsGroup(
         stringResource(R.string.privacy_permissions_runtime_group_title),
@@ -158,7 +164,7 @@ internal fun PermissionsSettings(repository: SettingsRepository) {
                 R.string.privacy_permissions_notifications_subtitle,
                 SpecialAccess.NOTIFICATIONS,
                 ::hasNotificationAccess,
-                component = ComponentName(context.packageName, NOTIFICATION_LISTENER_SERVICE),
+                component = { ComponentName(context.packageName, NOTIFICATION_LISTENER_SERVICE) },
             )
         }
         item(level = SettingLevel.STANDARD) {
@@ -211,7 +217,7 @@ internal fun PermissionsSettings(repository: SettingsRepository) {
         // answer, so the switch reads it back on every return.
         item(visible = ChannelFeatures.GESTURE_PASSTHROUGH, level = SettingLevel.ADVANCED, waitsOnSetting = false) {
             val context = LocalContext.current
-            val merged = rememberGrantState(AccessibilityEntries::isMerged)
+            val merged = rememberGrantState(AccessibilityEntries::isMerged, entriesVersion)
             var shown by remember(merged) { mutableStateOf(merged) }
             ToggleSetting(
                 R.string.privacy_permissions_one_entry_title,
@@ -222,6 +228,7 @@ internal fun PermissionsSettings(repository: SettingsRepository) {
             ) { on ->
                 val carried = AccessibilityEntries.setMerged(context, on)
                 shown = AccessibilityEntries.isMerged(context)
+                entriesVersion++
                 if (!carried) {
                     // A grant was on and could not be moved: the new entry
                     // is off until the user turns it on there.
@@ -241,7 +248,8 @@ internal fun PermissionsSettings(repository: SettingsRepository) {
                 R.string.privacy_permissions_accessibility_subtitle,
                 SpecialAccess.ACCESSIBILITY,
                 KeyboardPassthrough::isServiceEnabled,
-                component = AccessibilityEntries.activeComponent(context, TouchPassthroughService::class.java),
+                component = { AccessibilityEntries.activeComponent(context, TouchPassthroughService::class.java) },
+                refreshKey = entriesVersion,
             )
         }
         item(visible = ChannelFeatures.SCREEN_CONTEXT, level = SettingLevel.STANDARD, waitsOnSetting = false) {
@@ -251,7 +259,8 @@ internal fun PermissionsSettings(repository: SettingsRepository) {
                 R.string.privacy_permissions_screen_content_subtitle,
                 SpecialAccess.SCREEN_CONTENT,
                 { ScreenContextService.isEnabled(it) },
-                component = AccessibilityEntries.activeComponent(context, ScreenContextService::class.java),
+                component = { AccessibilityEntries.activeComponent(context, ScreenContextService::class.java) },
+                refreshKey = entriesVersion,
             )
         }
         item(
@@ -265,7 +274,8 @@ internal fun PermissionsSettings(repository: SettingsRepository) {
                 R.string.privacy_permissions_split_screen_subtitle,
                 SpecialAccess.SPLIT_SCREEN,
                 { SplitScreenHelperService.isEnabled(it) },
-                component = AccessibilityEntries.activeComponent(context, SplitScreenHelperService::class.java),
+                component = { AccessibilityEntries.activeComponent(context, SplitScreenHelperService::class.java) },
+                refreshKey = entriesVersion,
             )
         }
         item(visible = ChannelFeatures.SYSTEM_BUTTONS, level = SettingLevel.ADVANCED, waitsOnSetting = false) {
@@ -275,7 +285,8 @@ internal fun PermissionsSettings(repository: SettingsRepository) {
                 R.string.privacy_permissions_system_buttons_subtitle,
                 SpecialAccess.SYSTEM_BUTTONS,
                 { SystemButtonsService.isEnabled(it) },
-                component = AccessibilityEntries.activeComponent(context, SystemButtonsService::class.java),
+                component = { AccessibilityEntries.activeComponent(context, SystemButtonsService::class.java) },
+                refreshKey = entriesVersion,
             )
         }
         item(visible = ChannelFeatures.TOUCH_MOUSE, level = SettingLevel.ADVANCED, waitsOnSetting = false) {
@@ -285,7 +296,8 @@ internal fun PermissionsSettings(repository: SettingsRepository) {
                 R.string.privacy_permissions_touch_mouse_subtitle,
                 SpecialAccess.TOUCH_MOUSE,
                 { TouchMouseService.isEnabled(it) },
-                component = AccessibilityEntries.activeComponent(context, TouchMouseService::class.java),
+                component = { AccessibilityEntries.activeComponent(context, TouchMouseService::class.java) },
+                refreshKey = entriesVersion,
             )
         }
         // The floating button's ringer action (#1326): silent needs it.
@@ -475,17 +487,21 @@ private fun SpecialAccessRow(
     @StringRes subtitle: Int,
     access: SpecialAccess,
     check: (Context) -> Boolean,
-    component: ComponentName? = null,
+    // Read at tap time, not captured at composition: see
+    // rememberDisclosedSpecialAccess. The turn-off route below does the
+    // same, so Granted and the page it opens always name the same entry.
+    component: () -> ComponentName? = { null },
+    refreshKey: Any? = null,
 ) {
     val context = LocalContext.current
-    val granted = rememberGrantState(check)
+    val granted = rememberGrantState(check, refreshKey)
     val open = rememberDisclosedSpecialAccess(access, component)
     NavRow(
         title,
         permissionActionSubtitle(subtitle, granted, R.string.privacy_permissions_tap_to_turn_off),
         value = statusLabel(granted),
     ) {
-        if (granted) access.openTurnOffSettings(context, component) else open()
+        if (granted) access.openTurnOffSettings(context, component()) else open()
     }
 }
 

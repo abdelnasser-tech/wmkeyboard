@@ -290,7 +290,14 @@ fun SpecialAccess.openTurnOffSettings(context: Context, component: ComponentName
  * the user continues, opens the system screen holding the switch.
  */
 @Composable
-fun rememberDisclosedSpecialAccess(access: SpecialAccess, component: ComponentName? = null): () -> Unit {
+fun rememberDisclosedSpecialAccess(
+    access: SpecialAccess,
+    // Read when Continue is pressed, not when the row composed: which
+    // component stands for a feature can change under a composed row
+    // (the one-entry accessibility toggle on the Permissions screen),
+    // and a captured component would open the disabled entry's page.
+    component: () -> ComponentName? = { null },
+): () -> Unit {
     val context = LocalContext.current
     var showing by remember { mutableStateOf(false) }
     if (showing) {
@@ -300,7 +307,7 @@ fun rememberDisclosedSpecialAccess(access: SpecialAccess, component: ComponentNa
             continueLabelRes = R.string.common_open_system_settings,
             onContinue = {
                 showing = false
-                access.openSettings(context, component)
+                access.openSettings(context, component())
             },
             onDismiss = { showing = false },
         )

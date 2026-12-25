@@ -82,6 +82,29 @@ class RomanizedPairingTest {
         assertTrue(result.added.isEmpty())
     }
 
+    @Test fun `arabizi and english are never auto-paired`() {
+        // English typing must not offer Arabic and vice versa (YWM
+        // Keyboard, 2026-12-24); Arabizi is Arabic in Latin letters, so
+        // the automatic wiring skips this pair in both directions and
+        // whichever of the two was just added. A link the user made by
+        // hand in Settings is not the wiring's to remove.
+        for (involving in listOf(null, setOf("en"), setOf("ar_rom"))) {
+            val result = RomanizedPairing.autoPair(
+                listOf(lang("en"), lang("ar_rom")),
+                emptyMap(),
+                involving = involving,
+            )
+            assertTrue(result.added.isEmpty())
+            assertTrue(result.secondaries.isEmpty())
+        }
+        val manual = RomanizedPairing.autoPair(
+            listOf(lang("en"), lang("ar_rom"), lang("bn_rom")),
+            mapOf("en" to listOf("ar_rom")),
+        )
+        assertEquals(listOf("ar_rom", "bn_rom"), manual.secondaries["en"])
+        assertFalse(manual.added.contains("ar_rom" to "en"))
+    }
+
     @Test fun `a romanized language never pairs across scripts`() {
         // ar_rom is Latin; native Arabic is Arabic-script. Different keyboards,
         // and one fuzzy walk could never merge their vocabularies anyway.

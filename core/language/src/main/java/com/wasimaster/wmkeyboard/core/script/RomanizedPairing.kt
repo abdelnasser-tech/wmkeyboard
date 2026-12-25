@@ -73,6 +73,17 @@ object RomanizedPairing {
             if (!romanized.isRomanized) continue
             for (other in languages) {
                 if (other.id == romanized.id || other.script != romanized.script) continue
+                // English and Arabic are never cross-linked automatically
+                // (YWM Keyboard, 2026-12-24): Arabizi is Arabic in Latin
+                // letters, so wiring it under English put Arabic words on
+                // the English strip and English words on the Arabizi one
+                // the moment either language was added, with no toggle
+                // pressed. The manual "Also suggest from" picks still
+                // work, and a link already stored is left as stored;
+                // only the automatic wiring skips this pair. Every other
+                // romanized pairing (Banglish and English above all)
+                // wires as before.
+                if (setOf(romanized.id, other.id) == setOf("ar_rom", "en")) continue
                 if (involving != null && romanized.id !in involving && other.id !in involving) continue
                 link(romanized.id, other.id)
                 link(other.id, romanized.id)

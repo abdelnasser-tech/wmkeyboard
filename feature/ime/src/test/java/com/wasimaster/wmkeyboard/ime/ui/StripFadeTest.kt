@@ -413,8 +413,9 @@ class StripFadeTest {
         fade.show(listOf("yyyyyyyyyyyyabc"), animate = true, baseDurationMs = 300, morphClock = true, animatorScale = 0.5f, nowMs = 0L)
         assertEquals(241, fade.runDurationMs)
         // Play time is wall elapsed over the scale, truncated,
-        // against half the unscaled 483: 120 wall ms is play time
-        // 240, under half 241, and halves; 121 is 242 and does not.
+        // against half the unscaled 483 as a float, 241.5: 120
+        // wall ms is play time 240 and halves; 121 is 242 and
+        // does not.
         val under = StripWordFade()
         under.show(listOf("xabc"), animate = true, baseDurationMs = 300, morphClock = true, animatorScale = 0.5f, nowMs = 0L)
         under.show(listOf("yyyyyyyyyyyyabc"), animate = true, baseDurationMs = 300, morphClock = true, animatorScale = 0.5f, nowMs = 0L)
@@ -425,14 +426,20 @@ class StripFadeTest {
         over.show(listOf("yyyyyyyyyyyyabc"), animate = true, baseDurationMs = 300, morphClock = true, animatorScale = 0.5f, nowMs = 0L)
         over.show(listOf("yyyyyyyyyyyyabd"), animate = true, baseDurationMs = 300, morphClock = true, animatorScale = 0.5f, nowMs = 121L)
         assertEquals(300, over.morphDurationMs)
-        // At scale 1 the same odd timeline halves at 240, not 241:
-        // half of 483 in whole milliseconds is 241, and the rule is
-        // strictly under it.
+        // At scale 1 the same odd timeline still halves at 241:
+        // Samsung's half is the float 241.5, so 241 is under it
+        // and only 242 is not. Integer-dividing the half to 241
+        // wrongly took the full total at 241.
         val atScaleOne = StripWordFade()
         atScaleOne.show(listOf("xabc"), animate = true, baseDurationMs = 300, morphClock = true, nowMs = 0L)
         atScaleOne.show(listOf("yyyyyyyyyyyyabc"), animate = true, baseDurationMs = 300, morphClock = true, nowMs = 0L)
         atScaleOne.show(listOf("yyyyyyyyyyyyabd"), animate = true, baseDurationMs = 300, morphClock = true, nowMs = 241L)
-        assertEquals(300, atScaleOne.morphDurationMs)
+        assertEquals(150, atScaleOne.morphDurationMs)
+        val pastHalf = StripWordFade()
+        pastHalf.show(listOf("xabc"), animate = true, baseDurationMs = 300, morphClock = true, nowMs = 0L)
+        pastHalf.show(listOf("yyyyyyyyyyyyabc"), animate = true, baseDurationMs = 300, morphClock = true, nowMs = 0L)
+        pastHalf.show(listOf("yyyyyyyyyyyyabd"), animate = true, baseDurationMs = 300, morphClock = true, nowMs = 242L)
+        assertEquals(300, pastHalf.morphDurationMs)
     }
 
     @Test

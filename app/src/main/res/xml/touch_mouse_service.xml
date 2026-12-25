@@ -15,6 +15,7 @@
 <accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:accessibilityFeedbackType="feedbackGeneric"
+    android:canRequestTouchExplorationMode="false"
     android:canPerformGestures="true"
     android:canRetrieveWindowContent="false"
     android:description="@string/touch_mouse_service_description"

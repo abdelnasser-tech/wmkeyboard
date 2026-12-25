@@ -112,7 +112,21 @@ internal class GesturePassthrough(private val host: AccessibilityService) {
         refreshTouchExplorationFlag()
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate).also { this.scope = it }
         scope.launch {
-            KeyboardPassthrough.region.collectLatest { applyRegion(it) }
+            KeyboardPassthrough.region.collectLatest { rect ->
+                // A widen/narrow on the combined host strips the flag (see
+                // AccessibilityReach), and the tick below only re-checks
+                // once a second: without this, the first second of the
+                // keyboard coming up after a screen read would sit under
+                // explore-by-touch with dead keys. Refreshing on publish,
+                // only while the flag is missing, closes that window;
+                // refresh restates the region itself. With the flag
+                // standing, publishing is just the region, as before.
+                if (rect != null && !rect.isEmpty && !explorationFlagSet()) {
+                    refreshTouchExplorationFlag()
+                } else {
+                    applyRegion(rect)
+                }
+            }
         }
         // Restating the region is not belt-and-braces, it is the only thing
         // that makes it stick. The framework hands the region straight to the

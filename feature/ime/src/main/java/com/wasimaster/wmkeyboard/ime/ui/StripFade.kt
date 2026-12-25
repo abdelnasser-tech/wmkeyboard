@@ -1,6 +1,5 @@
 package com.wasimaster.wmkeyboard.ime.ui
 
-import android.os.SystemClock
 import androidx.compose.animation.core.Easing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.runtime.Composable
@@ -353,26 +352,32 @@ internal class StripWordFade {
                 if (before == after) continue
                 val old = slotTimings[slot]
                 // Samsung compares the slot animator's play time
-                // with half its total duration. Both are unscaled
-                // timeline milliseconds: the platform divides wall
-                // elapsed by the current scale, truncated, for the
-                // play time, and the set total is the unscaled
-                // latest child end, extension included, halved as
-                // the long division of two millisecond counts. At
-                // scale 0.5 a 483 timeline is interrupted up to 120
-                // wall ms in (play time 240, under half 241) and not
-                // at 121; judging against half the rounded wall
-                // length gets the odd timelines' boundary wrong. A
-                // run that started at scale 0 was forced to its end
-                // at once and interrupts nothing.
+                // with half its total duration as a float: play
+                // time under total divided by 2.0, not under the
+                // integer-divided half. Both are unscaled timeline
+                // milliseconds: the platform divides wall elapsed
+                // by the current scale, truncated, for the play
+                // time, and the set total is the unscaled latest
+                // child end, extension included. On an odd 483
+                // timeline the boundary is 241.5, so play time 241
+                // still halves and 242 does not; integer-dividing
+                // the half to 241 cut that last millisecond off.
+                // At scale 0.5 that is 120 wall ms in (play time
+                // 240) halving and 121 (play time 242) not. A run
+                // that started at scale 0 was forced to its end at
+                // once and interrupts nothing.
                 val playMs = if (old == null) {
                     Long.MAX_VALUE
                 } else {
                     ((nowMs - old.startMs).coerceAtLeast(0L) /
                         if (scale == 0f) 1f else scale).toLong()
                 }
+                // Twice the play time against the total is the
+                // float compare above without the float: exact
+                // for whole-millisecond play times, odd totals
+                // included.
                 val interruptedEarly = old != null && old.animatorScale > 0f &&
-                    playMs < old.timelineMs / 2
+                    playMs * 2 < old.timelineMs
                 val morphMs = SamsungMorph.totalMs(baseDurationMs, interruptedEarly)
                 slotMorphMs[slot] = morphMs
                 slotTimelineMs[slot] = morphMs +

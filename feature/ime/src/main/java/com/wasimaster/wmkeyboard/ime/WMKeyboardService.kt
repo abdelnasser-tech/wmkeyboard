@@ -6436,17 +6436,23 @@ open class WMKeyboardService : InputMethodService() {
             serviceScope.launch { settingsRepository.seedNewDefaultModes() }
             serviceScope.launch { settingsRepository.settleSensitiveClipDefault() }
             serviceScope.launch { settingsRepository.migratePluginTiles() }
-            serviceScope.launch { settingsRepository.migrateYwmStripButtons(); settingsRepository.migrateYwmHoldDelay(); settingsRepository.migrateYwmEnArSecondaries(); settingsRepository.migrateYwmWordOfTheDay() }
+            serviceScope.launch {
+                settingsRepository.migrateYwmStripButtons(); settingsRepository.migrateYwmHoldDelay(); settingsRepository.migrateYwmEnArSecondaries(); settingsRepository.migrateYwmWordOfTheDay()
+                // Installs that enabled a romanized pair (English +
+                // Banglish) before auto-pairing shipped get the
+                // cross-suggestions wired up once here; from then on only
+                // adding a language pairs anything. Sequenced after the
+                // migrations, never beside them: the reconcile reads the
+                // whole secondary-language map and writes it back, so run
+                // concurrently it could read the English and Arabic cross
+                // links before migrateYwmEnArSecondaries cleared them and
+                // write them straight back, resurrecting the pair the
+                // migration had just removed.
+                settingsRepository.reconcileRomanizedSecondariesOnce()
+            }
             // Custom buttons made before they were tools get their place (#1345).
             serviceScope.launch { settingsRepository.placeCustomButtonTools() }
             watchPluginTools()
-        }
-
-        // Installs that enabled a romanized pair (English + Banglish) before
-        // auto-pairing shipped get the cross-suggestions wired up once here;
-        // from then on only adding a language pairs anything.
-        if (userUnlocked) {
-            serviceScope.launch { settingsRepository.reconcileRomanizedSecondariesOnce() }
         }
 
         // The automatic backup's job is not persisted across reboots, so
@@ -7399,7 +7405,14 @@ open class WMKeyboardService : InputMethodService() {
         loadDictionariesAndEmoji()
         serviceScope.launch { settingsRepository.seedNewDefaultModes() }
         serviceScope.launch { settingsRepository.migratePluginTiles() }
-        serviceScope.launch { settingsRepository.migrateYwmStripButtons(); settingsRepository.migrateYwmHoldDelay(); settingsRepository.migrateYwmEnArSecondaries(); settingsRepository.migrateYwmWordOfTheDay() }
+        serviceScope.launch {
+            settingsRepository.migrateYwmStripButtons(); settingsRepository.migrateYwmHoldDelay(); settingsRepository.migrateYwmEnArSecondaries(); settingsRepository.migrateYwmWordOfTheDay()
+            // As in onCreate, after the migrations: a keyboard that
+            // started locked never ran the one-shot romanized reconcile
+            // in onCreate, and running it beside the migrations could
+            // write the cleared English and Arabic cross links back.
+            settingsRepository.reconcileRomanizedSecondariesOnce()
+        }
         serviceScope.launch { settingsRepository.placeCustomButtonTools() }
         watchPluginTools()
         // An enabled-subtype list written before the unlock only lived until
@@ -25559,27 +25572,46 @@ open class WMKeyboardService : InputMethodService() {
         // stepping space bar, in which case Enter is what picks it (#419).
         if (composing.isNotEmpty() && state.composer.isConversion) {
             if (!commitHighlightedCandidate()) commitConversionAsTyped(ic)
+            // A tail still composing keeps its strip; a finished reading
+            // leaves nothing behind for the next message to tap by accident.
+            dropStripAfterEnter()
             return
         }
-        // Whether this ends up a newline or an editor action, it ends the
-        // word the same way a space does, autocorrect included. A word ended
-        // by Enter was typed exactly like one ended by space, and committing
-        // it as typed sent `juz` where the strip already showed `już` (#200).
-        // Unless the user asked Enter to leave the word alone (#457): a query
-        // sent with Enter is sent before the correction can be read.
+        // Enter and every editor action it fires commit the composing word
+        // verbatim. This press is final: a correction, an apostrophe repair,
+        // a list capital or a snippet expansion landing here is sent before
+        // it can be read, and there is no backspace that takes it back from
+        // a message already gone. Space is where correction lives, and it
+        // still corrects exactly as before; a word the user wants fixed is
+        // ended with space, or picked from the strip, before Enter.
+        val shiftedEarly = !ignoreShift && (hardwareShift ?: (heldShift || state.softShiftForcesNewline))
+        val forceNewlineEarly = (shiftedEarly && state.settings.layoutBehavior.shiftEnterNewline) ||
+            (!ignoreShift && state.settings.layoutBehavior.enterAlwaysNewline)
+        val fieldActionEarly = state.settings.layoutBehavior.enterForcedAction
+            ?: appEnterAction ?: currentInputEditorInfo.editorActionId()
+        val submitAction = if (forceNewlineEarly) null else fieldActionEarly
         recordStat { onSeparator(System.currentTimeMillis(), SystemClock.uptimeMillis()) }
-        commitComposing(
-            ic,
-            autocorrect = state.settings.correction.enabledFor(state.language.id) &&
-                state.settings.correction.onEnter,
-            fixApostrophes = state.settings.autoText.apostrophe,
-            expandPatterns = true,
-            listCapitals = state.settings.correction.onEnter,
-        ) || tryUncomposedTrigger(ic, state) || tryUncomposedPattern(ic, state)
+        if (submitAction != null) {
+            commitComposing(ic, autocorrect = false, verbatim = true)
+        } else {
+            commitComposing(
+                ic,
+                autocorrect = state.settings.correction.enabledFor(state.language.id) &&
+                    state.settings.correction.onEnter,
+                fixApostrophes = state.settings.autoText.apostrophe,
+                expandPatterns = true,
+                listCapitals = state.settings.correction.onEnter,
+            ) || tryUncomposedTrigger(ic, state) || tryUncomposedPattern(ic, state)
+        }
         // The word is over, however this key ends up reaching the field. What
         // follows hands the field to the app, so the caret update that comes
         // back must not re-compose the word this just finished (#236).
         markEndedByEnter()
+        // The strip described the word and message just ended. It goes down
+        // now, before the app answers the action and empties its box, so no
+        // stale candidate survives into the next message. A plain newline
+        // republishes sentence openers below, as it always has.
+        dropStripAfterEnter()
         // Same as the spacebar: a newline typed at a caret parked inside an
         // expansion would break the text the snippet just inserted.
         if (swallowTerminatorAfterCommit) {
@@ -25811,21 +25843,63 @@ open class WMKeyboardService : InputMethodService() {
         if (shiftForNewlines) consumeShift()
     }
 
+    /**
+     * Takes the suggestion strip down after Enter or an editor action ended
+     * the word, and only then: while anything is still composing (a
+     * conversion tail Enter left behind) the strip is that word's and stays.
+     * The jobs that would repaint it for the ended word are cancelled first,
+     * so a debounced refresh cannot put stale candidates back over an
+     * emptied message box. Nothing here touches the field.
+     */
+    private fun dropStripAfterEnter() {
+        if (composing.isNotEmpty()) return
+        suggestionJob?.cancel()
+        nextWordsJob?.cancel()
+        resolutionJob?.cancel()
+        pendingResolution = null
+        correctionOfferFor = null
+        pendingCorrectionOffer = null
+        lastGestureWord = null
+        dropSpacebarCorrection()
+        _uiState.update {
+            if (it.suggestions.isEmpty() && it.emojiSuggestions.isEmpty() && it.octopus.isEmpty() &&
+                it.octopusGlide.isEmpty() && it.composingPreview.isEmpty() &&
+                it.autocorrectWord == null && it.stripTyped == null &&
+                it.candidateCursor == -1 && !it.wordComposing
+            ) {
+                it
+            } else {
+                it.copy(
+                    suggestions = emptyList(),
+                    emojiSuggestions = emptyList(),
+                    octopus = emptyMap(),
+                    octopusGlide = emptyMap(),
+                    composingPreview = "",
+                    autocorrectWord = null,
+                    stripTyped = null,
+                    candidateCursor = -1,
+                    wordComposing = false,
+                )
+            }
+        }
+    }
+
     private fun onNewline() {
         val ic = currentInputConnection ?: return
         recordStat { onSeparator(System.currentTimeMillis(), SystemClock.uptimeMillis()) }
         val state = _uiState.value
-        val settings = state.settings
         commitComposing(
             ic,
-            autocorrect = settings.correction.enabledFor(state.language.id) && settings.correction.onEnter,
-            fixApostrophes = settings.autoText.apostrophe,
+            autocorrect = state.settings.correction.enabledFor(state.language.id) &&
+                state.settings.correction.onEnter,
+            fixApostrophes = state.settings.autoText.apostrophe,
             expandPatterns = true,
-            listCapitals = settings.correction.onEnter,
+            listCapitals = state.settings.correction.onEnter,
         )
         // Same as [onEnter]: the break ends the word, so the caret update it
         // causes must not re-arm it as composing (#236).
         markEndedByEnter()
+        dropStripAfterEnter()
         if (swallowTerminatorAfterCommit) {
             swallowTerminatorAfterCommit = false
             return
@@ -28098,7 +28172,23 @@ open class WMKeyboardService : InputMethodService() {
          * on the correction gives the capital and this is not read.
          */
         listCapitals: Boolean = false,
+        /**
+         * The word goes in exactly as it stands in the field: no correction,
+         * no apostrophe repair, no list capital, no snippet or pattern
+         * expansion, no domain join, no neural or shortcut substitution.
+         * Enter and the editor actions pass it, because that press sends
+         * before a rewrite can be read. A board whose buffer is not the
+         * field text still commits the reading the field shows (a
+         * transliteration finished, an ambiguous decode, a phonetic word in
+         * its own script uncorrected), since the keystrokes behind it were
+         * never text anyone typed. The strip is cleared, not refilled with
+         * next words, and the other four switches are forced off.
+         */
+        verbatim: Boolean = false,
     ): Boolean {
+        if (verbatim && (autocorrect || fixApostrophes || expandPatterns || listCapitals)) {
+            return commitComposing(ic, autocorrect = false, verbatim = true)
+        }
         // A word read off gestures is already the decoder's answer, chosen from
         // the dictionary with every tap and swipe as evidence; correcting it
         // again as if its letters had been typed one by one would second-guess
@@ -28108,13 +28198,17 @@ open class WMKeyboardService : InputMethodService() {
         if (duetWord.active && duetShownGeneration != duetGeneration) settleDuet(ic)
         takeWholeDuet(ic)
         if (autocorrect && duetWord.active) {
-            return commitComposing(ic, autocorrect = false, fixApostrophes = fixApostrophes, expandPatterns = expandPatterns)
+            return commitComposing(
+                ic, autocorrect = false, fixApostrophes = fixApostrophes,
+                expandPatterns = expandPatterns, verbatim = verbatim,
+            )
         }
         // An accent put on by hand (замо́к) is not in the word list's spelling,
         // and a correction to that would take it off again.
         if (autocorrect && DeadKeys.hasLooseAccent(composing)) {
             return commitComposing(
-                ic, autocorrect = false, fixApostrophes = fixApostrophes, expandPatterns = expandPatterns, listCapitals = listCapitals,
+                ic, autocorrect = false, fixApostrophes = fixApostrophes,
+                expandPatterns = expandPatterns, listCapitals = listCapitals, verbatim = verbatim,
             )
         }
         // Spent by whichever key ended this word; a commit that does not park
@@ -28141,7 +28235,7 @@ open class WMKeyboardService : InputMethodService() {
             if (composingKeys.size == length) composingKeys.removeAt(length - 1)
             if (composingHints.size == length) composingHints.removeAt(length - 1)
             composing.setLength(length - 1)
-            commitComposing(ic, autocorrect = false)
+            commitComposing(ic, autocorrect = false, verbatim = verbatim)
             ic.commitText(COMPOUND_HYPHEN.toString(), 1)
             ic.endBatchEdit()
             return true
@@ -28164,7 +28258,7 @@ open class WMKeyboardService : InputMethodService() {
                 if (composingHints.size == length) composingHints.removeAt(length - 1)
                 composing.setLength(length - 1)
             }
-            commitComposing(ic, autocorrect, fixApostrophes, expandPatterns, listCapitals)
+            commitComposing(ic, autocorrect, fixApostrophes, expandPatterns, listCapitals, verbatim)
             ic.commitText(markTail, 1)
             ic.endBatchEdit()
             return true
@@ -28214,7 +28308,7 @@ open class WMKeyboardService : InputMethodService() {
         // come before apostrophes and autocorrect, so a trigger is matched as
         // it was actually typed.
         val trigger = triggerText(state, typed)
-        if (trigger != null) {
+        if (trigger != null && !verbatim) {
             if (tryPrefixExpansion(ic, trigger)) return true
             // A trigger that asks first has already put its chip on the strip
             // (see [refreshSnippetOffer]); the word it matched commits as
@@ -28270,7 +28364,7 @@ open class WMKeyboardService : InputMethodService() {
         // "google. com": the auto-space after the full stop went in before the
         // word showed it was a domain ending. Ahead of autocorrect, which
         // would otherwise turn "com" into "come".
-        if (joinDotSuffix(ic, typed, state)) return true
+        if (!verbatim && joinDotSuffix(ic, typed, state)) return true
         // A buffer glued to word characters already in the field is the tail
         // of a bigger word, not a word of its own: the caret was parked at a
         // word's end and the composition started before the resume could arm
@@ -28440,7 +28534,11 @@ open class WMKeyboardService : InputMethodService() {
                 val top = if (mayCorrect) ranked else uncorrected ?: ranked
                 // Nothing on the spacebar was IndicXlit's to choose, even if its
                 // model has arrived since.
-                val led = (if (shown != null) null else neuralCommit(state, language, spelled, top)) ?: top
+                val led = if (verbatim) {
+                    top
+                } else {
+                    (if (shown != null) null else neuralCommit(state, language, spelled, top)) ?: top
+                }
                 if (mayCorrect && led == ranked) {
                     corrected = led
                     correctedReading = uncorrected
@@ -28496,7 +28594,8 @@ open class WMKeyboardService : InputMethodService() {
                 // not caught up with the last key.
                 val reading = (
                     pre?.ambiguousTop
-                        ?: shortcutExpansion(state, typed)?.takeUnless { EmojiGraphemes.isEmojiOnly(it) }
+                        ?: (if (verbatim) null else shortcutExpansion(state, typed))
+                            ?.takeUnless { EmojiGraphemes.isEmojiOnly(it) }
                         ?: ambiguousDecode(typed)
                     ) ?: typed
                 // The apostrophe and the lone "I" the other boards repair
@@ -28727,7 +28826,11 @@ open class WMKeyboardService : InputMethodService() {
         pendingResolution = null
         // The next words go up as soon as they are read. Nothing follows a
         // piece of an address but more of it.
-        if (inAddress) {
+        if (verbatim) {
+            // Sent or broken onto a new line: no next-word strip for a word
+            // that is finished, and none left over from it either.
+            dropStripAfterEnter()
+        } else if (inAddress) {
             nextWordsJob?.cancel()
             _uiState.update {
                 it.copy(composingPreview = "", suggestions = emptyList(), emojiSuggestions = emptyList(), autocorrectWord = null)
@@ -49946,6 +50049,14 @@ open class WMKeyboardService : InputMethodService() {
         val ic = currentInputConnection ?: return
         val action = appEnterAction ?: currentInputEditorInfo.editorActionId()
         if (action != EditorInfo.IME_ACTION_SEND) return
+        // Words typed while dictating are still composing: they go in
+        // verbatim ahead of the Send, never corrected into the message and
+        // never left behind in the emptied box (see [onEnter]).
+        if (composing.isNotEmpty()) {
+            commitComposing(ic, autocorrect = false, verbatim = true)
+            markEndedByEnter()
+        }
+        dropStripAfterEnter()
         ic.performEditorAction(action)
         // The box empties itself, as after a Send pressed by hand: nothing
         // remembered about its text holds, and there is no phrase to undo.
@@ -63458,6 +63569,13 @@ open class WMKeyboardService : InputMethodService() {
      */
     private fun wmPassNextField() {
         val ic = currentInputConnection ?: return
+        // Moving on is an editor action too: what was typed goes in verbatim
+        // first, and the strip does not follow into the next field.
+        if (composing.isNotEmpty()) {
+            commitComposing(ic, autocorrect = false, verbatim = true)
+            markEndedByEnter()
+        }
+        dropStripAfterEnter()
         val action = (currentInputEditorInfo?.imeOptions ?: 0) and EditorInfo.IME_MASK_ACTION
         if (action == EditorInfo.IME_ACTION_NEXT) {
             ic.performEditorAction(EditorInfo.IME_ACTION_NEXT)

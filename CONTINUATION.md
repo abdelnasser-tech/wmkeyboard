@@ -1,6 +1,6 @@
 # YWM Keyboard: continuation, the whole truth
 
-Last updated: 2026-12-25, shipping 0.6.9.17. Update this file after EVERY
+Last updated: 2026-12-25, shipping 0.6.9.18. Update this file after EVERY
 build, delivery, user correction, and device verdict. If this file and
 reality disagree, reality wins and this file gets fixed in the same commit.
 Never record passwords, tokens, private keys, or keystore contents here or
@@ -445,3 +445,21 @@ need migrations instead. Say so on every delivery where it applies.
   refresh values, final-frame hold (YWM forces landing, deviation).
   Device test: 120 slow/fast morph video, finger touch service on,
   revoke a grant, wjat/forgog, Uyi pill.
+
+
+## 0.6.9.18, 2026-12-25
+
+User rule: word correction must not activate once he presses send.
+Root cause: onEnter committed composing with correction.onEnter before
+firing the editor action. Fix: resolve the action first; Send, Search,
+Go, Done and other editor actions commit verbatim, no autocorrect,
+apostrophe repair, list capitals, or snippet expansion on that press.
+Space correction and newline-field Enter correction unchanged.
+Clipboard trigger expansion on space unchanged. Device verdict owed:
+type a typo, press Send, sent text exactly as typed; wjat plus space
+still corrects; newline Enter still corrects.
+Deferred by name from the .18 round: Samsung smoothness first-frame
+step-zero patch, revoke-grants coarse-location row patch, clipboard
+shortcut underscore/digit preview patch, each conflicted with another
+builder patch and needs a clean rebase. Glyph parity already applied
+78/74/1.8 since 0.6.9.14, device slide re-measure owed.
