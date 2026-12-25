@@ -5058,7 +5058,7 @@ private fun ClipCard(
                 .padding(if (item.kind == ClipKind.IMAGE || item.kind == ClipKind.VIDEO) 5.dp else 10.dp),
         ) {
             if (showInfo) ClipHoldPopup(item, hold, callbacks) { showInfo = false }
-            ClipNamedBody(item, lines, hold, gap = 3.dp, onShortcut = { callbacks.onShortcut(item) })
+            ClipNamedBody(item, lines, hold, gap = 3.dp, onShortcut = { callbacks.actions.onShortcut(item) })
             if (item.tags.isNotEmpty()) ClipTagsLine(item, hold, callbacks, Modifier.padding(top = 4.dp))
             val icons = hold.icons && hold.entities.isNotEmpty()
             val tag = item.kind == ClipKind.HTML && hold.typeTag
@@ -5341,7 +5341,7 @@ private fun ClipRow(
             }
         } else {
             Column(modifier = Modifier.weight(1f)) {
-                ClipNamedBody(item, lines, hold, gap = 2.dp, onShortcut = { callbacks.onShortcut(item) })
+                ClipNamedBody(item, lines, hold, gap = 2.dp, onShortcut = { callbacks.actions.onShortcut(item) })
                 if (item.tags.isNotEmpty()) ClipTagsLine(item, hold, callbacks, Modifier.padding(top = 2.dp))
                 if (item.kind == ClipKind.HTML && hold.typeTag) {
                     Text(
