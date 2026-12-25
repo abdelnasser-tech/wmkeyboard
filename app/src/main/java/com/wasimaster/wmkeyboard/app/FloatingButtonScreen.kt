@@ -169,11 +169,11 @@ internal fun FloatingButtonSettingsScreen(
     androidx.compose.runtime.SideEffect {
         com.wasimaster.wmkeyboard.ime.ui.CustomButtonFaces.buttons = customButtons
     }
-    val overlayGranted = rememberGrantState { Settings.canDrawOverlays(it) }
+    val overlayGranted = rememberGrantState(check = { Settings.canDrawOverlays(it) })
     val askOverlay = rememberDisclosedSpecialAccess(SpecialAccess.OVERLAY)
-    val screenReading = rememberGrantState { ScreenContextService.isEnabled(it) }
+    val screenReading = rememberGrantState(check = { ScreenContextService.isEnabled(it) })
     val askScreenReading = rememberDisclosedSpecialAccess(SpecialAccess.SCREEN_CONTENT)
-    val systemButtons = rememberGrantState { SystemButtonsService.isEnabled(it) }
+    val systemButtons = rememberGrantState(check = { SystemButtonsService.isEnabled(it) })
     val askSystemButtons = rememberDisclosedSpecialAccess(SpecialAccess.SYSTEM_BUTTONS)
     val doNotDisturb = rememberGrantState(::hasDoNotDisturbAccess)
     val askDoNotDisturb = rememberDisclosedSpecialAccess(SpecialAccess.DO_NOT_DISTURB)
@@ -1491,7 +1491,7 @@ private fun FloatingActionPicker(
     )
     // Android's own system buttons (#1170), once their service is on; before
     // that, one row that says what the service is and opens its switch.
-    val systemOn = rememberGrantState { SystemButtonsService.isEnabled(it) }
+    val systemOn = rememberGrantState(check = { SystemButtonsService.isEnabled(it) })
     val askSystem = rememberDisclosedSpecialAccess(SpecialAccess.SYSTEM_BUTTONS)
     val systemRows = when {
         !ChannelFeatures.SYSTEM_BUTTONS -> emptyList()

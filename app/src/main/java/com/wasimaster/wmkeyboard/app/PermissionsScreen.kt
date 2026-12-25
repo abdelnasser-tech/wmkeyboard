@@ -380,10 +380,10 @@ private fun RuntimePermissionRow(
     val context = LocalContext.current
     // Re-read on every return to the foreground: both directions of a change
     // happen on system screens this row sends the user to.
-    val granted = rememberGrantState {
+    val granted = rememberGrantState(check = {
         ContextCompat.checkSelfPermission(it, disclosure.permission) ==
             PackageManager.PERMISSION_GRANTED
-    }
+    })
     val request = rememberDisclosedPermissionRequest(disclosure) {
         // Nothing to flip: the features watch the permission itself, and the
         // row re-reads it on resume.
@@ -519,8 +519,6 @@ internal fun RevokeConfirmDialog(
         },
     )
 }
-
-/**
 
 /**
  * A permission Android hands out with the install. Nothing to press: it cannot

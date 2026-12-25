@@ -847,7 +847,7 @@ internal fun ToolDetailSettings(
             val launcherContext = LocalContext.current
             // Re-read on resume: turning the helper on in Settings ›
             // Accessibility is what brings split screen in below Android 12L.
-            val splitHelperOn = rememberGrantState { SplitScreenHelperService.isEnabled(it) }
+            val splitHelperOn = rememberGrantState(check = { SplitScreenHelperService.isEnabled(it) })
             val askSplitHelper = rememberDisclosedSpecialAccess(SpecialAccess.SPLIT_SCREEN)
             val splitSupported = remember(splitHelperOn) { AppLaunchModes.splitSupported(launcherContext) }
             // What decides which rows the group holds; each row reads its own value.
@@ -909,7 +909,7 @@ internal fun ToolDetailSettings(
                 item(level = SettingLevel.ADVANCED) {
                     val fallback = settings.watch { it.launcher.floatFallback }
                     val askOverlay = rememberDisclosedSpecialAccess(SpecialAccess.OVERLAY)
-                    val overlayOn = rememberGrantState { android.provider.Settings.canDrawOverlays(it) }
+                    val overlayOn = rememberGrantState(check = { android.provider.Settings.canDrawOverlays(it) })
                     val shellOn by ShellAccess.shizukuGranted.collectAsState()
                     ChoiceSetting(
                         R.string.tooldetail_launcher_float_fallback_title,
@@ -4461,7 +4461,7 @@ internal fun ToolDetailSettings(
         ToolbarTool.SCREENSHOT, ToolbarTool.SYSTEM_BACK, ToolbarTool.SYSTEM_HOME, ToolbarTool.SYSTEM_RECENTS,
         ToolbarTool.SYSTEM_NOTIFICATIONS, ToolbarTool.SYSTEM_QUICK_SETTINGS,
         -> {
-            val on = rememberGrantState { SystemButtonsService.isEnabled(it) }
+            val on = rememberGrantState(check = { SystemButtonsService.isEnabled(it) })
             val ask = rememberDisclosedSpecialAccess(SpecialAccess.SYSTEM_BUTTONS)
             SettingsGroup {
                 item {
@@ -6334,7 +6334,7 @@ private fun AiReplyToolSettings(
 private fun CalendarNewEventRows(repository: SettingsRepository, settings: LiveSettings) {
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
-    val canRead = rememberGrantState { DeviceCalendar.canRead(it) }
+    val canRead = rememberGrantState(check = { DeviceCalendar.canRead(it) })
     var granted by remember { mutableStateOf(false) }
     val request = rememberDisclosedPermissionRequest(PermissionDisclosures.CALENDAR_WRITE) { granted = true }
     val readable = canRead || granted
@@ -6440,7 +6440,7 @@ private fun TrackpadMouseSettings(repository: SettingsRepository, settings: Live
     // store, so this page holds its own copy for the row.
     var shellOn by remember { mutableStateOf(ShellFeatures.isEnabled(context)) }
     val shizukuGranted by ShellAccess.shizukuGranted.collectAsState()
-    val serviceOn = rememberGrantState { TouchMouseService.isEnabled(it) }
+    val serviceOn = rememberGrantState(check = { TouchMouseService.isEnabled(it) })
     val shell = shellOn && shizukuGranted
     val ask = rememberDisclosedSpecialAccess(SpecialAccess.TOUCH_MOUSE)
     val range = TrackpadSpeedRange.first.toFloat()..TrackpadSpeedRange.last.toFloat()

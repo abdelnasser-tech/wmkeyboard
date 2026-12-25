@@ -141,8 +141,8 @@ internal fun LauncherShizukuRow() {
         ShellAccess.refresh()
     }
     val granted by ShellAccess.shizukuGranted.collectAsState()
-    val running = rememberGrantState { ShellAccess.shizukuRunning() }
-    val installed = rememberGrantState { ShellAccess.shizukuInstalled(it) }
+    val running = rememberGrantState(check = { ShellAccess.shizukuRunning() })
+    val installed = rememberGrantState(check = { ShellAccess.shizukuInstalled(it) })
     NavRow(
         R.string.tooldetail_launcher_shizuku_title,
         subtitle = stringResource(
@@ -196,9 +196,9 @@ internal fun LauncherFreeformRow() {
     }
     var version by remember { mutableIntStateOf(0) }
     // Re-read on resume (adb may have run meanwhile) and after each write.
-    val resumed = rememberGrantState { freeformSetting(it) }
+    val resumed = rememberGrantState(check = { freeformSetting(it) })
     val on = remember(version, resumed) { freeformSetting(context) }
-    val canWrite = rememberGrantState { canWriteSecure(it) }
+    val canWrite = rememberGrantState(check = { canWriteSecure(it) })
     val shell by ShellAccess.shizukuGranted.collectAsState()
     val command = "adb shell pm grant ${context.packageName} ${Manifest.permission.WRITE_SECURE_SETTINGS}"
     NavRow(

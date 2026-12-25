@@ -236,7 +236,7 @@ private fun CalendarModeRows(repository: SettingsRepository, settings: LiveSetti
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     val mode = settings.watch { it.ai.toolCalendarMode }
-    val canWrite = rememberGrantState { DeviceCalendar.canWrite(it) }
+    val canWrite = rememberGrantState(check = { DeviceCalendar.canWrite(it) })
     var granted by remember { mutableStateOf(false) }
     val request = rememberDisclosedPermissionRequest(PermissionDisclosures.CALENDAR_WRITE) { granted = true }
     val writable = canWrite || granted
