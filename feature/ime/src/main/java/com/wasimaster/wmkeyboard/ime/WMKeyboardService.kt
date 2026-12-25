@@ -62770,7 +62770,8 @@ open class WMKeyboardService : InputMethodService() {
      * comes on the instant it is asked for.
      *
      * Turning the mode off removes the selection, as Yandex's panel does:
-     * the caret lands at the selection's end. Copy first, then switch off.
+     * the caret stays at the anchor the selection grew from, where it was
+     * before selecting — not the selection's end. Copy first, then switch off.
      */
     private fun onSelectModeTap() {
         val multiTap = _uiState.value.settings.textEditing.selectionModeMultiTap
@@ -66288,16 +66289,23 @@ open class WMKeyboardService : InputMethodService() {
     }
 
     /**
-     * Drops a live selection to a caret at its end, for Selection mode
-     * switching off. The editor's last reported range is the one to drop;
-     * with none reported there is nothing to do, and asking the field for
-     * its text just to collapse would cost an IPC for a no-op.
+     * Drops a live selection to a caret at its anchor — where the cursor
+     * was before selecting, as Yandex's panel leaves it — for Selection
+     * mode switching off. Collapsing to the end instead sent the cursor to
+     * the end of the word the user had just selected. A selection with no
+     * anchor the keyboard kept (Select all, a touch drag) collapses to its
+     * start. The editor's last reported range is the one to drop; with
+     * none reported there is nothing to do, and asking the field for its
+     * text just to collapse would cost an IPC for a no-op.
      */
     private fun collapseSelection() {
-        val start = expectedSelStart
-        val end = expectedSelEnd
-        if (start < 0 || end < 0 || start == end) return
-        currentInputConnection?.setSelection(end, end)
+        val caret = selectionCollapseCaret(expectedSelStart, expectedSelEnd, selectionAnchor)
+            ?: return
+        if (currentInputConnection?.setSelection(caret, caret) == true) {
+            expectedSelStart = caret
+            expectedSelEnd = caret
+            selectionAnchor = -1
+        }
     }
 
     // ---- selection macros ----

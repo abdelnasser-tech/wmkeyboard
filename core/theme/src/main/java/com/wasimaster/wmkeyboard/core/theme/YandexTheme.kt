@@ -42,12 +42,15 @@ private val YandexLight = ThemeSpec(
     // keys 76 + number row 66 + 48dp suggest strip closes most of the
     // 49.4dp gap (editor panel stays 44dp via the preset). Theme
     // overrides beat the stored global key_height; they apply
-    // immediately and leave with the theme.
+    // immediately and leave with the theme. Letters measured ~15%
+    // small against Yandex in the user's overlay screenshots
+    // (2026-12-24: ~61px vs ~70-74px glyph height), so fontScale
+    // 1.5 -> 1.72; heights already matched.
     toolbarHeightDp = 48,
     keyHeightDp = 76,
     numberRowHeightDp = 66,
     keyGapScale = 1.15f,
-    fontScale = 1.5f,
+    fontScale = 1.72f,
     hintFontScale = 1.2f,
     keyOverrides = mapOf(
         "SYMBOLS" to KeyOverride(label = "#1?"),
@@ -90,7 +93,7 @@ val YandexThemes: List<ThemeSpec> = listOf(
         keyHeightDp = 76,
         numberRowHeightDp = 66,
         keyGapScale = 1.15f,
-        fontScale = 1.5f,
+        fontScale = 1.72f,
         hintFontScale = 1.2f,
         keyOverrides = mapOf(
             "SPACE" to KeyOverride(background = 0xFF000000, text = 0xFFFFFFFF, labelScale = 1.6f),

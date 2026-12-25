@@ -77,6 +77,20 @@ class SelectionTapCounter(private val windowMs: Long) {
 }
 
 /**
+ * Where the caret lands when Selection mode switches off and the selection
+ * collapses: the anchor the selection grew from, so the cursor stays where
+ * it was before selecting (Yandex's panel), never the selection's end. A
+ * selection the keyboard did not grow (Select all, a touch drag) has no
+ * anchor to return to and collapses to its start. Null when there is no
+ * live selection to collapse.
+ */
+internal fun selectionCollapseCaret(start: Int, end: Int, anchor: Int): Int? = when {
+    start < 0 || end < 0 || start == end -> null
+    anchor == start || anchor == end -> anchor
+    else -> minOf(start, end)
+}
+
+/**
  * The selection macros as the bar draws them: what is selected, what it turned
  * out to be, and the actions offered for it.
  *

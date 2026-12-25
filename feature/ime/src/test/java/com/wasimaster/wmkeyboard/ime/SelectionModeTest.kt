@@ -89,6 +89,25 @@ class SelectionModeTest {
     }
 
     /**
+     * Switching the mode off collapses to the anchor the selection grew
+     * from — where the cursor was before selecting, as Yandex leaves it —
+     * never the selection's end. No anchor kept (Select all, touch drag)
+     * collapses to the start; no live selection collapses nowhere.
+     */
+    @Test
+    fun `switching off collapses to the anchor, not the end`() {
+        // Grown forwards from 4, grown backwards from 9.
+        assertEquals(4, selectionCollapseCaret(start = 4, end = 9, anchor = 4))
+        assertEquals(9, selectionCollapseCaret(start = 4, end = 9, anchor = 9))
+        // No anchor, or a stale one outside the range: the start.
+        assertEquals(4, selectionCollapseCaret(start = 4, end = 9, anchor = -1))
+        assertEquals(4, selectionCollapseCaret(start = 4, end = 9, anchor = 20))
+        // Nothing selected, or nothing reported: nowhere.
+        assertEquals(null, selectionCollapseCaret(start = 4, end = 4, anchor = 4))
+        assertEquals(null, selectionCollapseCaret(start = -1, end = -1, anchor = -1))
+    }
+
+    /**
      * The tool is filed with the caret tools, which is what gives it their
      * grouping on the Tools screen, their place in the toolbox order, and the
      * two answers below for free.
