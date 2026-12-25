@@ -4979,5 +4979,4 @@
     <string name="launch_emulated_close">סגור</string>
     <string name="launch_emulated_expand">פתח במסך מלא</string>
     <string name="launch_probe_message">בודק כיצד הטלפון הזה פותח אפליקציות...</string>
-    <string name="subtype_app_label">מקלדת WM · %s</string>
 </resources>

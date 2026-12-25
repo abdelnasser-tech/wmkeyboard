@@ -4993,5 +4993,4 @@
     <string name="launch_emulated_close">Lukk</string>
     <string name="launch_emulated_expand">Åpne fullskjerm</string>
     <string name="launch_probe_message">Sjekker hvordan denne telefonen åpner apper...</string>
-    <string name="subtype_app_label">WM-tastatur · %s</string>
 </resources>

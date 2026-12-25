@@ -4975,5 +4975,4 @@
     <string name="launch_emulated_close">닫기</string>
     <string name="launch_emulated_expand">전체 화면으로 열기</string>
     <string name="launch_probe_message">이 휴대폰이 앱을 여는 방법을 확인하는 중…</string>
-    <string name="subtype_app_label">WM Keyboard · %s</string>
 </resources>

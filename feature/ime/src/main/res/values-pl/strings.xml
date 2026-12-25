@@ -4996,5 +4996,4 @@
     <string name="launch_emulated_close">Zamknij</string>
     <string name="launch_emulated_expand">Otwórz pełny ekran</string>
     <string name="launch_probe_message">Sprawdzanie, jak ten telefon otwiera aplikacje…</string>
-    <string name="subtype_app_label">Klawiatura WM · %s</string>
 </resources>

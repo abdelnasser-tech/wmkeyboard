@@ -5799,7 +5799,48 @@ internal fun CachedTextLine(
                 // Read here so a font still loading invalidates this layout
                 // when it lands; the cache never hands back a stale one.
                 result.multiParagraph.intrinsics.hasStaleResolvedFonts
-                swap.note(Snapshot.withoutReadObservation { laidOut.value }, result, fade)
+                // Samsung ellipsizes a long candidate first, then morphs
+                // the displayed string, ellipsis and all. Lay the
+                // displayed form out beside the full one for the morph;
+                // the resting draw keeps the full layout.
+                fun morphLayout(): TextLayoutResult {
+                    if (!morph || !result.isLineEllipsized(0)) return result
+                    val text = result.layoutInput.text.text
+                    val maxWidth = constraints.maxWidth
+                    fun fits(candidate: String): Boolean =
+                        measurer.naturalLine(AnnotatedString(candidate), style, density, layoutDirection)
+                            .size.width <= maxWidth
+                    var displayed = "\u2026"
+                    for (keep in text.length - 1 downTo 1) {
+                        val candidate = when (overflow) {
+                            TextOverflow.MiddleEllipsis ->
+                                text.take((keep + 1) / 2) + "\u2026" + text.takeLast(keep / 2)
+                            TextOverflow.StartEllipsis -> "\u2026" + text.takeLast(keep)
+                            else -> text.take(keep) + "\u2026"
+                        }
+                        if (fits(candidate)) {
+                            displayed = candidate
+                            break
+                        }
+                    }
+                    return measurer.measure(
+                        text = AnnotatedString(displayed),
+                        style = style,
+                        overflow = TextOverflow.Clip,
+                        softWrap = false,
+                        maxLines = 1,
+                        constraints = Constraints(maxWidth = maxWidth),
+                        layoutDirection = layoutDirection,
+                        density = density,
+                    )
+                }
+                swap.note(
+                    Snapshot.withoutReadObservation { laidOut.value },
+                    result,
+                    fade,
+                    Snapshot.withoutReadObservation { swap.currentMorph },
+                    morphLayout(),
+                )
                 laidOut.value = result
                 val width = constraints.constrainWidth(result.size.width)
                 val height = constraints.constrainHeight(result.size.height)
@@ -5816,11 +5857,12 @@ internal fun CachedTextLine(
                     drawText(line, color = color)
                     return@drawBehind
                 }
-                val old = swap.leaving
+                val old = swap.leavingMorph ?: swap.leaving
+                val shownLine = swap.currentMorph ?: line
                 val plan = swap.plan
-                if (morph && fade != null && old != null && plan != null && morphable(old, line)) {
+                if (morph && fade != null && old != null && plan != null && morphable(old, shownLine)) {
                     with(SamsungMorph) {
-                        drawMorph(plan, old, line, color, fade.elapsedMs(swap.run), fade.morphDurationMs)
+                        drawMorph(plan, old, shownLine, color, fade.elapsedMs(swap.run), fade.morphDurationMs)
                     }
                     return@drawBehind
                 }
@@ -5846,6 +5888,10 @@ internal fun CachedTextLine(
 private class LineSwap {
     var leaving: TextLayoutResult? = null
         private set
+    var leavingMorph: TextLayoutResult? = null
+        private set
+    var currentMorph: TextLayoutResult? = null
+        private set
     var run = 0
         private set
 
@@ -5853,27 +5899,43 @@ private class LineSwap {
     var plan: SamsungMorph.Plan? = null
         private set
 
-    fun note(before: TextLayoutResult?, now: TextLayoutResult, fade: StripWordFade?) {
+    fun note(
+        before: TextLayoutResult?,
+        now: TextLayoutResult,
+        fade: StripWordFade?,
+        beforeMorph: TextLayoutResult?,
+        nowMorph: TextLayoutResult,
+    ) {
+        currentMorph = nowMorph
         if (fade == null || before?.layoutInput?.text == now.layoutInput.text) return
         leaving = before
+        leavingMorph = beforeMorph ?: before
         run = fade.run
-        plan = before?.let {
-            SamsungMorph.plan(it.layoutInput.text.text, now.layoutInput.text.text)
+        // Samsung's 20-char renderer gate is on the full suggestion,
+        // before ellipsize: a displayed form under 20 whose full word
+        // is 20 or over still swaps instantly.
+        plan = if (before == null ||
+            before.layoutInput.text.length >= 20 || now.layoutInput.text.length >= 20
+        ) {
+            null
+        } else {
+            SamsungMorph.plan(
+                (beforeMorph ?: before).layoutInput.text.text,
+                nowMorph.layoutInput.text.text,
+            )
         }
     }
 }
 
 /**
  * Whether two layouts may morph character by character: plain text with no
- * spans (a glide expansion label or rank mark is not one word), neither
- * ellipsized, so a character's bounding box is that character, and both
+ * spans (a glide expansion label or rank mark is not one word), both
  * under Samsung's 20-character renderer limit.
  */
 private fun morphable(old: TextLayoutResult, new: TextLayoutResult): Boolean =
     old.layoutInput.text.spanStyles.isEmpty() &&
         new.layoutInput.text.spanStyles.isEmpty() &&
-        old.layoutInput.text.length < 20 && new.layoutInput.text.length < 20 &&
-        !old.isLineEllipsized(0) && !new.isLineEllipsized(0)
+        old.layoutInput.text.length < 20 && new.layoutInput.text.length < 20
 
 /** Names of the two Chinese scripts that, as a candidate, bring up the 繁 button (#962). */
 private val HAN_SCRIPT_NAMES = setOf("简体", "繁体", "簡體", "繁體", "简体字", "繁体字", "簡體字", "繁體字")
@@ -7919,16 +7981,30 @@ internal fun RowScope.LatinSuggestionChips(
                 val fit = if (scrollable) {
                     // Natural width: nothing to fit, the row scrolls instead.
                     SuggestionTextFit(1f, 1f)
-                } else remember(label, family, weight, wordWidth, slotSize, baseStyle, fitting, line?.plainShare) {
+                } else remember(label, family, weight, wordWidth, slotSize, baseStyle, fitting, line?.plainShare, samsungStrip) {
                     val measured = measurer
                         .naturalLine(label, stripWordStyle(lineStyle, slotSize, family, weight), density, direction)
                         .size.width
-                    fitSuggestionText(
-                        measuredWidthPx = measured.toFloat(),
-                        availableWidthPx = with(density) { wordWidth.toPx() },
-                        fitting = fitting,
-                        plainShare = line?.plainShare ?: 1f,
-                    )
+                    if (samsungStrip) {
+                        // Samsung autosizes the candidate uniformly from
+                        // 17dp down to a 12dp floor, never condensing, and
+                        // ellipsizes the middle past the floor. The morph
+                        // runs through all of it, size lerping as it goes.
+                        val availablePx = with(density) { wordWidth.toPx() }
+                        val scale = if (measured > 0) {
+                            (availablePx / measured.toFloat()).coerceIn(12f / 17f, 1f)
+                        } else {
+                            1f
+                        }
+                        SuggestionTextFit(scale, 1f)
+                    } else {
+                        fitSuggestionText(
+                            measuredWidthPx = measured.toFloat(),
+                            availableWidthPx = with(density) { wordWidth.toPx() },
+                            fitting = fitting,
+                            plainShare = line?.plainShare ?: 1f,
+                        )
+                    }
                 }
                 CachedTextLine(
                     text = label,
@@ -7962,15 +8038,19 @@ internal fun RowScope.LatinSuggestionChips(
                     natural = fit.fontScale == 1f && !fit.condensed,
                     // Cutting the middle keeps the word's ending, which is
                     // what tells "international" from "internationally".
-                    overflow = when (overflow) {
+                    // Samsung's candidate ellipsize is always the middle.
+                    overflow = if (samsungStrip) {
+                        TextOverflow.MiddleEllipsis
+                    } else when (overflow) {
                         SuggestionOverflow.MIDDLE -> TextOverflow.MiddleEllipsis
                         SuggestionOverflow.END -> TextOverflow.Ellipsis
                     },
                     fade = wordFade,
                     // Samsung's renderer animates only the first three
                     // slots, scrolling strip included; the rest swap
-                    // instantly. A squeezed fit has no true char boxes.
-                    morph = samsungStrip && index < 3 && fit.fontScale == 1f && !fit.condensed,
+                    // instantly. An autosized or ellipsized word still
+                    // morphs, on its displayed form.
+                    morph = samsungStrip && index < 3,
                 )
             }
         }

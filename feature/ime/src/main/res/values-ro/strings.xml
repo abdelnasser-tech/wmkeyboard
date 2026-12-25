@@ -4989,5 +4989,4 @@
     <string name="launch_emulated_close">Închide</string>
     <string name="launch_emulated_expand">Deschide pe tot ecranul</string>
     <string name="launch_probe_message">Se verifică modul în care acest telefon deschide aplicațiile…</string>
-    <string name="subtype_app_label">Tastatură WM · %s</string>
 </resources>

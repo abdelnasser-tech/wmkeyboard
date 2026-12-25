@@ -134,7 +134,7 @@ internal fun layoutIdFromExtraValue(extraValue: String?): String? {
  * [nameResId] chooses the label the switcher shows: 0 (the default) lets the
  * framework derive it from the locale (the plain language name); a string
  * resource containing `%s` is formatted with that locale name, e.g. a
- * "WM Keyboard · %s" resource yields an app-name-first label. A romanized
+ * "YWM Keyboard · %s" resource yields an app-name-first label. A romanized
  * language puts its own name in that `%s` instead ([subtypeNameOverride]), so
  * with no resource asked for it still needs one, the bare "%s".
  *

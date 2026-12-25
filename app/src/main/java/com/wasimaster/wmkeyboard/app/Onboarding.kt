@@ -13,6 +13,7 @@ import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -61,6 +62,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -531,6 +533,18 @@ private fun OnboardingHero(page: OnboardingPage) {
 /** The hero's accent tile, at whichever of the two sizes the page uses. */
 @Composable
 private fun HeroTile(page: OnboardingPage, size: Dp, glyph: Dp) {
+    if (page == OnboardingPage.WELCOME) {
+        // The front door carries the app icon itself, not a generic glyph.
+        // The launcher foreground already is the black tile with the red
+        // key grid and WM spacebar, so it takes no accent wash, no tint,
+        // and no adaptive-icon background composited behind it.
+        Image(
+            painterResource(R.mipmap.ic_launcher_fg),
+            contentDescription = null,
+            modifier = Modifier.size(size),
+        )
+        return
+    }
     WmIconTile(OnboardingPageAccents.getValue(page), size = size, radius = size / 3) {
         Icon(heroIcon(page), contentDescription = null, modifier = Modifier.size(glyph))
     }

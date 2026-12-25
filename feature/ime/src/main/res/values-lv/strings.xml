@@ -4994,5 +4994,4 @@
     <string name="launch_emulated_close">Aizvērt</string>
     <string name="launch_emulated_expand">Atvērt pilnekrāna režīmā</string>
     <string name="launch_probe_message">Pārbauda, kā šis tālrunis atver lietotnes...</string>
-    <string name="subtype_app_label">WM tastatūra · %s</string>
 </resources>

@@ -4980,5 +4980,4 @@
     <string name="launch_emulated_close">மூடு</string>
     <string name="launch_emulated_expand">முழுத் திரையில் திற</string>
     <string name="launch_probe_message">இந்தத் தொலைபேசி செயலிகளை எப்படித் திறக்கிறது என்று சோதிக்கிறது…</string>
-    <string name="subtype_app_label">WM விசைப்பலகை · %s</string>
 </resources>

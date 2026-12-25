@@ -4986,5 +4986,4 @@
     <string name="launch_emulated_close">关闭</string>
     <string name="launch_emulated_expand">打开全屏</string>
     <string name="launch_probe_message">正在检查此手机如何打开应用…</string>
-    <string name="subtype_app_label">WM 键盘 · %s</string>
 </resources>

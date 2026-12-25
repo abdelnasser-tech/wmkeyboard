@@ -4993,5 +4993,4 @@
     <string name="launch_emulated_close">Kapat</string>
     <string name="launch_emulated_expand">Tam ekranda aç</string>
     <string name="launch_probe_message">Bu telefonun uygulamaları nasıl açtığı kontrol ediliyor…</string>
-    <string name="subtype_app_label">WM Klavye · %s</string>
 </resources>

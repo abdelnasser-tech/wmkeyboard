@@ -4988,5 +4988,4 @@
     <string name="launch_emulated_close">Close</string>
     <string name="launch_emulated_expand">Отваряне на цял екран</string>
     <string name="launch_probe_message">Проверява се как този телефон отваря приложения…</string>
-    <string name="subtype_app_label">Клавиатура WM · %s</string>
 </resources>

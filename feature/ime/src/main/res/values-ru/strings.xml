@@ -5003,5 +5003,4 @@
     <string name="launch_emulated_close">Закрыть</string>
     <string name="launch_emulated_expand">Открыть на весь экран</string>
     <string name="launch_probe_message">Проверка того, как этот телефон открывает приложения…</string>
-    <string name="subtype_app_label">WM Keyboard · %s</string>
 </resources>

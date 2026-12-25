@@ -538,7 +538,7 @@ def main() -> int:
             "cannot be retraced. F-Droid serves the same APK this project's release workflow "
             "builds, byte for byte, and that build's R8 mapping is attached to every release "
             f"from {FDROID_MAPPINGS_FROM} on. On an older version, a crash from a build on the "
-            "[releases page](https://github.com/wasi-master/wmkeyboard/releases/latest) can be "
+            "[releases page](https://github.com/abdelnasser-tech/ywmkeyboard/releases/latest) can be "
             "retraced.",
             args.dry_run,
         )

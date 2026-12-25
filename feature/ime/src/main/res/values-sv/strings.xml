@@ -4986,5 +4986,4 @@
     <string name="launch_emulated_close">Stäng</string>
     <string name="launch_emulated_expand">Öppna helskärm</string>
     <string name="launch_probe_message">Kontrollerar hur den här telefonen öppnar appar…</string>
-    <string name="subtype_app_label">WM Keyboard · %s</string>
 </resources>

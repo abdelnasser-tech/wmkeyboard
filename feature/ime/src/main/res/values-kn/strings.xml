@@ -4957,5 +4957,4 @@
     <string name="launch_emulated_close">ಮುಚ್ಚಿ</string>
     <string name="launch_emulated_expand">ಪೂರ್ಣ ಪರದೆಯನ್ನು ತೆರೆಯಿರಿ</string>
     <string name="launch_probe_message">ಈ ಫೋನ್ ಅಪ್ಲಿಕೇಶನ್‌ಗಳನ್ನು ಹೇಗೆ ತೆರೆಯುತ್ತದೆ ಎಂದು ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ…</string>
-    <string name="subtype_app_label">WM ಕೀಬೋರ್ಡ್ · %s</string>
 </resources>

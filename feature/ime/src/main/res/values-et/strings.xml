@@ -4990,5 +4990,4 @@
     <string name="launch_emulated_close">Sulge</string>
     <string name="launch_emulated_expand">Ava täisekraanil</string>
     <string name="launch_probe_message">Kontrollitakse, kuidas see telefon rakendusi avab…</string>
-    <string name="subtype_app_label">WM-klaviatuur · %s</string>
 </resources>

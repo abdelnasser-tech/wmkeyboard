@@ -32,7 +32,7 @@ object Support {
      */
     val EMAIL: String get() = Site.email()
 
-    const val SOURCE_URL = "https://github.com/wasi-master/WMKeyboard"
+    const val SOURCE_URL = "https://github.com/abdelnasser-tech/ywmkeyboard"
 
     /** Preferred first stop for a bug: public, searchable, and trackable. */
     const val ISSUES_URL = "$SOURCE_URL/issues"

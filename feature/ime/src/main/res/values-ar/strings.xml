@@ -4993,5 +4993,4 @@
     <string name="launch_emulated_close">إغلاق</string>
     <string name="launch_emulated_expand">فتح بملء الشاشة</string>
     <string name="launch_probe_message">جارٍ التحقق من كيفية فتح هذا الهاتف للتطبيقات...</string>
-    <string name="subtype_app_label">لوحة مفاتيح WM · %s</string>
 </resources>

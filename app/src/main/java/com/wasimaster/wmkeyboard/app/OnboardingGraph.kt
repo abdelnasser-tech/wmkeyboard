@@ -96,7 +96,7 @@ internal fun resolvePageIndex(pages: List<OnboardingPage>, current: OnboardingPa
  * ([SettingsRouteColors]) so the wizard reads as part of the same app.
  */
 internal val OnboardingPageAccents: Map<OnboardingPage, Color> = mapOf(
-    OnboardingPage.WELCOME to Color(0xFF42A5F5),
+    OnboardingPage.WELCOME to Color(0xFFFF0000),
     OnboardingPage.PERSONA to Color(0xFF7E57C2),
     OnboardingPage.LANGUAGES to Color(0xFF66BB6A),
     OnboardingPage.LOOK to Color(0xFFEC407A),

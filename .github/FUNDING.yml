@@ -1,4 +1,3 @@
-# Shown as the "Sponsor" button on the repository page.
-# SupportKori has no built-in key here, so it goes under custom (up to four URLs).
-custom:
-  - https://www.supportkori.com/wasimaster
+# No sponsor link for the fork yet. The upstream SupportKori page was
+# removed so the Sponsor button does not send fork users to fund upstream.
+# Add a fork-owned funding URL here when one exists.

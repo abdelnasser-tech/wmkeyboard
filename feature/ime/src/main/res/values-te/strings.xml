@@ -4975,5 +4975,4 @@
     <string name="launch_emulated_close">మూసివేయి</string>
     <string name="launch_emulated_expand">పూర్తి స్క్రీన్‌ని తెరువు</string>
     <string name="launch_probe_message">ఈ ఫోన్ యాప్‌లను ఎలా తెరుస్తుందో తనిఖీ చేస్తోంది…</string>
-    <string name="subtype_app_label">WM కీబోర్డ్ · %s</string>
 </resources>

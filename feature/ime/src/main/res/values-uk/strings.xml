@@ -4998,5 +4998,4 @@
     <string name="launch_emulated_close">Закрити</string>
     <string name="launch_emulated_expand">Відкрити на весь екран</string>
     <string name="launch_probe_message">Перевірка того, як цей телефон відкриває додатки…</string>
-    <string name="subtype_app_label">Клавіатура WM · %s</string>
 </resources>

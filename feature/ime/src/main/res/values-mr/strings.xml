@@ -4979,5 +4979,4 @@
     <string name="launch_emulated_close">बंद करा</string>
     <string name="launch_emulated_expand">पूर्ण स्क्रीन उघडा</string>
     <string name="launch_probe_message">हा फोन ॲप्स कसे उघडतो हे तपासत आहे…</string>
-    <string name="subtype_app_label">WM कीबोर्ड · %s</string>
 </resources>

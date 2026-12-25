@@ -4991,5 +4991,4 @@
     <string name="launch_emulated_close">Chiudi</string>
     <string name="launch_emulated_expand">Apri a schermo intero</string>
     <string name="launch_probe_message">Verifica di come questo telefono apre le app...</string>
-    <string name="subtype_app_label">Tastiera WM · %s</string>
 </resources>

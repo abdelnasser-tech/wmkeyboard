@@ -1,6 +1,6 @@
 # YWM Keyboard: continuation, the whole truth
 
-Last updated: 2026-12-24, shipping 0.6.9.10. Update this file after EVERY
+Last updated: 2026-12-24, shipping 0.6.9.12. Update this file after EVERY
 build, delivery, user correction, and device verdict. If this file and
 reality disagree, reality wins and this file gets fixed in the same commit.
 Never record passwords, tokens, private keys, or keystore contents here or
@@ -335,3 +335,34 @@ need migrations instead. Say so on every delivery where it applies.
 - 2026-12-24: 0.6.9.10 paste long-hold fires on threshold. This file
   rewritten as the single source of truth at the user's order: "Make
   the continuation md god."
+- 2026-12-24: 0.6.9.10 assemble failed twice on Maven Central 429
+  before compilation. Google mirror of Maven Central now first in both
+  settings files, Central fallback. Assemble green, APK delivered.
+- 2026-12-24: 0.6.9.11, toolbar hold threshold 250ms via one-time
+  migration (was system 400ms), grey pill circles behind grid and
+  emoji strip buttons removed. User screenshot confirmed strip buttons
+  gone.
+- 2026-12-24: user: YWM still does not have an exact 100% copy of
+  Samsung suggestion bar animation. 10-builder integration round for
+  0.6.9.12. Samsung exactness audited against Honeyboard 5.9.50.57
+  bytecode and resources, numbers only. Headline: morph was gated off
+  when a word autosized down or ellipsized, so size lerp never ran.
+  Fixed: indelible size and baseline lerp, autosize 17dp to 12dp floor
+  with morph on, ellipsize before morph on displayed form, full-length
+  under-20 gate, every-other-frame gate at long typing interval with
+  exact classifier (average gap 250ms and over, last 3 updates,
+  forgotten after 1000ms), draw order hide, indelible, show, integer
+  hide halving, speed floor 150. Verified: durations 300/150, slide
+  total minus 50 delay 50, interpolators, matching, cascade, fallback,
+  interruption snapshot. Remaining deviations: isolated per-char
+  advance spacing unchanged deliberately, exact ellipsize split, slot
+  count 3 vs 4 config, autosize step granularity and dp vs sp,
+  scrollable strip fit. Device video verdict owed, do not claim 100%.
+- 2026-12-24: 0.6.9.12 also integrates glyph parity (keyHeight 79,
+  number row 70, fontScale 1.8, theme spec read from code so no
+  migration), settings links tag fetch, honest .1 to .8 release notes,
+  YWM subtype label in 48 locales (values-th included, no subtype ID
+  change), onboarding YWM icon red accent, close-clipboard-after-insert
+  default ON (new key, absent reads ON, no re-import), smart dash
+  default ON, upstream links clear-cut groups. Held: prediction eval
+  tolerance user pick, docs site, Telegram, money, email, stores.

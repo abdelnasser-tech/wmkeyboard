@@ -60,26 +60,40 @@ internal class StripFade(initial: Float) {
      * Fades to [target] over [durationMs], or straight there once a key goes
      * down. Written inside the frame callback, so each step is drawn by the
      * frame that made it.
+     *
+     * Samsung's morph invalidates only every other frame while candidate
+     * updates arrive at a long interval (see
+     * [StripWordFade.typingIntervalLong]); [everyOtherFrame] asks for that
+     * cadence. The animator value still advances on skipped frames, the
+     * draw just holds the last shown step, and the final step always lands.
+     * Its first frame is also at elapsed 0, where a property animator
+     * starts, so [firstStepMs] is 0 for the morph and the usual head
+     * start for the short fades.
      */
     suspend fun fadeTo(
         target: Float,
         durationMs: Int,
         easing: Easing = LinearEasing,
         endOnTouch: Boolean = true,
+        everyOtherFrame: () -> Boolean = { false },
+        firstStepMs: Long = FIRST_STEP_MS,
     ) {
         val from = value
         if (from == target) return
         val touches = KeyTouches.count
         var startedAt = -1L
+        var frame = 0
         while (value != target) {
             withFrameMillis { now ->
                 // The first frame already moves: one that repeats the value it
                 // started from is a frame spent on nothing.
-                if (startedAt < 0L) startedAt = now - FIRST_STEP_MS
-                value = stripFadeAt(
-                    from, target, now - startedAt, durationMs,
-                    endOnTouch && KeyTouches.count != touches, easing,
-                )
+                if (startedAt < 0L) startedAt = now - firstStepMs
+                val elapsed = now - startedAt
+                val touched = endOnTouch && KeyTouches.count != touches
+                if (touched || elapsed >= durationMs || frame % 2 == 0 || !everyOtherFrame()) {
+                    value = stripFadeAt(from, target, elapsed, durationMs, touched, easing)
+                }
+                frame++
             }
         }
     }
@@ -138,6 +152,24 @@ internal class StripWordFade {
     private var timelineDurationMs = WORD_FADE_MS
 
     /**
+     * When the last candidate sets arrived, newest last, for Samsung's
+     * frame cadence: it keeps the last three update times, calls the
+     * interval long at 250 ms and over on its own average (the sum of
+     * the gaps divided by the count minus 1), and forgets them after a
+     * second without an update. One or no updates is long.
+     */
+    private val updateTimesMs = ArrayDeque<Long>()
+
+    /** Whether candidate updates are arriving at Samsung's long interval. */
+    fun typingIntervalLong(): Boolean {
+        if (updateTimesMs.size <= 1) return true
+        val times = updateTimesMs.toList()
+        var diffs = 0L
+        for (i in 1 until times.size) diffs += times[i] - times[i - 1]
+        return diffs / (times.size - 1) >= LONG_INTERVAL_MS
+    }
+
+    /**
      * Notes the [words] being composed. A change of them starts a new run in
      * this very composition, so its first frame draws the old words and not
      * the new ones at full strength. The first set, and any set while
@@ -166,6 +198,12 @@ internal class StripWordFade {
     ): Int {
         if (words == shown) return run
         val previous = shown
+        val nowMs = System.nanoTime() / 1_000_000L
+        if (updateTimesMs.lastOrNull()?.let { nowMs - it > UPDATE_MEMORY_MS } == true) {
+            updateTimesMs.clear()
+        }
+        updateTimesMs.addLast(nowMs)
+        while (updateTimesMs.size > 3) updateTimesMs.removeFirst()
         val first = previous == null
         val interruptedEarly = !first && animate && fade.value < 0.5f
         shown = words
@@ -197,8 +235,14 @@ internal class StripWordFade {
     /** Timeline milliseconds into the run [changedIn], for a draw that times its own parts. */
     fun elapsedMs(changedIn: Int): Float = progress(changedIn) * timelineDurationMs
 
-    suspend fun play(which: Int, easing: Easing = LinearEasing, endOnTouch: Boolean = true) {
-        if (which == run) fade.fadeTo(1f, runDurationMs, easing, endOnTouch)
+    suspend fun play(
+        which: Int,
+        easing: Easing = LinearEasing,
+        endOnTouch: Boolean = true,
+        everyOtherFrame: () -> Boolean = { false },
+        firstStepMs: Long = 8L,
+    ) {
+        if (which == run) fade.fadeTo(1f, runDurationMs, easing, endOnTouch, everyOtherFrame, firstStepMs)
     }
 
     companion object {
@@ -210,6 +254,12 @@ internal class StripWordFade {
 
         /** Samsung's candidate fade-in: the full 300 ms run (fade-out is 50 ms shorter). */
         const val SAMSUNG_WORD_FADE_MS = 300
+
+        /** Samsung's long candidate-update interval, for its frame cadence. */
+        private const val LONG_INTERVAL_MS = 250L
+
+        /** How long Samsung remembers candidate-update times. */
+        private const val UPDATE_MEMORY_MS = 1000L
     }
 }
 
@@ -264,8 +314,17 @@ internal fun rememberStripWordFade(words: List<String>, enabled: Boolean, rowAlp
     val run = fade.show(words, animate, baseDurationMs, morphClock = samsung, animatorScale = animatorScale)
     // Samsung's candidate animation is not ended by the next key; it runs
     // until the next set replaces it, halved if that lands in its first
-    // half. The short fades still end on a touch.
-    LaunchedEffect(fade, run) { fade.play(run, endOnTouch = !samsung) }
+    // half. The short fades still end on a touch. Its draw also holds
+    // every other frame while updates arrive slowly, and its first frame
+    // sits at elapsed 0 like a property animator's.
+    LaunchedEffect(fade, run) {
+        fade.play(
+            run,
+            endOnTouch = !samsung,
+            everyOtherFrame = { samsung && fade.typingIntervalLong() },
+            firstStepMs = if (samsung) 0L else 8L,
+        )
+    }
     return fade
 }
 

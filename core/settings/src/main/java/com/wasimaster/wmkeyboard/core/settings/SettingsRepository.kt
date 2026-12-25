@@ -3802,6 +3802,13 @@ data class AutoTextSettings(
      * repaired "dont", a word typed with the ' key. A lone ' stays straight.
      */
     val curlyApostrophe: Boolean = false,
+    /**
+     * Two hyphens typed straight after a word become the long dash
+     * U+2014, the way Yandex Keyboard's smart dash does. On by default
+     * for that parity. One backspace right after puts the two hyphens
+     * back, and structured fields are never touched.
+     */
+    val smartDash: Boolean = true,
     /** Capitalize the first letter of a sentence. */
     val capitalize: Boolean = true,
     /**
@@ -5088,7 +5095,7 @@ data class KeyboardSettings(
      */
     val osLanguageSwitcher: Boolean = false,
     /**
-     * Lead the switcher's subtype label with the app name ("WM Keyboard ·
+     * Lead the switcher's subtype label with the app name ("YWM Keyboard ·
      * English") rather than the bare language. The system decides how it styles
      * the label versus the app name — this only changes what the label itself
      * reads, so it cannot truly swap which is bold. No effect while
@@ -10492,6 +10499,13 @@ data class ClipboardSettings(
      */
     val bumpOnPaste: Boolean = false,
     /**
+     * Close the clipboard panel and return to the keys after a clip is
+     * inserted from it, the way Yandex Keyboard's close-after-insert does.
+     * On by default. Off keeps the panel up for pasting several clips in
+     * a row. The editor's Paste button and key are not affected either way.
+     */
+    val closeAfterInsert: Boolean = true,
+    /**
      * The first Backspace after a paste takes the whole pasted text back,
      * not its last character (FUTO's "Delete pasted/inserted text on
      * backspace"). Covers the Paste key and tool, a clip tapped in the panel
@@ -15527,6 +15541,7 @@ class SettingsRepository(private val context: Context) {
         private val CLIPBOARD_CARD_BUTTONS = booleanPreferencesKey("clipboard_card_buttons")
         private val CLIPBOARD_TYPE_OUT_PASTES = booleanPreferencesKey("clipboard_type_out_pastes")
         private val CLIPBOARD_BUMP_ON_PASTE = booleanPreferencesKey("clipboard_bump_on_paste")
+        private val CLIPBOARD_CLOSE_AFTER_INSERT = booleanPreferencesKey("clipboard_close_after_insert")
         private val CLIPBOARD_BACKSPACE_UNDOES_PASTE = booleanPreferencesKey("clipboard_backspace_undoes_paste")
         private val CLIPBOARD_TYPE_TAGS = booleanPreferencesKey("clipboard_type_tags")
         private val CLIPBOARD_KEEP_RICH_TEXT = booleanPreferencesKey("clipboard_keep_rich_text")
@@ -17571,6 +17586,7 @@ class SettingsRepository(private val context: Context) {
         AutoTextSettings(
             apostrophe = p[AUTO_APOSTROPHE] ?: defaults.autoText.apostrophe,
             curlyApostrophe = p[CURLY_APOSTROPHE] ?: defaults.autoText.curlyApostrophe,
+            smartDash = SmartDashPrefs.smartDash(p) ?: defaults.autoText.smartDash,
             capitalize = p[AUTO_CAPITALIZE] ?: defaults.autoText.capitalize,
             capitalizeWords = p[AUTO_CAPITALIZE_WORDS] ?: defaults.autoText.capitalizeWords,
             capitalizeWordParts = p[AUTO_CAPITALIZE_WORD_PARTS] ?: defaults.autoText.capitalizeWordParts,
@@ -18095,6 +18111,7 @@ class SettingsRepository(private val context: Context) {
             cardButtons = p[CLIPBOARD_CARD_BUTTONS] ?: defaults.clipboard.cardButtons,
             typeOutPastes = p[CLIPBOARD_TYPE_OUT_PASTES] ?: defaults.clipboard.typeOutPastes,
             bumpOnPaste = p[CLIPBOARD_BUMP_ON_PASTE] ?: defaults.clipboard.bumpOnPaste,
+            closeAfterInsert = p[CLIPBOARD_CLOSE_AFTER_INSERT] ?: defaults.clipboard.closeAfterInsert,
             backspaceUndoesPaste = p[CLIPBOARD_BACKSPACE_UNDOES_PASTE]
                 ?: defaults.clipboard.backspaceUndoesPaste,
             spaceBeforePaste = PasteSpacePrefs.spaceBeforePaste(p) ?: defaults.clipboard.spaceBeforePaste,
@@ -26865,6 +26882,9 @@ class SettingsRepository(private val context: Context) {
     suspend fun setCurlyApostrophe(value: Boolean) =
         editPrefs { it[CURLY_APOSTROPHE] = value }
 
+    suspend fun setSmartDash(value: Boolean) =
+        editPrefs { SmartDashPrefs.setSmartDash(it, value) }
+
     suspend fun setHapticFeedback(value: Boolean) =
         editPrefs { it[HAPTIC] = value }
 
@@ -30152,6 +30172,9 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setClipboardBumpOnPaste(value: Boolean) =
         editPrefs { it[CLIPBOARD_BUMP_ON_PASTE] = value }
+
+    suspend fun setClipboardCloseAfterInsert(value: Boolean) =
+        editPrefs { it[CLIPBOARD_CLOSE_AFTER_INSERT] = value }
 
     /** [ClipboardSettings.spaceBeforePaste] (#1682). */
     suspend fun setSpaceBeforePaste(value: Boolean) =

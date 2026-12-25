@@ -133,8 +133,6 @@ private val PRIVACY_POLICY_URL: String get() = if (!com.wasimaster.wmkeyboard.co
 } else {
     "$DOCS_URL/privacy/policy/"
 }
-private const val PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=${BuildConfig.APPLICATION_ID}"
-private const val FDROID_URL = "https://f-droid.org/packages/${BuildConfig.APPLICATION_ID}/"
 
 /**
  * Opens the system share sheet with the share blurb and [url].
@@ -2463,23 +2461,10 @@ internal fun AboutSettings(
     }
 
     SettingsGroup(stringResource(CommonR.string.common_share)) {
-        item(visible = !BuildConfig.ENABLE_FDROID, waitsOnSetting = false) {
-            NavRow(
-                R.string.about_share_play_link,
-                PLAY_STORE_URL.removePrefix("https://"),
-            ) {
-                shareLink(context, PLAY_STORE_URL)
-            }
-        }
-        item(visible = !BuildConfig.ENABLE_PLAY_STORE, waitsOnSetting = false) {
-            NavRow(
-                R.string.about_share_fdroid_link,
-                FDROID_URL.removePrefix("https://"),
-            ) {
-                shareLink(context, FDROID_URL)
-            }
-        }
-        item(visible = !BuildConfig.ENABLE_PLAY_STORE, level = SettingLevel.ADVANCED, waitsOnSetting = false) {
+        // YWM Keyboard has no Play or F-Droid listing, so the only share
+        // link offered is the fork repository. Sharing a store URL built
+        // from the fork package name would send people to a dead listing.
+        item(waitsOnSetting = false) {
             NavRow(
                 R.string.about_share_github_link,
                 SOURCE_URL.removePrefix("https://"),

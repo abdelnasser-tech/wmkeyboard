@@ -4988,5 +4988,4 @@
     <string name="launch_emulated_close">Κλείσιμο</string>
     <string name="launch_emulated_expand">Άνοιγμα σε πλήρη οθόνη</string>
     <string name="launch_probe_message">Γίνεται έλεγχος του τρόπου με τον οποίο αυτό το τηλέφωνο ανοίγει εφαρμογές…</string>
-    <string name="subtype_app_label">Πληκτρολόγιο WM · %s</string>
 </resources>

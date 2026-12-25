@@ -19233,6 +19233,10 @@ open class WMKeyboardService : InputMethodService() {
             consumeShift()
             return
         }
+        if (fancyStyle == null && typeSmartDash(ic, text)) {
+            consumeShift()
+            return
+        }
         if (!fancyByKey && typeMyanmarVisualOrder(ic, text)) {
             consumeShift()
             return
@@ -20733,6 +20737,51 @@ open class WMKeyboardService : InputMethodService() {
         }
         sequenceUndo = edit.restore?.let { SequenceUndo(inserted = edit.text, restore = it, caret = -1) }
         sequenceRewind = SequenceUndo(inserted = edit.text, restore = edit.deleted, caret = -1)
+        return true
+    }
+
+    /**
+     * The smart dash ([smartDashEdit]): a second hyphen straight after a
+     * word becomes the long dash U+2014. True when the key was typed here.
+     *
+     * A layout's own typing rules run first, so a rule that claims the
+     * hyphen wins. Structured fields are out through
+     * [KeyboardUiState.allowsTypingIntelligence], as they are for the hug
+     * rule: a password, an address or a number pad keeps its hyphens, and
+     * so does a code box. Not on a converted Keyman layout, not over a
+     * selection, and not while a transliterating board is spelling a
+     * word, for the reasons [typeSequenceRule] gives.
+     *
+     * The word being typed commits first, without autocorrect, the way a
+     * sequence edit that reaches past the buffer does: the dash ends the
+     * word, and a composing region holding it would keep the strip
+     * completing a compound that is no longer being typed. One backspace
+     * right after puts the two hyphens back, through the same
+     * [sequenceUndo] an `undo` typing rule leaves.
+     */
+    private fun typeSmartDash(ic: InputConnection, text: String): Boolean {
+        if (text != "-") return false
+        val state = _uiState.value
+        if (!state.settings.autoText.smartDash || !state.allowsTypingIntelligence || state.codeField) {
+            return false
+        }
+        if (state.composer.isConversion || keymanSession != null) return false
+        if (!SequenceRuleSeam.bufferReadable(composing.length, state.composer.isTransliterating, readingCaret)) return false
+        if (hasSelection(ic)) return false
+        val before = ic.getTextBeforeCursor(SMART_DASH_LOOKBACK, 0) ?: return false
+        val edit = smartDashEdit(before, text) ?: return false
+        if (composing.isNotEmpty()) commitComposing(ic, autocorrect = false)
+        ic.beginBatchEdit()
+        revision?.expectDelete(edit.delete, 0)
+        ic.deleteSurroundingText(edit.delete, 0)
+        commitTypedCharacter(ic, edit.text)
+        ic.endBatchEdit()
+        invalidateExpectedSelection()
+        _uiState.update {
+            it.copy(composingPreview = "", suggestions = emptyList(), emojiSuggestions = emptyList(), octopus = emptyMap())
+        }
+        sequenceUndo = SequenceUndo(inserted = edit.text, restore = edit.restore, caret = -1)
+        sequenceRewind = SequenceUndo(inserted = edit.text, restore = "-", caret = -1)
         return true
     }
 
@@ -71986,32 +72035,29 @@ open class WMKeyboardService : InputMethodService() {
     }
 
     /**
-     * Fold the current panel away and return to the keys after a single insert,
-     * when "Return to keyboard after inserting" ([EmojiSettings.closeAfterInsert])
-     * is on. Shared by the emoji panel (see [onEmojiTapped]) and the clipboard
-     * panel, so one paste drops back to typing instead of leaving the panel up.
+     * Fold the clipboard panel away and return to the keys after a clip is
+     * inserted from it, when [ClipboardSettings.closeAfterInsert] is on (the
+     * default, as in Yandex Keyboard). Only the clipboard panel: a clip tapped
+     * on the strip, in the floating box, or with another panel up closes
+     * nothing, and the editor's Paste button and key never call this. The
+     * emoji panel keeps its own [EmojiSettings.closeAfterInsert] in
+     * [onEmojiTapped].
      * A no-op when nothing is open — a strip chip tapped with no panel showing
      * has nothing to close.
      */
-    private fun closePanelAfterInsertIfEnabled() {
-        if (!_uiState.value.settings.emoji.closeAfterInsert) return
+    private fun closeClipboardPanelAfterInsertIfEnabled() {
+        val state = _uiState.value
+        if (!clipboardPanelClosesAfterInsert(state.settings.clipboard.closeAfterInsert, state.panel)) return
         _uiState.update {
-            if (it.panel == PanelMode.NONE) {
-                it
-            } else {
-                it.copy(
-                    panel = PanelMode.NONE,
-                    emojiSearchActive = false,
-                    emojiQuery = "",
-                    emojiResults = emptyList(),
-                    // The clipboard's search goes with its panel (#1178): left
-                    // on, it kept the keys, Enter included, with nothing on
-                    // screen to show it.
-                    clipboardSearchActive = if (it.panel == PanelMode.CLIPBOARD) false else it.clipboardSearchActive,
-                    clipboardQuery = if (it.panel == PanelMode.CLIPBOARD) "" else it.clipboardQuery,
-                    panelFocus = null,
-                )
-            }
+            it.copy(
+                panel = PanelMode.NONE,
+                // The clipboard's search goes with its panel (#1178): left
+                // on, it kept the keys, Enter included, with nothing on
+                // screen to show it.
+                clipboardSearchActive = false,
+                clipboardQuery = "",
+                panelFocus = null,
+            )
         }
         // The emoji row the panel covered is back on screen.
         publishEmojiHistory()
@@ -72066,7 +72112,7 @@ open class WMKeyboardService : InputMethodService() {
         if (item.isNote) {
             if (!insertNote(item.noteId)) return
             clipSearchEnter.inserted(_uiState.value)
-            closePanelAfterInsertIfEnabled()
+            closeClipboardPanelAfterInsertIfEnabled()
             return
         }
         vibrate()
@@ -72130,7 +72176,7 @@ open class WMKeyboardService : InputMethodService() {
             KeyboardClipboard.holdForPaste(item.text)
         }
         bumpPastedClip(item)
-        closePanelAfterInsertIfEnabled()
+        closeClipboardPanelAfterInsertIfEnabled()
     }
 
     /**
@@ -72234,7 +72280,7 @@ open class WMKeyboardService : InputMethodService() {
         clearClipboardSuggestion()
         clipboardStore.items().firstOrNull { it.id == entity.sourceId }
             ?.let(::purgeAfterPasswordPaste)
-        closePanelAfterInsertIfEnabled()
+        closeClipboardPanelAfterInsertIfEnabled()
     }
 
     /**
@@ -74543,7 +74589,7 @@ open class WMKeyboardService : InputMethodService() {
                 override fun available() = isClipboardAccessible()
                 override fun paste(text: String) {
                     if (!isClipboardAccessible()) return
-                    if (commitPastedToField(text)) closePanelAfterInsertIfEnabled()
+                    if (commitPastedToField(text)) closeClipboardPanelAfterInsertIfEnabled()
                 }
                 override fun copy(text: String) {
                     if (!isClipboardAccessible()) return
@@ -80150,6 +80196,14 @@ private const val READ_BACK_MAX_CHARS = 4_000
  * binding already chose never pins it.
  */
 internal fun modeKeyPick(id: String, activeModeId: String?): String? = if (activeModeId == id) null else id
+
+/**
+ * Whether inserting a clip folds the clipboard panel back to the keys: the
+ * [ClipboardSettings.closeAfterInsert] switch is on and the clipboard panel
+ * is the one showing. Any other panel, or none, is left alone.
+ */
+internal fun clipboardPanelClosesAfterInsert(closeAfterInsert: Boolean, panel: PanelMode): Boolean =
+    closeAfterInsert && panel == PanelMode.CLIPBOARD
 
 /**
  * A transcription server's prompt limit that cutting the words could not

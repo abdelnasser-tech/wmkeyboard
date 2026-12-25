@@ -4989,5 +4989,4 @@
     <string name="launch_emulated_close">Uždaryti</string>
     <string name="launch_emulated_expand">Atidaryti per visą ekraną</string>
     <string name="launch_probe_message">Tikrinama, kaip šis telefonas atidaro programas…</string>
-    <string name="subtype_app_label">WM klaviatūra · %s</string>
 </resources>

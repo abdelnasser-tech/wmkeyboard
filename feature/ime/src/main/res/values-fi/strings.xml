@@ -4994,5 +4994,4 @@
     <string name="launch_emulated_close">Sulje</string>
     <string name="launch_emulated_expand">Avaa koko näytölle</string>
     <string name="launch_probe_message">Tarkistetaan, miten tämä puhelin avaa sovelluksia…</string>
-    <string name="subtype_app_label">WM-näppäimistö · %s</string>
 </resources>

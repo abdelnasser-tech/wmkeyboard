@@ -66,6 +66,15 @@ jobs:
           fetch-depth: 0
           fetch-tags: true
 
+      # This fork has no tags of its own, and checkout only fetches tags
+      # from origin, so the dating step below would find no v* tags and
+      # fail. Fetch upstream's release tags instead: their commits are
+      # already in this history. A fork tag sharing an upstream tag's
+      # name but pointing elsewhere fails this fetch loudly rather than
+      # silently redating rows.
+      - name: Fetch upstream release tags
+        run: git fetch --no-tags https://github.com/wasi-master/wmkeyboard.git 'refs/tags/v*:refs/tags/v*'
+
       - name: Set up JDK 21
         uses: actions/setup-java@v6
         with:

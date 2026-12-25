@@ -4986,5 +4986,4 @@
     <string name="launch_emulated_close">बंद करें</string>
     <string name="launch_emulated_expand">पूर्ण स्क्रीन खोलें</string>
     <string name="launch_probe_message">जाँच की जा रही है कि यह फ़ोन ऐप्स कैसे खोलता है…</string>
-    <string name="subtype_app_label">WM कीबोर्ड · %s</string>
 </resources>
