@@ -2527,3 +2527,6 @@ s expander expander_values_add_title
 s expander expander_values_clear_title
 s tool/NUMPAD tooldetail_numpad_shuffle_title
 s tool/TRANSLATE tooldetail_translate_two_rows_title
+r tool/SAMSUNG_PASS
+s typing/writing typing_smart_dash_title
+s clipboard clipboard_close_after_insert_title
