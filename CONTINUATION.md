@@ -385,3 +385,4 @@ need migrations instead. Say so on every delivery where it applies.
   sum of gaps divided by count minus 1 (verified bytecode, do not
   "fix" it to average gap). Yandex 134.3 archive supplied as parity
   reference, behavior and numbers only.
+- 2026-12-24: 0.6.9.13 select-off cursor stays at anchor, merged with main through 0.6.9.12 (fontScale 1.8 kept).
