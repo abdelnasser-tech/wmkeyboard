@@ -14231,13 +14231,9 @@ private fun StripTools(
         addAll(customIds.map { StripCustomEntry(it) })
         if (state.settings.emojiToolbar && behavior.stripToolbox && behavior.stripToolboxAtEnd == side && !toolboxOnRow) add(null)
     }
-    // Yandex draws its strip buttons inside one pill (and the emoji in a
-    // matching circle at the far end); other themes keep bare buttons.
-    val yandexPill = drawn.isNotEmpty() && listOf(
-        state.settings.keyboardThemeId,
-        state.settings.autoTheme.lightThemeId,
-        state.settings.autoTheme.darkThemeId,
-    ).any { it == "builtin_yandex" || it == "builtin_yandex_light" }
+    // No pill behind the strip buttons (YWM Keyboard, 2026-12-24): the
+    // grey circle around the grid and emoji buttons is gone, bare icons
+    // on the strip background like Yandex.
     @Composable
     fun Entries() {
     for (entry in if (stripToolsHeldLtr(state)) drawn.asReversed() else drawn) {
@@ -14260,17 +14256,7 @@ private fun StripTools(
         }
     }
     }
-    if (yandexPill) {
-        Row(
-            modifier = Modifier
-                .clip(RoundedCornerShape(50))
-                .background(LocalKbTheme.current.chip)
-                .padding(horizontal = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) { Entries() }
-    } else {
-        Entries()
-    }
+    Entries()
 }
 
 /** A custom button among [StripTools]' entries, apart from a tool by its type. */

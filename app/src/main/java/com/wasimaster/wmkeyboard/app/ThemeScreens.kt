@@ -10102,6 +10102,7 @@ internal suspend fun SettingsRepository.useTheme(settings: KeyboardSettings, id:
         setDeleteHoldDeletesWords(false)
         setLongPressFollowsSystem(false)
         setLongPressDelayMs(250)
+        setToolbarHoldDelayMs(250)
         setVoiceEnabled(true)
         setGestureTyping(true)
         setBackspaceSwipeDelete(true)

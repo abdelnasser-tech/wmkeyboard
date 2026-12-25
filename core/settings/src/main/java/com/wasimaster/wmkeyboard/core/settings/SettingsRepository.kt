@@ -15750,6 +15750,7 @@ class SettingsRepository(private val context: Context) {
         private val TOOLBAR_STRIP_SHORTCUTS = stringPreferencesKey("toolbar_strip_shortcuts")
         /** Set once [migrateYwmStripButtons] has taken the removed trio off the strip. */
         private val YWM_STRIP_BUTTONS_REMOVED = booleanPreferencesKey("ywm_strip_buttons_removed")
+        private val YWM_HOLD_DELAY_250 = booleanPreferencesKey("ywm_hold_delay_250")
         private val TOOLBAR_STRIP_OWN_SIZE = booleanPreferencesKey("toolbar_strip_own_size")
         private val TOOLBAR_STRIP_TOOL_WIDTH = intPreferencesKey("toolbar_strip_tool_width")
         private val TOOLBAR_STRIP_ICON_SIZE = intPreferencesKey("toolbar_strip_icon_size")
@@ -20253,6 +20254,23 @@ class SettingsRepository(private val context: Context) {
                 }
             }
             prefs[YWM_STRIP_BUTTONS_REMOVED] = true
+        }
+
+    /**
+     * Sets the toolbar hold delay to 250ms on installs that never set it
+     * (YWM Keyboard, 2026-12-24). The Yandex preset set the key long-press
+     * to 250ms but not the toolbar hold, so Paste holding to Clipboard
+     * waited the system 400ms. One-time, behind a flag, and only while
+     * unset, so a delay the user picked is never overwritten. Run on
+     * every start, beside [migrateYwmStripButtons].
+     */
+    suspend fun migrateYwmHoldDelay() =
+        editPrefs { prefs ->
+            if (prefs[YWM_HOLD_DELAY_250] == true) return@editPrefs
+            if ((prefs[TOOLBAR_HOLD_DELAY] ?: 0) == 0) {
+                prefs[TOOLBAR_HOLD_DELAY] = 250
+            }
+            prefs[YWM_HOLD_DELAY_250] = true
         }
 
     /**
