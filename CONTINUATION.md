@@ -1,6 +1,6 @@
 # YWM Keyboard: continuation, the whole truth
 
-Last updated: 2026-12-25, shipping 0.6.9.18. Update this file after EVERY
+Last updated: 2026-12-25, shipping 0.6.9.19. Update this file after EVERY
 build, delivery, user correction, and device verdict. If this file and
 reality disagree, reality wins and this file gets fixed in the same commit.
 Never record passwords, tokens, private keys, or keystore contents here or
@@ -463,3 +463,32 @@ step-zero patch, revoke-grants coarse-location row patch, clipboard
 shortcut underscore/digit preview patch, each conflicted with another
 builder patch and needs a clean rebase. Glyph parity already applied
 78/74/1.8 since 0.6.9.14, device slide re-measure owed.
+
+## 0.6.9.19, 2026-12-25
+
+First letter capitalization round, user order 2026-12-25 from the
+empty try field screenshot. Root cause: capitalizeAnyField was never
+turned on for the Yandex setup, preset set capitalize only, stored
+off won, and the try field asks for no capitals. Fix: one-time
+migration ywm_first_letter_capital writes capitalize and
+capitalizeAnyField true on Yandex installs, preset sets both, try
+field asks Sentences, settings landing re-judges open field shift.
+Sentence decision layer arms after . ? ! newline and opening quote
+or bracket, withholds for abbreviations, decimals, ellipses,
+initials and mid-sentence quoted marks. Field exclusions: email,
+URI, password, NO_SUGGESTIONS code, username, search and FORCE_ASCII
+stay lower, Arabic caseless. Manual unshift override respected, no
+mid-word re-arm, backspace to sentence start re-arms. After send,
+next message capital arms in the send press and on app-emptied box,
+send verbatim rule preserved. Also landed: Samsung smoothness
+first-frame step-zero, revoke-grants coarse-location row, clipboard
+shortcut underscore/digit preview and space expansion, English and
+Arabizi stored cross-link cleanup v3. VersionCode base 71, manifest 712 with the
+arm64 digit. Assemble run, APK size, SHA-256 and signer verification are recorded in the delivery message and folded back here in the next docs update.
+Device verdicts owed: first letter capital in try field and chat
+box, sentence boundaries, email field lower, Arabic unchanged,
+unshift override, capital after send, Samsung slow and fast morph
+video at 120Hz, coarse-location revoke row, shortcut trigger with
+underscore or digit preview pill, plus every still-open verdict
+from 0.6.9.18 and earlier.
+Not proven a 100 percent Samsung copy until the device video lands.

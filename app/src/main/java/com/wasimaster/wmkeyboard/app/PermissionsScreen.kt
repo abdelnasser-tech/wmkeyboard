@@ -393,10 +393,18 @@ private fun RuntimePermissionRow(
 ) {
     val context = LocalContext.current
     // Re-read on every return to the foreground: both directions of a change
-    // happen on system screens this row sends the user to.
-    val granted = rememberGrantState(check = {
-        ContextCompat.checkSelfPermission(it, disclosure.permission) ==
-            PackageManager.PERMISSION_GRANTED
+    // happen on system screens this row sends the user to. Granted means the
+    // row holds something its revoke gives back, so an approximate-only
+    // location grant counts; see permissionRowGranted.
+    val granted = rememberGrantState(check = { ctx ->
+        permissionRowGranted(
+            disclosure.permission,
+            disclosure.alsoRequests,
+            disclosure.requested.filter {
+                ContextCompat.checkSelfPermission(ctx, it) ==
+                    PackageManager.PERMISSION_GRANTED
+            }.toSet(),
+        )
     })
     val request = rememberDisclosedPermissionRequest(disclosure) {
         // Nothing to flip: the features watch the permission itself, and the

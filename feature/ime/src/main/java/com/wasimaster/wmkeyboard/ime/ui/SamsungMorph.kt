@@ -289,15 +289,23 @@ internal object SamsungMorph {
             abs(prev.length - next.length) <= 15
 
     internal fun plan(prev: String, next: String): Plan {
-        if (!eligible(prev, next)) {
+        // Each side matched once: the fallback verdict used to match
+        // both sides again after [eligible] already had, four regex
+        // matchers per fallback plan, and plans are built in the
+        // composition that starts the morph.
+        val prevPlain = prev.isNotEmpty() && PlainText.matches(prev)
+        val nextPlain = next.isNotEmpty() && PlainText.matches(next)
+        if (!(prevPlain && nextPlain && prev != next &&
+                abs(prev.length - next.length) <= 15)
+        ) {
             // Each fallback side is whole-word when it is itself complex or
             // empty, or the lengths differ by more than 15; otherwise it
             // cascades per character.
-            fun whole(side: String) = side.isEmpty() || !PlainText.matches(side) ||
-                abs(prev.length - next.length) > 15
+            val farApart = abs(prev.length - next.length) > 15
             return Plan(
                 prev, next, emptyList(), emptyList(), singleSegment = false, fallback = true,
-                prevWhole = whole(prev), nextWhole = whole(next),
+                prevWhole = !prevPlain || farApart,
+                nextWhole = !nextPlain || farApart,
             )
         }
         val fwd = greedyMatch(prev, next, forward = true)
@@ -374,7 +382,11 @@ internal object SamsungMorph {
                 }
             }
         }
-        return out.sortedBy { it.prev }
+        // The forward pass already collects in prev order; the
+        // reverse pass collects backwards, so reversing in place is
+        // the sort, without the copied list and comparator.
+        if (!forward) out.reverse()
+        return out
     }
 
     // ---- timing, all derived from the one elapsed clock -------------------
@@ -464,36 +476,14 @@ internal object SamsungMorph {
      * interrupted-under-half rule both run against this longer
      * timeline, as Samsung's play time runs against its set total.
      */
-    internal fun timelineExtensionMs(prev: String, next: String, totalMs: Int): Int {
-        if (prev == next || prev.length >= 20 || next.length >= 20) return 0
-        val plan = plan(prev, next)
-        if (plan.fallback) return fallbackExtensionMs(prev, next)
-        if (plan.singleSegment) return 0
-        val total = totalMs.toFloat()
-        var latestEnd = total
-        for (s in plan.sections) {
-            val timing = cascadeTiming(plan, s, total)
-            if (s.prevLen > 0) {
-                latestEnd = maxOf(
-                    latestEnd,
-                    (s.prevLen - 1) * timing.hideInterval + timing.hideCharMs,
-                )
-            }
-            if (s.nextLen > 0) {
-                latestEnd = maxOf(
-                    latestEnd,
-                    timing.extraDelay + (s.nextLen - 1) * timing.interval + timing.charMs,
-                )
-            }
-        }
-        return (latestEnd - total).toInt().coerceAtLeast(0)
-    }
+    internal fun timelineExtensionMs(prev: String, next: String, totalMs: Int): Int =
+        (timelineAndWallMs(prev, next, totalMs, 1f) shr 32).toInt()
 
     /**
      * How far past [totalMs] a fallback cascade for [prev] -> [next] runs.
      * Each per-character side starts its chars [FALLBACK_STAGGER_MS] apart
      * and every char runs the full total, so the set ends at
-     * total + 25 * (n - 1) for the longer per-character side — Samsung
+     * total + 25 * (n - 1) for the longer per-character side, Samsung
      * does not cap it at the total. Whole-word sides and the ordinary
      * morph end inside the total and extend nothing. Sides at or past
      * the renderer's 20-char limit never draw a morph, so they extend
@@ -501,11 +491,19 @@ internal object SamsungMorph {
      */
     internal fun fallbackExtensionMs(prev: String, next: String): Int {
         if (prev == next || prev.length >= 20 || next.length >= 20) return 0
-        val plan = plan(prev, next)
-        if (!plan.fallback) return 0
+        return fallbackExtensionMs(plan(prev, next))
+    }
+
+    /** [fallbackExtensionMs] from a plan already built, so no frame replans to read it. */
+    internal fun fallbackExtensionMs(plan: Plan): Int {
+        if (!plan.fallback || plan.prev == plan.next ||
+            plan.prev.length >= 20 || plan.next.length >= 20
+        ) {
+            return 0
+        }
         val n = maxOf(
-            if (plan.prevWhole) 0 else prev.length,
-            if (plan.nextWhole) 0 else next.length,
+            if (plan.prevWhole) 0 else plan.prev.length,
+            if (plan.nextWhole) 0 else plan.next.length,
         )
         return if (n > 1) FALLBACK_STAGGER_MS * (n - 1) else 0
     }
@@ -529,16 +527,38 @@ internal object SamsungMorph {
         next: String,
         totalMs: Int,
         animatorScale: Float,
-    ): Int {
-        if (animatorScale <= 0f) return 0
+    ): Int = timelineAndWallMs(prev, next, totalMs, animatorScale).toInt()
+
+    /**
+     * [timelineExtensionMs] and [wallTimelineMs] from one plan,
+     * packed as extension in the high half and wall length in the
+     * low half. The strip needs both for every changed slot on
+     * every candidate update, in composition; working them out
+     * separately planned the morph twice per slot (regex matching,
+     * greedy matching, section lists) before the draw planned it a
+     * third time, all on the frame the morph starts. The extension
+     * is the unscaled timeline's and is returned even at animator
+     * scale 0, where the wall length is 0: the interrupted-under-
+     * half rule still judges against the full timeline.
+     */
+    internal fun timelineAndWallMs(
+        prev: String,
+        next: String,
+        totalMs: Int,
+        animatorScale: Float,
+    ): Long {
         val total = totalMs.toFloat()
         fun end(delayMs: Float, durMs: Float): Int =
             (scaledMs(delayMs, animatorScale) + scaledMs(durMs, animatorScale)).toInt()
+        fun pack(extensionMs: Int, wallMs: Int): Long =
+            (extensionMs.toLong() shl 32) or (wallMs.toLong() and 0xFFFF_FFFFL)
         if (prev == next || prev.length >= 20 || next.length >= 20) {
-            return end(0f, total)
+            return pack(0, if (animatorScale <= 0f) 0 else end(0f, total))
         }
         val plan = plan(prev, next)
         if (plan.fallback) {
+            val extension = fallbackExtensionMs(plan)
+            if (animatorScale <= 0f) return pack(extension, 0)
             var latest = end(0f, total)
             if (!plan.prevWhole && prev.length > 1) {
                 latest = maxOf(latest, end(FALLBACK_STAGGER_MS * (prev.length - 1).toFloat(), total))
@@ -552,35 +572,51 @@ internal object SamsungMorph {
                 // when the entering word is one character and the
                 // extension is the leaving side's stagger.
                 val longer = maxOf(if (plan.prevWhole) 0 else prev.length, next.length)
-                val extension = if (longer > 1) FALLBACK_STAGGER_MS * (longer - 1) else 0
-                latest = maxOf(latest, end(0f, total + extension))
+                val containerExtension = if (longer > 1) FALLBACK_STAGGER_MS * (longer - 1) else 0
+                latest = maxOf(latest, end(0f, total + containerExtension))
             }
-            return latest
+            return pack(extension, latest)
         }
-        var latest = if (plan.singleSegment) {
-            end(0f, total)
+        if (plan.singleSegment) {
+            return pack(0, if (animatorScale <= 0f) 0 else end(0f, total))
+        }
+        var latestEnd = total
+        var latestWall = if (animatorScale <= 0f) {
+            0
         } else {
             end(SLIDE_DELAY_MS, (total - SLIDE_DELAY_MS).coerceAtLeast(1f))
         }
         for (section in plan.sections) {
             val timing = cascadeTiming(plan, section, total)
             if (section.prevLen > 0) {
-                latest = maxOf(
-                    latest,
-                    end((section.prevLen - 1) * timing.hideInterval, timing.hideCharMs),
+                latestEnd = maxOf(
+                    latestEnd,
+                    (section.prevLen - 1) * timing.hideInterval + timing.hideCharMs,
                 )
+                if (animatorScale > 0f) {
+                    latestWall = maxOf(
+                        latestWall,
+                        end((section.prevLen - 1) * timing.hideInterval, timing.hideCharMs),
+                    )
+                }
             }
             if (section.nextLen > 0) {
-                latest = maxOf(
-                    latest,
-                    end(
-                        timing.extraDelay + (section.nextLen - 1) * timing.interval,
-                        timing.charMs,
-                    ),
+                latestEnd = maxOf(
+                    latestEnd,
+                    timing.extraDelay + (section.nextLen - 1) * timing.interval + timing.charMs,
                 )
+                if (animatorScale > 0f) {
+                    latestWall = maxOf(
+                        latestWall,
+                        end(
+                            timing.extraDelay + (section.nextLen - 1) * timing.interval,
+                            timing.charMs,
+                        ),
+                    )
+                }
             }
         }
-        return latest
+        return pack((latestEnd - total).toInt().coerceAtLeast(0), latestWall)
     }
 
     // ---- drawing ------------------------------------------------------------
@@ -818,11 +854,12 @@ internal object SamsungMorph {
                 reverse = false, pivotLeft = true, animatorScale = animatorScale,
             )
         } else {
-            // Cached on the plan: working the extension out again
-            // here replanned the whole morph, regex and matching
-            // included, on every drawn frame.
+            // Cached on the plan, and read off the plan itself:
+            // working it out from the words replanned the whole
+            // morph, regex and matching included, on the first
+            // drawn frame.
             if (plan.cachedFallbackExtensionMs < 0) {
-                plan.cachedFallbackExtensionMs = fallbackExtensionMs(plan.prev, plan.next)
+                plan.cachedFallbackExtensionMs = fallbackExtensionMs(plan)
             }
             val containerMs = total + plan.cachedFallbackExtensionMs
             val container = charScale(

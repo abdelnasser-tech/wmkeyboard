@@ -165,6 +165,43 @@ class SamsungMorphTest {
     }
 
     @Test
+    fun `the combined timeline packs the same extension and wall length`() {
+        // One plan now answers both lengths for the strip clock;
+        // it must agree with the separate readings in every regime,
+        // scale 0 included, where the wall length is 0 but the
+        // extension still judges the next interruption.
+        val cases = listOf(
+            "hello" to "hallo",
+            "xabc" to "yyyyyyyyyyyyabc",
+            "abc" to "xabc",
+            "" to "wordy",
+            "win" to "\uD83C\uDFC6",
+            "a" to "abcdefghijklmnopq",
+            "hello" to "hello",
+            "abcdefghijklmnopqrst" to "hallo",
+        )
+        for ((prev, next) in cases) {
+            for (scale in listOf(0f, 0.5f, 1f, 1.5f)) {
+                val packed = SamsungMorph.timelineAndWallMs(prev, next, 300, scale)
+                assertEquals(
+                    "$prev -> $next extension at scale $scale",
+                    SamsungMorph.timelineExtensionMs(prev, next, 300),
+                    (packed shr 32).toInt(),
+                )
+                assertEquals(
+                    "$prev -> $next wall at scale $scale",
+                    SamsungMorph.wallTimelineMs(prev, next, 300, scale),
+                    packed.toInt(),
+                )
+            }
+        }
+        // The extension survives scale 0 by name, not only by agreement.
+        val packed = SamsungMorph.timelineAndWallMs("xabc", "yyyyyyyyyyyyabc", 300, 0f)
+        assertEquals(183, (packed shr 32).toInt())
+        assertEquals(0, packed.toInt())
+    }
+
+    @Test
     fun `sub-progress clamps to its window`() {
         assertEquals(0f, SamsungMorph.sub(25f, delayMs = 50f, durMs = 250f), DELTA)
         assertEquals(0.5f, SamsungMorph.sub(175f, delayMs = 50f, durMs = 250f), DELTA)

@@ -104,6 +104,67 @@ class ClipboardShortcutOfferTest {
     }
 
     @Test
+    fun `underscore and digit shortcuts ask for a field run, plain and hyphen do not`() {
+        val split = storeWith(clip(1, "my_clip"), clip(2, "1uy", "digit"), clip(3, "uy1", "digit tail"))
+        // The composing tail after the character that committed to the field.
+        assertTrue(split.clipboardShortcutNeedsFieldRun("clip"))
+        assertTrue(split.clipboardShortcutNeedsFieldRun("CL"))
+        assertTrue(split.clipboardShortcutNeedsFieldRun("uy"))
+        // Nothing composing at the separator keystroke itself (`my_`, `uy1`).
+        assertTrue(split.clipboardShortcutNeedsFieldRun(""))
+        // A prefix the buffer holds whole previews without a read.
+        assertFalse(split.clipboardShortcutNeedsFieldRun("my"))
+        assertFalse(split.clipboardShortcutNeedsFieldRun("hello"))
+        val whole = storeWith(clip(1, "my-clip", "hyphen"), clip(2, "uyi", "plain"))
+        assertFalse(whole.clipboardShortcutNeedsFieldRun("clip"))
+        assertFalse(whole.clipboardShortcutNeedsFieldRun("uy"))
+        assertFalse(whole.clipboardShortcutNeedsFieldRun(""))
+        split.triggersPaused = true
+        assertFalse(split.clipboardShortcutNeedsFieldRun("clip"))
+        assertFalse(split.clipboardShortcutNeedsFieldRun(""))
+    }
+
+    @Test
+    fun `the field run previews and outranks a tail that is its own shortcut`() {
+        // Asked about the tail alone, the wrong clip answers; asked about
+        // the run the IME recovers from the field, the right one does, by
+        // prefix and exact, digit-led and digit-ended included. The
+        // separator runs (`my_`, `a1`) are what the field holds while
+        // nothing composes.
+        val store = storeWith(clip(1, "clip", "tail clip"), clip(2, "my_clip", "whole clip"))
+        assertEquals(listOf("tail clip"), store.clipboardShortcutOffers("clip").map { it.text })
+        assertEquals(listOf("whole clip"), store.clipboardShortcutOffers("my_").map { it.text })
+        assertEquals(listOf("whole clip"), store.clipboardShortcutOffers("my_cl").map { it.text })
+        assertEquals(listOf("whole clip"), store.clipboardShortcutOffers("my_clip").map { it.text })
+        val digit = storeWith(clip(1, "1uy", "digit clip"), clip(2, "a1b", "inside clip"))
+        assertEquals(listOf("digit clip"), digit.clipboardShortcutOffers("1u").map { it.text })
+        assertEquals(listOf("digit clip"), digit.clipboardShortcutOffers("1uy").map { it.text })
+        assertEquals(listOf("inside clip"), digit.clipboardShortcutOffers("a1").map { it.text })
+        assertEquals(listOf("inside clip"), digit.clipboardShortcutOffers("a1b").map { it.text })
+        val ended = storeWith(clip(1, "uy1", "ended clip"))
+        assertEquals(listOf("ended clip"), ended.clipboardShortcutOffers("uy1").map { it.text })
+    }
+
+    @Test
+    fun `space expansion lookup is exact only, any case, first clip wins`() {
+        val store = storeWith(
+            clip(1, "1uy", "first"),
+            clip(2, "1UY", "second"),
+            clip(3, "my_clip", "underscore"),
+        )
+        assertEquals("first", store.clipboardShortcutExact("1uy")?.text)
+        assertEquals("first", store.clipboardShortcutExact("1UY")?.text)
+        assertEquals("underscore", store.clipboardShortcutExact("My_Clip")?.text)
+        // A prefix previews as a pill but must not expand on the space.
+        assertEquals(null, store.clipboardShortcutExact("1u"))
+        assertEquals(null, store.clipboardShortcutExact("my_cl"))
+        assertEquals(null, store.clipboardShortcutExact("uy"))
+        assertEquals(null, store.clipboardShortcutExact(""))
+        store.triggersPaused = true
+        assertEquals(null, store.clipboardShortcutExact("1uy"))
+    }
+
+    @Test
     fun `paused triggers preview nothing`() {
         val store = storeWith(clip(1, "uyi"))
         store.triggersPaused = true

@@ -2,6 +2,8 @@ package com.wasimaster.wmkeyboard.app
 
 import android.Manifest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** What a granted Permissions row gives back, and where. */
@@ -59,6 +61,60 @@ class PermissionRevokeTest {
                     Manifest.permission.READ_EXTERNAL_STORAGE,
                     Manifest.permission.WRITE_EXTERNAL_STORAGE,
                 ),
+            ),
+        )
+    }
+
+    @Test
+    fun `approximate-only location reads granted so it can be revoked`() {
+        // The Android 12 choice: coarse granted, fine refused. The row must
+        // offer revoke, not send the tap back into the request flow.
+        assertTrue(
+            permissionRowGranted(
+                Manifest.permission.ACCESS_FINE_LOCATION,
+                listOf(Manifest.permission.ACCESS_COARSE_LOCATION),
+                setOf(Manifest.permission.ACCESS_COARSE_LOCATION),
+            ),
+        )
+        assertTrue(
+            permissionRowGranted(
+                Manifest.permission.ACCESS_FINE_LOCATION,
+                listOf(Manifest.permission.ACCESS_COARSE_LOCATION),
+                setOf(Manifest.permission.ACCESS_FINE_LOCATION),
+            ),
+        )
+        assertFalse(
+            permissionRowGranted(
+                Manifest.permission.ACCESS_FINE_LOCATION,
+                listOf(Manifest.permission.ACCESS_COARSE_LOCATION),
+                emptySet(),
+            ),
+        )
+        // And the revoke set for that state is coarse alone, never fine.
+        assertEquals(
+            listOf(Manifest.permission.ACCESS_COARSE_LOCATION),
+            permissionsToRevoke(
+                Manifest.permission.ACCESS_FINE_LOCATION,
+                listOf(Manifest.permission.ACCESS_COARSE_LOCATION),
+                setOf(Manifest.permission.ACCESS_COARSE_LOCATION),
+            ),
+        )
+    }
+
+    @Test
+    fun `read calendar alone does not light up the write calendar row`() {
+        assertFalse(
+            permissionRowGranted(
+                Manifest.permission.WRITE_CALENDAR,
+                listOf(Manifest.permission.READ_CALENDAR),
+                setOf(Manifest.permission.READ_CALENDAR),
+            ),
+        )
+        assertTrue(
+            permissionRowGranted(
+                Manifest.permission.WRITE_CALENDAR,
+                listOf(Manifest.permission.READ_CALENDAR),
+                setOf(Manifest.permission.WRITE_CALENDAR),
             ),
         )
     }

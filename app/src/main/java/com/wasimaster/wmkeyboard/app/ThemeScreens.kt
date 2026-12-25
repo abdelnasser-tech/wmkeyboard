@@ -10090,6 +10090,7 @@ internal suspend fun SettingsRepository.useTheme(settings: KeyboardSettings, id:
         setSpaceShortSwipe(com.wasimaster.wmkeyboard.core.settings.SpaceSwipeAction.LANGUAGE)
         setShowGlobeKey(false)
         setAutoCapitalize(true)
+        setAutoCapitalizeAnyField(true)
         setDoubleSpacePeriod(true)
         setAutoSpaceAfterPunctuation(true)
         setAutocorrect(true)

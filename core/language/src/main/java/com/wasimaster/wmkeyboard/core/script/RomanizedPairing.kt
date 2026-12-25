@@ -79,8 +79,9 @@ object RomanizedPairing {
                 // the English strip and English words on the Arabizi one
                 // the moment either language was added, with no toggle
                 // pressed. The manual "Also suggest from" picks still
-                // work, and a link already stored is left as stored;
-                // only the automatic wiring skips this pair. Every other
+                // work; a stored copy of the pair is cleared once by
+                // the English and Arabic migration, and re-adding it by
+                // hand afterwards sticks. Every other
                 // romanized pairing (Banglish and English above all)
                 // wires as before.
                 if (setOf(romanized.id, other.id) == setOf("ar_rom", "en")) continue

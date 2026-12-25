@@ -47,3 +47,18 @@ internal fun permissionsToRevoke(
         .distinct()
         .filter { it in granted }
 }
+
+/**
+ * Whether a Permissions row reads Granted: exactly when it holds something
+ * its own revoke would give back. Checking the primary alone mislabels an
+ * approximate-only location grant (the Android 12 choice, coarse without
+ * fine) as Not granted and sends its tap back into the request flow, leaving
+ * the coarse grant with no revoke path on this screen. A companion another
+ * row owns, such as read calendar beside write calendar, does not light
+ * this row up, for the same reason [permissionsToRevoke] leaves it alone.
+ */
+internal fun permissionRowGranted(
+    primary: String,
+    alsoRequested: List<String>,
+    granted: Set<String>,
+): Boolean = permissionsToRevoke(primary, alsoRequested, granted).isNotEmpty()

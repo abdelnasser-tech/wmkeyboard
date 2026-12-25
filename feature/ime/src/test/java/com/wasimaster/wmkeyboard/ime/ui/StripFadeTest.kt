@@ -459,6 +459,28 @@ class StripFadeTest {
         assertEquals(300, nan.runDurationMs)
     }
 
+    @Test
+    fun `a Samsung morph clock starts step-zero at its first frame`() {
+        // Samsung stamps its animator at its first frame callback,
+        // not when the set landed in composition a fraction of a
+        // vsync earlier: the gated steps are then even (0, held,
+        // 16.7, 33.3 at 120 Hz) instead of a near-duplicate first
+        // step. The short fades keep their head start.
+        assertEquals(1_000L, stripFadeStartMs(1_000L, firstFrameStepZero = true, firstStepMs = 0L))
+        assertEquals(992L, stripFadeStartMs(1_000L, firstFrameStepZero = false, firstStepMs = 8L))
+    }
+
+    @Test
+    fun `the interval verdict from a gap sum matches the list reading`() {
+        // noteUpdate reads the verdict straight off its deque now;
+        // the arithmetic is Samsung's either way.
+        assertTrue(samsungIntervalLong(1, 0L))
+        assertTrue(!samsungIntervalLong(2, 400L))
+        assertTrue(samsungIntervalLong(2, 502L))
+        assertTrue(!samsungIntervalLong(3, 600L))
+        assertTrue(samsungIntervalLong(3, 754L))
+    }
+
     private companion object {
         const val DELTA = 0.001f
     }

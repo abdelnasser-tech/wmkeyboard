@@ -5917,7 +5917,7 @@ internal fun CachedTextLine(
                     with(SamsungMorph) {
                         drawMorph(
                             plan, old, shownLine, color,
-                            fade.wallElapsedMs(swap.run, slot),
+                            fade.wallElapsedMs(swap.run, slot, shown),
                             fade.morphDurationMsFor(swap.run, slot),
                             fade.animatorScaleFor(swap.run),
                             morphSlotWidthPx,

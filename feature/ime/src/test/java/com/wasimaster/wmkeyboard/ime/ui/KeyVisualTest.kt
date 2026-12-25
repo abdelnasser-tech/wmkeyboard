@@ -132,6 +132,13 @@ class KeyVisualTest {
         assertEquals(false, off.iconActive)
 
         val on = keyVisual(shift, state().copy(shiftState = ShiftState.ON), palette)
+        // Lit exactly while armed: the accent shift in an empty field is
+        // the auto-capital showing, and the letters agree with it.
+        assertEquals(true, on.iconActive)
+        assertEquals(
+            "Q",
+            keyLabelled(state().copy(shiftState = ShiftState.ON), "q").label,
+        )
         assertEquals(SpokenLabel(R.string.ime_key_shift_on), on.spoken)
 
         val locked = keyVisual(shift, state().copy(shiftState = ShiftState.CAPS_LOCK), palette)

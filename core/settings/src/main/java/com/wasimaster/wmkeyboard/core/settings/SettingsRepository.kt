@@ -2833,17 +2833,30 @@ internal fun ywmStripShortcutsKept(stored: List<ToolbarTool>): List<ToolbarTool>
  * links taken out (YWM Keyboard, 2026-12-24). Arabic under English made
  * the strip read Latin typing as Arabic romanization, so `ff` offered
  * Arabic words beside `if` and `of`, and English under Arabic did the
- * reverse. Suggestions stay in the language being typed; every other
- * pick is left as stored, and re-adding either link in Settings sticks
- * because the migration that calls this runs once, behind a flag.
+ * reverse. Arabizi under English, and English under Arabizi, go too:
+ * Arabizi is Arabic in Latin letters. Suggestions stay in the language
+ * being typed; every other pick is left as stored, and re-adding a link
+ * in Settings sticks because the migration that calls this runs once,
+ * behind a flag.
  */
 internal fun ywmSecondariesKept(
     stored: Map<String, List<String>>,
 ): Map<String, List<String>> =
     stored.mapValues { (primary, secondaries) ->
-        when (ywmBaseLanguage(primary)) {
-            "en" -> secondaries.filterNot { ywmBaseLanguage(it) == "ar" }
-            "ar" -> secondaries.filterNot { ywmBaseLanguage(it) == "en" }
+        when {
+            // Arabizi is Arabic in Latin letters, so the English and
+            // Arabizi pair is the same cross link in the other script:
+            // auto-pairing wired it before 0.6.9.18 stopped creating
+            // it, and a stored copy kept Arabic words on the English
+            // strip. Only this pair goes; Arabizi keeps its links to
+            // every other language, and English keeps Banglish.
+            primary.lowercase() == "ar_rom" ->
+                secondaries.filterNot { ywmBaseLanguage(it) == "en" }
+            ywmBaseLanguage(primary) == "en" -> secondaries.filterNot {
+                ywmBaseLanguage(it) == "ar" || it.lowercase() == "ar_rom"
+            }
+            ywmBaseLanguage(primary) == "ar" ->
+                secondaries.filterNot { ywmBaseLanguage(it) == "en" }
             else -> secondaries
         }
     }.filterValues { it.isNotEmpty() }
@@ -2870,11 +2883,29 @@ internal fun ywmWordOfTheDayTurnsOff(
 ): Boolean = !alreadyMigrated && storedThemeIds.any { it in YwmYandexThemeIds }
 
 /**
+ * Whether the one-time first-letter migration still has to turn sentence
+ * capitals on for fields that ask for none: only on an install already on
+ * the Yandex setup, read from every theme slot, as in
+ * [ywmWordOfTheDayTurnsOff]. The Yandex preset turned [AutoTextSettings.capitalize]
+ * on but never [AutoTextSettings.capitalizeAnyField], so a field whose app
+ * sets no caps flag (the settings app's own try field among them) started
+ * every message in lower case. An install on any other theme keeps its
+ * switches; applying a Yandex theme later turns both on through the
+ * preset. Once the migration has run it never runs again, so turning
+ * either switch off in Settings afterwards sticks.
+ */
+internal fun ywmFirstLetterCapitalTurnsOn(
+    alreadyMigrated: Boolean,
+    storedThemeIds: Collection<String?>,
+): Boolean = !alreadyMigrated && storedThemeIds.any { it in YwmYandexThemeIds }
+
+/**
  * A language id's base language for [ywmSecondariesKept]: a region variant
  * (`en_gb`, `ar-eg`) is still English or Arabic, so a cross link stored
  * under one is cleared too. A romanized variant (`ar_rom`, Arabizi) is its
- * own language typed in Latin letters and keeps its links, English
- * included: it is not the Arabic script reading Latin typing.
+ * own language typed in Latin letters, so it does not collapse to `ar`
+ * here; [ywmSecondariesKept] clears its English pair by name and leaves
+ * its other links alone.
  */
 private fun ywmBaseLanguage(id: String): String {
     val lower = id.lowercase()
@@ -15822,13 +15853,18 @@ class SettingsRepository(private val context: Context) {
         private val YWM_HOLD_DELAY_250 = booleanPreferencesKey("ywm_hold_delay_250")
         /**
          * Set once [migrateYwmEnArSecondaries] has cleared the English and
-         * Arabic cross links. The v2 key re-runs the cleanup once on
+         * Arabic cross links. The v2 key re-ran the cleanup once on
          * installs where applying the Yandex theme after the first run
-         * wrote the pair back; the preset no longer writes it.
+         * wrote the pair back; the preset no longer writes it. The v3
+         * key re-runs it once more for the stored English and Arabizi
+         * pair auto-pairing wired before 0.6.9.18 stopped creating it.
+         * Re-adding either link in Settings afterwards sticks.
          */
-        private val YWM_EN_AR_SECONDARIES_CLEARED = booleanPreferencesKey("ywm_en_ar_secondaries_cleared_v2")
+        private val YWM_EN_AR_SECONDARIES_CLEARED = booleanPreferencesKey("ywm_en_ar_secondaries_cleared_v3")
         /** Set once [migrateYwmWordOfTheDay] has had its one run. */
         private val YWM_WORD_OF_DAY_OFF = booleanPreferencesKey("ywm_word_of_day_off")
+        /** Set once [migrateYwmFirstLetterCapital] has had its one run. */
+        private val YWM_FIRST_LETTER_CAPITAL = booleanPreferencesKey("ywm_first_letter_capital")
         private val TOOLBAR_STRIP_OWN_SIZE = booleanPreferencesKey("toolbar_strip_own_size")
         private val TOOLBAR_STRIP_TOOL_WIDTH = intPreferencesKey("toolbar_strip_tool_width")
         private val TOOLBAR_STRIP_ICON_SIZE = intPreferencesKey("toolbar_strip_icon_size")
@@ -20409,6 +20445,38 @@ class SettingsRepository(private val context: Context) {
                 prefs[VOCAB_WOTD_CHIP] = false
             }
             if (!alreadyMigrated) prefs[YWM_WORD_OF_DAY_OFF] = true
+        }
+
+    /**
+     * Turns sentence capitals on, including in fields that ask for none,
+     * on installs already on the Yandex setup (YWM Keyboard, 2026-12-25).
+     * The preset set [AutoTextSettings.capitalize] but not
+     * [AutoTextSettings.capitalizeAnyField], and a preset only runs when a
+     * theme is applied, so the stored off value kept every message in a
+     * field with no caps flag starting in lower case. One-time, behind a
+     * flag, so turning either switch off in Settings afterwards sticks.
+     * Both are written true rather than removed: the any-field default is
+     * off, so an absent key would read back as off. Run on every start,
+     * beside [migrateYwmStripButtons].
+     */
+    suspend fun migrateYwmFirstLetterCapital() =
+        editPrefs { prefs ->
+            val alreadyMigrated = prefs[YWM_FIRST_LETTER_CAPITAL] == true
+            if (ywmFirstLetterCapitalTurnsOn(
+                    alreadyMigrated = alreadyMigrated,
+                    storedThemeIds = listOf(
+                        prefs[KEYBOARD_THEME_ID],
+                        prefs[AUTO_THEME_LIGHT_ID],
+                        prefs[AUTO_THEME_DARK_ID],
+                        prefs[AUTO_THEME_SHUFFLE_LIGHT_ID],
+                        prefs[AUTO_THEME_SHUFFLE_DARK_ID],
+                    ),
+                )
+            ) {
+                prefs[AUTO_CAPITALIZE] = true
+                prefs[AUTO_CAPITALIZE_ANY_FIELD] = true
+            }
+            if (!alreadyMigrated) prefs[YWM_FIRST_LETTER_CAPITAL] = true
         }
 
     /**

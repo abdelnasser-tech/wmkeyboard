@@ -48,6 +48,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowInsetsCompat
@@ -263,6 +265,12 @@ internal fun KeyboardPreviewBar(state: KeyboardPreviewState) {
             OutlinedTextField(
                 value = state.value,
                 onValueChange = { state.value = it },
+                // A message field like any other: ask for sentence capitals
+                // the way the note editors do, instead of leaving the first
+                // letter to the any-field switch alone.
+                keyboardOptions = KeyboardOptions(
+                    capitalization = KeyboardCapitalization.Sentences,
+                ),
                 modifier = Modifier
                     .weight(1f)
                     .focusRequester(focus),

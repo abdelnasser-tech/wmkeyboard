@@ -48,11 +48,25 @@ class YwmEnArSecondariesTest {
     }
 
     @Test
-    fun `romanized arabic keeps its links`() {
-        // Arabizi is typed in Latin letters; it is not the Arabic script
-        // reading English typing, and its English link is a real pairing.
-        val stored = mapOf("ar_rom" to listOf("en"), "en" to listOf("ar_rom"))
-        assertEquals(stored, ywmSecondariesKept(stored))
+    fun `romanized arabic loses only its english link`() {
+        // Arabizi is Arabic in Latin letters, so its English pair is
+        // the same cross link: auto-pairing wired it before 0.6.9.18
+        // stopped creating it, and the stored copy kept Arabic words
+        // on the English strip. Its other links, and English keeping
+        // Banglish, are untouched.
+        assertEquals(
+            mapOf("ar_rom" to listOf("bn"), "en" to listOf("bn_rom")),
+            ywmSecondariesKept(
+                mapOf(
+                    "ar_rom" to listOf("en", "bn"),
+                    "en" to listOf("ar_rom", "bn_rom"),
+                ),
+            ),
+        )
+        assertEquals(
+            emptyMap<String, List<String>>(),
+            ywmSecondariesKept(mapOf("ar_rom" to listOf("en_gb"), "en" to listOf("ar_rom"))),
+        )
     }
 
     @Test

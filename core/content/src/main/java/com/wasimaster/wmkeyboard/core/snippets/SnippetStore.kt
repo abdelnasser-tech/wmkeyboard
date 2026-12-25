@@ -1044,6 +1044,48 @@ class SnippetStore(private val storageFile: File?) {
         return armedExtra.isNotEmpty()
     }
 
+    /**
+     * True when [typed], the composing tail, could be the end of a saved-clip
+     * shortcut the buffer cannot hold whole: one with an underscore or a digit
+     * (`my_clip`, `1uy`, `a1b`, `uy1`). Those characters commit to the field
+     * and split the shortcut, so asking about the tail alone (`clip`, `uy`,
+     * `b`) can never reach the trigger, and a tail that is itself another
+     * clip's shortcut would preview and expand the wrong clip. The IME asks
+     * this before paying for a field read to recover the whole run.
+     *
+     * An empty [typed] asks whether any such shortcut exists at all: at the
+     * separator keystroke itself (`my_`, `a1`, `uy1`) nothing composes and
+     * the whole run is in the field. A tail the trigger starts with needs no
+     * read, because the buffer pill already previews it by prefix. A hyphen
+     * needs none either: it joins the buffer, so `my-clip` arrives whole.
+     */
+    @Synchronized
+    fun clipboardShortcutNeedsFieldRun(typed: String): Boolean {
+        if (triggersPaused) return false
+        index()
+        return armedExtra.any { snippet ->
+            val trigger = snippet.trigger?.trim().orEmpty()
+            trigger.any { it == '_' || it.isDigit() } &&
+                (typed.isEmpty() ||
+                    (trigger.contains(typed, ignoreCase = true) &&
+                        !trigger.startsWith(typed, ignoreCase = true)))
+        }
+    }
+
+    /**
+     * The saved clip whose shortcut [typed] is exactly, any case, or null.
+     * The space path's half of the split-shortcut offer: a prefix previews
+     * as a pill and inserts on tap, but only the exact trigger expands on
+     * the space, the same rule a plain shortcut follows. A shortcut saved
+     * twice answers with the first clip, the one the index expands.
+     */
+    @Synchronized
+    fun clipboardShortcutExact(typed: String): Snippet? {
+        if (triggersPaused || typed.isEmpty()) return null
+        index()
+        return armedExtra.firstOrNull { it.trigger?.trim().equals(typed, ignoreCase = true) }
+    }
+
     /** [startOfferSnippets]'s last answer, and the index it was read beside. */
     private var startOffering: Pair<SnippetIndex, List<Snippet>>? = null
 

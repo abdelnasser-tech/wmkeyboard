@@ -1,6 +1,6 @@
 # YWM Keyboard handoff: continue cold, seamlessly
 
-Last updated: 2026-12-25, after 0.6.9.18 delivery.
+Last updated: 2026-12-25, after 0.6.9.19 delivery.
 
 ## Governing document
 
@@ -45,7 +45,8 @@ his Yandex setup, including toolbar hold.
 
 ## Current state at handoff
 
-- Current delivered version: 0.6.9.18, versionCode base 70, manifest
+- Current delivered version: 0.6.9.19, versionCode base 71, manifest
+  versionCode 712. Previous 0.6.9.18, versionCode base 70, manifest
   versionCode 702. Previous 0.6.9.17 main `aa90e2e0` SHA-256
   `c5a0e785daf1365317b5e7e908e68a984f1d1857f375a23fb6c173b8f17094c6`.
 - Signer certificate SHA-256, verified identical certificate bytes in
@@ -53,8 +54,9 @@ his Yandex setup, including toolbar hold.
   `3cafd552f5740735a78d41a0494553f8f9f4b43d3485578530469612f14666f5`.
   Builds install over each other, no uninstall. A different signer is
   not an update, ever.
-- No build is in progress at handoff. Next version is 0.6.9.19,
-  versionCode base 71, manifest 712, unless the user directs otherwise.
+- No build is in progress at handoff. Next version is 0.6.9.20,
+  versionCode base 72, manifest 722, unless the user directs otherwise.
+  Assemble run, APK size, SHA-256 and signer verification are recorded in the delivery message and folded back here in the next docs update.
 - Device verdicts still owed are listed under Remaining work. Nothing
   in that list may be claimed fixed until the user reports it on device.
 
@@ -387,3 +389,15 @@ Device test owed: no.
   first-frame step-zero, coarse-location revoke row, underscore/digit
   shortcut preview, each needs clean rebase. Glyph values 78/74/1.8
   shipped since 0.6.9.14.
+
+- 2026-12-25: 0.6.9.19 first letter capitalization round.
+  VersionCode base 71, manifest 712. Root cause capitalizeAnyField
+  never enabled for Yandex setup, stored off won. Migration plus
+  preset plus try field Sentences, sentence decision layer, field
+  exclusions, unshift override, capital after send, send verbatim
+  preserved. Also landed: Samsung smoothness first-frame step-zero,
+  revoke-grants coarse-location row, clipboard shortcut
+  underscore/digit preview, English/Arabizi cleanup v3.
+  Assemble run, APK size, SHA-256 and signer verification are recorded in the delivery message and folded back here in the next docs update. Device verdicts
+  owed: Samsung 120Hz slow/fast morph video, coarse-location revoke,
+  underscore/digit shortcut pill, and all earlier open verdicts.

@@ -3153,6 +3153,18 @@ open class WMKeyboardService : InputMethodService() {
     /** uptime of the last spacebar/volume caret-scrub step or caret key; see [CARET_SCRUB_WINDOW_MS]. */
     private var lastCaretScrubMs = 0L
     private var lastShiftTapTime = 0L
+    /**
+     * The text before the caret when the user put an auto-armed shift down
+     * by hand, or null when no such override stands. Auto-capitalize must
+     * not re-arm over that press: without a record of it, the next caret
+     * echo at the same sentence start armed the shift again, and an
+     * all-caps field re-locked itself the same way. The override is
+     * scoped to the word it was made for. See [autoCapOverridden].
+     */
+    private var autoCapOverrideContext: String? = null
+
+    /** A letter has been typed under [autoCapOverrideContext]. */
+    private var autoCapOverrideWordStarted = false
     private var suggestionJob: Job? = null
     private var smartJob: Job? = null
 
@@ -6437,7 +6449,7 @@ open class WMKeyboardService : InputMethodService() {
             serviceScope.launch { settingsRepository.settleSensitiveClipDefault() }
             serviceScope.launch { settingsRepository.migratePluginTiles() }
             serviceScope.launch {
-                settingsRepository.migrateYwmStripButtons(); settingsRepository.migrateYwmHoldDelay(); settingsRepository.migrateYwmEnArSecondaries(); settingsRepository.migrateYwmWordOfTheDay()
+                settingsRepository.migrateYwmStripButtons(); settingsRepository.migrateYwmHoldDelay(); settingsRepository.migrateYwmEnArSecondaries(); settingsRepository.migrateYwmWordOfTheDay(); settingsRepository.migrateYwmFirstLetterCapital()
                 // Installs that enabled a romanized pair (English +
                 // Banglish) before auto-pairing shipped get the
                 // cross-suggestions wired up once here; from then on only
@@ -6622,6 +6634,12 @@ open class WMKeyboardService : InputMethodService() {
 
         serviceScope.launch {
             var voiceBarPersisted: Pair<Boolean, Boolean>? = null
+            // The capital switches as last applied, so the shift of a field
+            // already open can be re-judged when they land or change: the
+            // field was judged under whatever settings were in the state
+            // when it opened, which on the first field after an update is
+            // the pre-migration stored value.
+            var capitalKey: Pair<Boolean, Boolean>? = null
             // Recompute the hidden-emoji set only when the toggle or the font
             // behind it actually changes, not on every unrelated settings save.
             var hiddenEmojiKey: Triple<Boolean, EmojiFontChoice, String>? = null
@@ -6861,6 +6879,19 @@ open class WMKeyboardService : InputMethodService() {
                             noModePicked = manualModeId == NoKeyboardModeId,
                         ),
                     )
+                }
+                val nextCapitalKey = modeSettings.autoText.capitalize to
+                    modeSettings.autoText.capitalizeAnyField
+                if (capitalKey != nextCapitalKey) {
+                    capitalKey = nextCapitalKey
+                    // A shift the user pressed, and caps lock, are theirs;
+                    // only the keyboard's own auto shift is re-judged.
+                    val now = _uiState.value
+                    if (currentInputEditorInfo != null && !now.shiftPressedByUser &&
+                        now.shiftState != ShiftState.CAPS_LOCK
+                    ) {
+                        refreshShiftForContext()
+                    }
                 }
                 if (!modeSettings.voiceBar.enabled) putVoiceAway()
                 // The stored settings are in the state from here on; the
@@ -7406,7 +7437,7 @@ open class WMKeyboardService : InputMethodService() {
         serviceScope.launch { settingsRepository.seedNewDefaultModes() }
         serviceScope.launch { settingsRepository.migratePluginTiles() }
         serviceScope.launch {
-            settingsRepository.migrateYwmStripButtons(); settingsRepository.migrateYwmHoldDelay(); settingsRepository.migrateYwmEnArSecondaries(); settingsRepository.migrateYwmWordOfTheDay()
+            settingsRepository.migrateYwmStripButtons(); settingsRepository.migrateYwmHoldDelay(); settingsRepository.migrateYwmEnArSecondaries(); settingsRepository.migrateYwmWordOfTheDay(); settingsRepository.migrateYwmFirstLetterCapital()
             // As in onCreate, after the migrations: a keyboard that
             // started locked never ran the one-shot romanized reconcile
             // in onCreate, and running it beside the migrations could
@@ -12495,6 +12526,13 @@ open class WMKeyboardService : InputMethodService() {
         }
         // Read before the field's identity below is overwritten with this one's.
         val capsLockCarries = capsLockCarriesInto(info, restarting)
+        // A capital armed after a send belongs to that message box. A new
+        // field starts by its own caps answer; the same field restarting
+        // emptied is the next message still waiting for its first letter,
+        // re-armed below once the state is rebuilt.
+        val capitalAfterSend = nextMessageCapitalArmed && restarting &&
+            (info?.initialSelStart ?: -1) == 0 && (info?.initialSelEnd ?: -1) == 0
+        if (!restarting) nextMessageCapitalArmed = false
         // A pick still waiting to be stored belongs to the app it was made in:
         // per-app memory reads a different id in the next app, which the pending
         // one would otherwise outrank for as long as the write took to land.
@@ -12651,6 +12689,10 @@ open class WMKeyboardService : InputMethodService() {
         if (!restarting) pendingSnippetAsk = null
         // A caps lock carried over ?123 belonged to the last field's text.
         if (!restarting) capsLockOverSymbols = false
+        // An unshift override belongs to the field it was made in. A restart
+        // of the same field keeps it, so the shift the user put down stays
+        // down when the app reports the field again.
+        if (!restarting) clearAutoCapOverride()
         // A clip being written (#1339) carries on over another screen with no
         // field, which a video or a dialog coming and going can start; a real
         // field taking the keyboard keeps the clip and closes the row.
@@ -12807,12 +12849,16 @@ open class WMKeyboardService : InputMethodService() {
                 deviceLocked = deviceLocked,
                 // Against the layout this field opens on: the state still holds
                 // the last field's script until this update lands.
-                shiftState = if (capsLockCarries) {
+                // A carried caps lock is English capitals; on Arabic, which
+                // has no case, it would open the shift layer of extra
+                // letters instead, so it never carries onto a caseless
+                // script. autoCapitalizeShift answers OFF there.
+                shiftState = if (capsLockCarries && fieldSpec.script().hasLetterCase) {
                     ShiftState.CAPS_LOCK
                 } else {
                     autoCapitalizeShift(fieldSpec.script(), fieldSpec.language())
                 },
-                shiftPressedByUser = capsLockCarries,
+                shiftPressedByUser = capsLockCarries && fieldSpec.script().hasLetterCase,
                 clipboardItems = if (clipboardAccessible) clipboardStore.items() else emptyList(),
                 clipboardSuggestion = if (clipboardAccessible) it.clipboardSuggestion else null,
                 // The row of recent copies is only ever up by hand, for the
@@ -12836,6 +12882,7 @@ open class WMKeyboardService : InputMethodService() {
         if (!restarting) restoreParkedTool(info, blocked = secret || fieldIncognito || deviceLocked)
         // Left with voice typing on screen: it opens again here, listening (#699).
         resumeVoiceSurface()
+        if (capitalAfterSend) beginNextMessage()
         // Chord and morse state belongs to the field it was typed over.
         resetChordInputs()
         refreshKarContext()
@@ -13636,7 +13683,13 @@ open class WMKeyboardService : InputMethodService() {
         // landed once a re-case's caps lock has come down (#1768).
         releaseRecaseShiftAway(newSelStart, newSelEnd)
         // And a caps lock whose message the app has just taken out of the box (#1819).
-        if (messageTaken(newSelStart, newSelEnd)) releaseCapsLockAfterSend()
+        val messageWasTaken = messageTaken(newSelStart, newSelEnd)
+        if (messageWasTaken) releaseCapsLockAfterSend()
+        // A caret reported anywhere but the start of the emptied box ends
+        // the wait for the next message's first letter: the app kept its
+        // text after all, or the user has moved into it. The empty-box
+        // report itself, and repeats of it, keep the capital armed below.
+        if (newSelStart != 0 || newSelEnd != 0) nextMessageCapitalArmed = false
         // The caret right behind a letter of the word being composed: no caps
         // mode asks for a capital there (TextUtils.getCapsMode answers 0 for a
         // letter before the caret, sentence and word modes alike), so the shift
@@ -13657,6 +13710,11 @@ open class WMKeyboardService : InputMethodService() {
             caretMoved = (oldSelStart != newSelStart || oldSelEnd != newSelEnd) &&
                 !(caretAfterLetter && newSelStart > oldSelStart),
         )
+        // After the refresh, which answers from the field's caps flags
+        // alone and would put the shift back down in a box that declared
+        // none: the app taking the message out is the sentence start,
+        // whoever pressed its Send button.
+        if (messageWasTaken) beginNextMessage()
         refreshKarContext()
         // Tool chips and the word strip both read the text around the cursor, so
         // they have to be re-derived after a cursor jump or an edit made from
@@ -16705,18 +16763,76 @@ open class WMKeyboardService : InputMethodService() {
      * message out of its box: it stood behind some text, it is at 0 in an
      * empty box, and no delete of the keyboard's own got it there (#1819).
      * Asked once per report, since it keeps the caret for the next. The one
-     * read into the field happens only under a caps lock and at 0, never on a
-     * keystroke.
+     * read into the field happens only on that fall to 0, never on a
+     * keystroke: it decides the caps lock's release and the next
+     * message's capital alike, so it is no longer asked only under a lock.
      */
     private fun messageTaken(selStart: Int, selEnd: Int): Boolean {
         if (selStart != selEnd || selStart < 0) return false
         val had = lastCollapsedCaret
         lastCollapsedCaret = selStart
         if (selStart != 0 || had <= 0) return false
-        val state = _uiState.value
-        if (state.shiftState != ShiftState.CAPS_LOCK && !capsLockOverSymbols) return false
         if (SystemClock.uptimeMillis() - ownDeletionAt < OWN_DELETION_ECHO_MS) return false
         return currentInputConnection?.getTextAfterCursor(1, 0).isNullOrEmpty()
+    }
+
+    /**
+     * The next message's first letter is owed a capital, armed by
+     * [beginNextMessage] and held until that letter, a shift press of the
+     * user's own, or a caret report away from the start of the box spends
+     * it. Held because the empty-box echo that follows a send re-asks the
+     * field's caps flags, and a box that declared none answers lower case
+     * for a sentence it has just started.
+     */
+    private var nextMessageCapitalArmed = false
+
+    /**
+     * A message has gone: what is typed next opens a sentence. Its word
+     * context is the sentence start, not the last word of the message
+     * sent, and with automatic capitals on its first letter takes the
+     * one-shot shift, whether or not the field declared sentence
+     * capitals and whether or not the app reports its box emptied.
+     *
+     * The user's own rulings still win: automatic capitals off, an app or
+     * mode ruled out under Capitals by app, a caseless script or a
+     * language whose case is spelling, and a field whose contents a
+     * capital would spoil (an address, a password) all stay lower case.
+     * A caps lock kept after sending is left exactly as it is.
+     */
+    private fun beginNextMessage() {
+        previousWord = WordContext.SENTENCE_START
+        previousWord2 = null
+        previousWord3 = null
+        val state = _uiState.value
+        if (!state.settings.autoText.capitalize || capitalsRuledOut()) return
+        if (!state.script.hasLetterCase || state.language.letterCaseIsSpelling) return
+        if (state.secureField || state.codeField || state.nullField) return
+        val info = currentInputEditorInfo ?: return
+        if (info.inputType and InputType.TYPE_MASK_CLASS != InputType.TYPE_CLASS_TEXT) return
+        if (!mayCapitalizeUnasked(info.inputType)) return
+        if (state.shiftState == ShiftState.CAPS_LOCK) return
+        // A whole-field capitals box keeps its lock for the next message
+        // too, as auto-capitalize would arm it; every other box gets the
+        // one-shot sentence capital.
+        val target = if (capsModeFlags(info.inputType) and
+            InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS != 0
+        ) {
+            ShiftState.CAPS_LOCK
+        } else {
+            ShiftState.ON
+        }
+        nextMessageCapitalArmed = target == ShiftState.ON
+        // Shift up, and the keyboard's own: a shift the user had up for
+        // the sent message (held to break its lines) ends with it, so the
+        // next Enter sends and the capital is a sentence capital, not a
+        // spelling the user chose for the word.
+        _uiState.update {
+            if (it.shiftState == ShiftState.CAPS_LOCK) {
+                it
+            } else {
+                it.copy(shiftState = target, shiftPressedByUser = false)
+            }
+        }
     }
 
     /**
@@ -16746,6 +16862,10 @@ open class WMKeyboardService : InputMethodService() {
         if (!capsLockOverSymbols) return state
         if (state.layoutMode != LayoutMode.SYMBOLS && state.layoutMode != LayoutMode.SYMBOLS_SHIFTED) return state
         capsLockOverSymbols = false
+        // Arabic has no case: a caps lock kept back from English must not
+        // come up on it, where shift is a layer of extra letters. The
+        // lock is dropped, not held for a later switch back.
+        if (!state.script.hasLetterCase) return state
         return state.copy(shiftState = ShiftState.CAPS_LOCK, shiftPressedByUser = true)
     }
 
@@ -21076,11 +21196,17 @@ open class WMKeyboardService : InputMethodService() {
                     // The ". " also armed auto-cap for a new sentence; cancelling
                     // the break cancels that too, so typing continues in case.
                     consumeShift()
+                    // Recorded as an override too, or the delete's own caret
+                    // echo re-arms the capital this press just cancelled.
+                    noteUserUnshift()
                     return
                 }
             }
         }
         // A shift pressed here is the user's own, whatever a re-case left up.
+        // It also answers the capital armed after a send: pressing shift
+        // over it is the user choosing the case themselves.
+        nextMessageCapitalArmed = false
         shiftFromRecase = null
         recaseSpan = null
         val now = System.currentTimeMillis()
@@ -21089,12 +21215,13 @@ open class WMKeyboardService : InputMethodService() {
         val capsLockMs = _uiState.value.settings.layoutBehavior.shiftCapsLockMs
         val doubleTap = now - lastShiftTapTime < capsLockMs
         lastShiftTapTime = now
+        val previous = _uiState.value.shiftState
+        val next = when {
+            doubleTap && previous != ShiftState.CAPS_LOCK -> ShiftState.CAPS_LOCK
+            previous == ShiftState.OFF -> ShiftState.ON
+            else -> ShiftState.OFF
+        }
         _uiState.update {
-            val next = when {
-                doubleTap && it.shiftState != ShiftState.CAPS_LOCK -> ShiftState.CAPS_LOCK
-                it.shiftState == ShiftState.OFF -> ShiftState.ON
-                else -> ShiftState.OFF
-            }
             it.copy(
                 shiftState = next,
                 // The one place a shift is the user's own doing, which is what
@@ -21106,6 +21233,10 @@ open class WMKeyboardService : InputMethodService() {
                 shiftMidWord = next != ShiftState.OFF && (composing.isNotEmpty() || caretWord != null),
             )
         }
+        // Putting the shift down where auto-capitalize would arm it is an
+        // override the next echo must respect. Putting it up by hand ends
+        // any override that stood.
+        if (next == ShiftState.OFF) noteUserUnshift() else clearAutoCapOverride()
     }
 
     /**
@@ -21134,27 +21265,41 @@ open class WMKeyboardService : InputMethodService() {
         // The lock is the user's own, as a shift pressed in [onShift] is. A
         // stale re-case made the next Shift change the selection's case
         // instead of unlocking (#679).
+        nextMessageCapitalArmed = false
         shiftFromRecase = null
+        val next = if (_uiState.value.shiftState == ShiftState.CAPS_LOCK) {
+            ShiftState.OFF
+        } else {
+            ShiftState.CAPS_LOCK
+        }
         _uiState.update {
-            val next =
-                if (it.shiftState == ShiftState.CAPS_LOCK) ShiftState.OFF else ShiftState.CAPS_LOCK
             it.copy(
                 shiftState = next,
                 shiftPressedByUser = next != ShiftState.OFF,
                 shiftMidWord = next != ShiftState.OFF && (composing.isNotEmpty() || caretWord != null),
             )
         }
+        // Unlocking at a sentence start is the same override as unshifting
+        // there: auto-capitalize does not put the capital straight back.
+        if (next == ShiftState.OFF) noteUserUnshift() else clearAutoCapOverride()
     }
 
     /** [KeyAction.ShiftOff] (#1409): Shift down, the lock too, from any state. */
     private fun onShiftOff() {
+        nextMessageCapitalArmed = false
         shiftFromRecase = null
+        val wasUp = _uiState.value.shiftState != ShiftState.OFF
         _uiState.update {
             if (it.shiftState == ShiftState.OFF) it else it.copy(shiftState = ShiftState.OFF, shiftPressedByUser = false)
         }
+        if (wasUp) noteUserUnshift()
     }
 
     private fun consumeShift() {
+        // The one-shot shift is spent, by the next message's first letter
+        // above all: its capital is in the word now, and no echo may
+        // re-arm it for the second letter.
+        nextMessageCapitalArmed = false
         _uiState.update {
             if (it.shiftState == ShiftState.ON) {
                 it.copy(shiftState = ShiftState.OFF, shiftPressedByUser = false)
@@ -21485,6 +21630,13 @@ open class WMKeyboardService : InputMethodService() {
     }
 
     private fun onDelete() {
+        // Deleting a word typed under an unshift override is how the user
+        // gets back to the sentence start, where auto-capitalize re-arms.
+        // Marked here as well as in the caret echo, because a fast delete
+        // can land before that echo is read.
+        if (autoCapOverrideContext != null && composing.isNotEmpty()) {
+            autoCapOverrideWordStarted = true
+        }
         // An armed accent is the last thing pressed and is not in the field
         // yet: Backspace takes the accent back and leaves the text alone.
         if (pendingDeadKey != null) {
@@ -25677,6 +25829,18 @@ open class WMKeyboardService : InputMethodService() {
             // stale idea of the text used against it (#236).
             invalidateExpectedSelection()
             invalidateRecentWords()
+            // The next message starts a sentence. Arm its capital here, in
+            // the press that sent this one, rather than leaving it to the
+            // app emptying its box and reporting the caret at 0 in a field
+            // that declared sentence capitals: an app that does neither
+            // left the first letter of every new message in lower case.
+            // Send and a custom Reply/Post action are the message cases;
+            // Search, Go and Done keep the field's own caps answer.
+            if (action == EditorInfo.IME_ACTION_SEND ||
+                currentInputEditorInfo.enterAction() == EnterAction.CUSTOM
+            ) {
+                beginNextMessage()
+            }
         } else if (forceNewline && fieldAction != null) {
             // Committed rather than sent as a key event, which is what the
             // override needs and what a plain newline does not. A field that
@@ -25840,7 +26004,10 @@ open class WMKeyboardService : InputMethodService() {
     private fun onEditorAction() {
         val shiftForNewlines = _uiState.value.softShiftForcesNewline
         onEnter(ignoreShift = true)
-        if (shiftForNewlines) consumeShift()
+        // Not over a capital armed for the next message: beginNextMessage
+        // already took the user's shift down into an automatic one, which
+        // breaks no lines and is spent by the first letter typed.
+        if (shiftForNewlines && !nextMessageCapitalArmed) consumeShift()
     }
 
     /**
@@ -28308,8 +28475,26 @@ open class WMKeyboardService : InputMethodService() {
         // come before apostrophes and autocorrect, so a trigger is matched as
         // it was actually typed.
         val trigger = triggerText(state, typed)
+        // A backspace just put a whole trigger back (`my_clip`, `gr db`) and
+        // only its tail re-armed as the buffer. That span is muted: the
+        // prefix path must not expand it straight back, and autocorrect
+        // must not rewrite its tail either, so the literal trigger commits.
+        var splitTriggerHeld = trigger != null && patternMutedAfter?.let { muted ->
+            muted.length > trigger.length && muted.endsWith(trigger, ignoreCase = true)
+        } == true
         if (trigger != null && !verbatim) {
-            if (tryPrefixExpansion(ic, trigger)) return true
+            if (!splitTriggerHeld && tryPrefixExpansion(ic, trigger)) return true
+            // A saved-clip shortcut split by an underscore or a digit
+            // (`1uy`, `a1b`) is a plain trigger the buffer never held whole,
+            // so neither lookup above can reach it. Recovered from the
+            // field, it expands here, ahead of autocorrect, and outranks a
+            // plain trigger that is only its tail, the same order the pill
+            // shows. A held one (muted above) commits as typed.
+            when (trySplitClipboardExpansion(ic, trigger)) {
+                SplitClipboardResult.EXPANDED -> return true
+                SplitClipboardResult.HELD -> splitTriggerHeld = true
+                SplitClipboardResult.NONE -> Unit
+            }
             // A trigger that asks first has already put its chip on the strip
             // (see [refreshSnippetOffer]); the word it matched commits as
             // ordinary text, and the offer goes with it.
@@ -28441,7 +28626,8 @@ open class WMKeyboardService : InputMethodService() {
         // back by a backspace ([patternMutedAfter]), and either way
         // the letters are the user's own trigger (`uyi`), not a typo
         // for the walk to rewrite on the space that commits it.
-        val triggerHeld = trigger == typed && snippetStore.matchTrigger(typed) != null
+        val triggerHeld = splitTriggerHeld ||
+            (trigger == typed && snippetStore.matchTrigger(typed) != null)
         val exactOffered = triggerHeld ||
             (state.stripTyped == typed && exactOfferVetoes(typed, state.suggestions))
         // Apostrophe restoration outranks autocorrect: "dont" is a known
@@ -29137,18 +29323,29 @@ open class WMKeyboardService : InputMethodService() {
         // A composer builds its words in the buffer whatever the field asked for.
         val digitLedOnly = state.composesWords || state.composer.isTransliterating
         val prefixes = snippetStore.hasPrefixTriggers()
-        if (digitLedOnly && !snippetStore.hasDigitLedTriggers() && !prefixes) return false
+        // A clip shortcut split by an underscore or a digit (`uy1`) ends
+        // with nothing composing, like a digit-led trigger, and is read
+        // back the same way.
+        val splitClip = snippetStore.clipboardShortcutNeedsFieldRun("")
+        if (digitLedOnly && !snippetStore.hasDigitLedTriggers() && !prefixes && !splitClip) return false
         if (snippetStore.expandingTriggers().isEmpty() && !prefixes) return false
         val read = ic.getTextBeforeCursor(UNCOMPOSED_TRIGGER_LOOKBACK, 0)?.toString() ?: return false
         val run = uncomposedRun(read, state)
-        if (run.isEmpty()) return false
+        if (run.isEmpty() || run == patternMutedAfter) return false
         // A trigger's word as the snippets index spells one, digits included,
         // so `#1` is the lead-in `#` and the word `1` (#815).
         val wordStart = run.indexOfLast { !SnippetMatcher.isTriggerWordChar(it) } + 1
         val word = run.substring(wordStart)
         // In a field that composes, the buffer already matched every trigger
         // whose word opens with a letter.
-        if (digitLedOnly && word.firstOrNull()?.isDigit() != true) return false
+        // In a composing field the buffer matched every letter-led plain
+        // trigger, but a run carrying an underscore or a digit was never
+        // in the buffer whole (`uy1`, `a1b` with the digit committed), so
+        // it is matched here like a digit-led one. A plain letter run
+        // still stands: a caret parked after `uyi` and a space inserts
+        // the space, it does not expand a word nobody just typed.
+        val splitRun = run.any { it == '_' || it.isDigit() }
+        if (digitLedOnly && word.firstOrNull()?.isDigit() != true && !splitRun) return false
         // The run as a plain trigger first, then its last word finishing a
         // prefix trigger (`:shrug`, `gr db`), the same order the buffer uses.
         val consumed: String
@@ -29425,6 +29622,71 @@ open class WMKeyboardService : InputMethodService() {
             original = consumed,
         )
         return true
+    }
+
+    /** What [trySplitClipboardExpansion] found at the end of the buffer. */
+    private enum class SplitClipboardResult { EXPANDED, HELD, NONE }
+
+    /**
+     * Expands a saved-clip shortcut the composing buffer could not hold
+     * whole because it carries an underscore or a digit, when the run in
+     * the field ending in [typed] is that shortcut exactly (`1uy` behind
+     * the buffer `uy`, `a1b` behind `b`). [tryPrefixExpansion] already
+     * covers the underscore shape, whose tail is a prefix trigger's word;
+     * a digit shape is a plain trigger, so this is its only space path.
+     *
+     * The gate is asked first, so a tail no split shortcut contains pays
+     * no field read. HELD means the exact trigger is there but a backspace
+     * just put it back, so the caller commits the tail as typed and
+     * autocorrect stands down. A prefix of the shortcut is NONE: it
+     * previews as a pill, and a space after it is an ordinary word ending.
+     */
+    private fun trySplitClipboardExpansion(
+        ic: InputConnection,
+        typed: String,
+    ): SplitClipboardResult {
+        if (!snippetStore.clipboardShortcutNeedsFieldRun(typed)) return SplitClipboardResult.NONE
+        val read = ic.getTextBeforeCursor(UNCOMPOSED_TRIGGER_LOOKBACK, 0)?.toString()
+            ?: return SplitClipboardResult.NONE
+        // The run a clip shortcut can be made of, so a bracket or quote in
+        // front of it (`(1uy`) is a boundary, not part of the trigger. The
+        // lookback is twice the longest shortcut, so an exact run always
+        // shows what stands in front of it.
+        val run = read.takeLastWhile { it.isLetterOrDigit() || it == '_' || it == '-' }
+        if (run.length <= typed.length || !run.endsWith(typed, ignoreCase = true)) {
+            return SplitClipboardResult.NONE
+        }
+        val snippet = snippetStore.clipboardShortcutExact(run) ?: return SplitClipboardResult.NONE
+        if (run == patternMutedAfter) return SplitClipboardResult.HELD
+        val expanded = SnippetStore.expandWithCursor(
+            snippet.text,
+            context = snippetContext(ic),
+            casing = SnippetStore.casingFor(snippet, run),
+        )
+        if (takeOverSnippet(ic, snippet.image, expanded, run)) return SplitClipboardResult.EXPANDED
+        stopVoiceForManualInput()
+        ic.beginBatchEdit()
+        // Same reason as [tryPrefixExpansion]: finish the composing region
+        // before deleting, so the delete means the same span in every editor.
+        ic.finishComposingText()
+        revision = null
+        composing = StringBuilder()
+        ic.deleteSurroundingText(run.length, 0)
+        commitSplitAtCaret(ic, expanded.text, expanded.cursorOffset)
+        ic.endBatchEdit()
+        afterSnippetExpansion(
+            inserted = expanded.text,
+            original = run,
+            caretParked = expanded.cursorOffset < expanded.text.length,
+        )
+        publishSwapSet(
+            snippet = snippet,
+            typed = run,
+            inserted = expanded.text,
+            insertedCaret = expanded.cursorOffset,
+            original = run,
+        )
+        return SplitClipboardResult.EXPANDED
     }
 
     /**
@@ -29950,11 +30212,21 @@ open class WMKeyboardService : InputMethodService() {
         // the prefix and pattern offers below outrank it too, so it is
         // held for their job rather than published over them.
         val clipOffer = if (trigger == null) clipShortcutOfferSet(typed, composed = true) else null
+        // A shortcut with an underscore or a digit never reaches the buffer
+        // whole: those characters commit to the field and only the tail
+        // composes (`clip` of `my_clip`, `uy` of `1uy`), or nothing does
+        // (`my_`, `uy1`). The pill above then misses the clip or, when the
+        // tail is another clip's shortcut, previews the wrong one.
+        // Recovering the whole run costs a field read, so it rides the
+        // debounced job below, gated on a shortcut the tail could be part
+        // of. It outranks the tail's own trigger and pill, because the
+        // space expands the whole run first.
+        val wantClipRun = snippetStore.clipboardShortcutNeedsFieldRun(typed)
         // Most specific first, the same order the commit path uses: a trigger
         // that reaches back past the buffer outranks a plain one that happens
         // to be its last word. Only once no such trigger is possible can a
         // plain match answer without a read.
-        if (trigger != null && !wantPrefix) {
+        if (trigger != null && !wantPrefix && !wantClipRun) {
             // The selection is not worth a blocking round-trip on the typing
             // path: a word only composes with the caret collapsed.
             publishSnippetOffer(pickSet(trigger, typed, consumed = typed, composed = true))
@@ -29968,14 +30240,15 @@ open class WMKeyboardService : InputMethodService() {
         // A snippet offered by its start (#1714, #1740) needs the field too:
         // the run in front of the caret can reach past the composing word.
         val wantStart = snippetStore.hasStartOffers()
-        // The clip pill needs no field read, and a shortcut being typed is
-        // a stronger signal than an expansion the word merely starts, so
-        // it answers here rather than riding the debounced job below.
-        if (clipOffer != null && !wantPrefix && !wantPattern) {
+        // The clip pill needs no field read unless the run behind the
+        // buffer could outrank it, and a shortcut being typed is a stronger
+        // signal than an expansion the word merely starts, so it answers
+        // here rather than riding the debounced job below.
+        if (clipOffer != null && !wantPrefix && !wantPattern && !wantClipRun) {
             publishSnippetOffer(clipOffer)
             return
         }
-        if (!wantPrefix && !wantPattern && !wantStart) {
+        if (!wantPrefix && !wantPattern && !wantStart && !wantClipRun) {
             publishSnippetOffer(null)
             return
         }
@@ -29996,7 +30269,9 @@ open class WMKeyboardService : InputMethodService() {
         // waiting on the read to see whether something beats it: that chip is
         // about the buffer that is still there, and taking it down would make
         // it blink once a keystroke.
-        if (_uiState.value.snippetOffers?.composed == true && trigger == null && clipOffer == null) {
+        if (_uiState.value.snippetOffers?.composed == true && trigger == null && clipOffer == null &&
+            !wantClipRun
+        ) {
             publishSnippetOffer(null)
         }
         snippetOfferJob = serviceScope.launch {
@@ -30054,6 +30329,32 @@ open class WMKeyboardService : InputMethodService() {
                             composed = false,
                         ),
                     )
+                    return@launch
+                }
+            }
+            // The whole run first: `my_clip` in the field outranks whatever
+            // its composing tail alone previewed, and its pill consumes the
+            // run, not just the tail, so a tap leaves no `my_` or `1`
+            // standing in front of the clip. With nothing composing, the
+            // run itself is the typed text (`my_`, `a1`, `uy1`), and only
+            // a run carrying the character that split it is offered, so a
+            // plain trigger a caret parked after gains no new pill. A run
+            // no longer than the buffer is the buffer, and the pill below
+            // already answered for it.
+            if (wantClipRun) {
+                val clipRun = window.takeLastWhile {
+                    it.isLetterOrDigit() || it == '_' || it == '-'
+                }
+                val runTyped = when {
+                    typed.isEmpty() ->
+                        clipRun.takeIf { run -> run.any { it == '_' || it.isDigit() } }
+                    clipRun.length > typed.length &&
+                        clipRun.endsWith(typed, ignoreCase = true) -> clipRun
+                    else -> null
+                }
+                val runOffer = runTyped?.let { clipShortcutOfferSet(it, composed = false) }
+                if (runOffer != null) {
+                    publishSnippetOffer(runOffer)
                     return@launch
                 }
             }
@@ -38791,6 +39092,13 @@ open class WMKeyboardService : InputMethodService() {
      */
     private fun snippetMayTake(state: KeyboardUiState, trigger: String): Boolean {
         if (snippetStore.hasPrefixTriggers() && snippetStore.couldFinishPrefix(trigger)) return true
+        // The tail of a split clip shortcut (`uy` of `1uy`): the space
+        // expands the whole run ahead of any correction. Asked without a
+        // field read, this also stands down for the tail typed alone,
+        // where the space may still correct it. The bar under-promises
+        // rather than promising a replacement the space will not make,
+        // the same asymmetry the prefix check above already has.
+        if (snippetStore.clipboardShortcutNeedsFieldRun(trigger)) return true
         if (snippetStore.matchTrigger(trigger) != null) return true
         return snippetStore.hasAutoPatterns() && !snippetChipsBarred(state) &&
             (state.fieldKind == FieldKind.URI || patternGateOpen(trigger))
@@ -50057,11 +50365,13 @@ open class WMKeyboardService : InputMethodService() {
             markEndedByEnter()
         }
         dropStripAfterEnter()
+        releaseCapsLockAfterSend()
         ic.performEditorAction(action)
         // The box empties itself, as after a Send pressed by hand: nothing
         // remembered about its text holds, and there is no phrase to undo.
         invalidateExpectedSelection()
         invalidateRecentWords()
+        beginNextMessage()
         _uiState.update { it.copy(voice = it.voice.copy(canUndo = false)) }
     }
 
@@ -77936,6 +78246,22 @@ open class WMKeyboardService : InputMethodService() {
         val state = _uiState.value
         if (!state.settings.autoText.capitalize) return
         if (state.shiftState == ShiftState.CAPS_LOCK) return
+        // The capital armed for a new message after a send stands until
+        // its first letter: this refresh answers from the field's caps
+        // flags, and a message box that declared none would take the
+        // shift down on the empty-box echo, before any letter is typed.
+        if (nextMessageCapitalArmed && state.shiftState == ShiftState.ON) return
+        // A one-shot shift the user put up by hand is theirs until a letter
+        // spends it or they put it down. Re-judging it against the caret
+        // took it down on a backspace or a caret move mid-sentence, where
+        // the field asks for no capital, so the letter it was pressed for
+        // came out lower case. Only an auto-armed shift follows the caret.
+        if (state.shiftState == ShiftState.ON && state.shiftPressedByUser) return
+        // A word standing in the composing buffer under an unshift override
+        // has started, even if no auto-capitalize check has read it yet.
+        if (autoCapOverrideContext != null && composing.isNotEmpty()) {
+            autoCapOverrideWordStarted = true
+        }
         // Nor is one the user pressed, while the caret has not moved: only the
         // composing region changed, which is the keyboard letting go of a word
         // ahead of a caret key (#1543). A spacebar selection started right to
@@ -78008,7 +78334,8 @@ open class WMKeyboardService : InputMethodService() {
                 it.shiftState == ShiftState.CAPS_LOCK -> it
                 it.shiftState == ShiftState.OFF && target != ShiftState.OFF ->
                     it.copy(shiftState = target, shiftPressedByUser = false)
-                it.shiftState == ShiftState.ON && it.settings.autoText.capitalize &&
+                it.shiftState == ShiftState.ON && !it.shiftPressedByUser &&
+                    it.settings.autoText.capitalize &&
                     target == ShiftState.OFF ->
                     it.copy(shiftState = ShiftState.OFF, shiftPressedByUser = false)
                 else -> it
@@ -78077,6 +78404,10 @@ open class WMKeyboardService : InputMethodService() {
         // #566): an armed shift there turns the word's first letter into a
         // different one, `qaH` into `QaH`.
         if (language.letterCaseIsSpelling) return ShiftState.OFF
+        // The user already answered this question at this caret by putting
+        // the shift down. Their answer stands for this word, all-caps
+        // fields included, until [autoCapOverridden] says it has expired.
+        if (autoCapOverridden()) return ShiftState.OFF
         val info = currentInputEditorInfo ?: return ShiftState.OFF
         if (info.inputType and InputType.TYPE_MASK_CLASS != InputType.TYPE_CLASS_TEXT) {
             return ShiftState.OFF
@@ -78088,17 +78419,31 @@ open class WMKeyboardService : InputMethodService() {
         }
         val ic = currentInputConnection
         val caps = knownCaps ?: ic?.let { capsAtCaret(it, asked) } ?: (info.initialCapsMode and asked)
-        if (caps == 0) return ShiftState.OFF
-        // A sentence capital only, and the mark that earned it ended a quotation
-        // or a bracket inside the sentence: `An "exclamation!" is` goes on in
-        // lower case (#662). Read only here, at the rare caret the field calls a
-        // sentence start, never on an ordinary keystroke. A field capitalizing
-        // every word is left to it.
-        if (ic != null && caps and InputType.TYPE_TEXT_FLAG_CAP_WORDS == 0) {
+        // Sentence capitals only: the field's caps mode reads the last mark
+        // alone, so it arms after `Dr. `, `e.g. `, `3. ` and `wait... `,
+        // where the sentence goes on, and stays down after `Hello. "`, a
+        // list marker and an indented new line, where one starts.
+        // [sentenceCapitalDecision] reads the boundary itself and overrules
+        // the field both ways; a shape it has no answer for keeps the
+        // field's. The read is bounded and sentence-mode only: never on a
+        // letter keystroke (the caret-after-letter shortcut settles those),
+        // never on the known-caps word-and-space fast path (known caps of
+        // zero in sentence mode, where no boundary mark stands), and never
+        // in a field capitalizing every word, which is left to its caps mode.
+        // Only the one-shot shift is armed or withheld here; typed text is
+        // never rewritten, so Send still commits exactly what was typed.
+        if (ic != null && (knownCaps == null || knownCaps != 0) &&
+            asked and InputType.TYPE_TEXT_FLAG_CAP_SENTENCES != 0 &&
+            asked and InputType.TYPE_TEXT_FLAG_CAP_WORDS == 0
+        ) {
             val before = ic.getTextBeforeCursor(QUOTE_CONTEXT_CHARS, 0)
-            if (before != null && sentenceEndInsidePair(before)) return ShiftState.OFF
+            when (before?.let { sentenceCapitalDecision(it) }) {
+                true -> return ShiftState.ON
+                false -> return ShiftState.OFF
+                null -> Unit
+            }
         }
-        return ShiftState.ON
+        return if (caps == 0) ShiftState.OFF else ShiftState.ON
     }
 
     /**
@@ -78196,6 +78541,17 @@ open class WMKeyboardService : InputMethodService() {
      * and "Capitalize every word" leaves it alone.
      */
     private fun capsModeFlags(inputType: Int): Int {
+        // Field type first: a URL, email, password, search, username or
+        // code box never auto-capitalizes, whatever caps flags the app
+        // set on it and whatever the capitals settings below say (see
+        // AutoCapFieldExclusions). Every caller passes the focused
+        // field's input type, so its imeOptions and autofill hints are
+        // read from the same EditorInfo.
+        val fieldType = inputTypeWithoutExcludedCaps(
+            inputType,
+            currentInputEditorInfo?.imeOptions ?: 0,
+            currentFieldAutofillHints(),
+        )
         val autoText = _uiState.value.settings.autoText
         val asked = InputType.TYPE_TEXT_FLAG_CAP_SENTENCES or InputType.TYPE_TEXT_FLAG_CAP_WORDS
         val allCaps = asked or InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS
@@ -78204,11 +78560,11 @@ open class WMKeyboardService : InputMethodService() {
         } else {
             currentInputEditorInfo?.packageName?.let { autoText.capitalsByApp[it] }
         }
-        if (appChoice == false) return inputType and allCaps.inv()
-        val own = if (appChoice == true && inputType and (allCaps and InputType.TYPE_TEXT_FLAG_CAP_SENTENCES.inv()) != 0) {
-            (inputType and allCaps.inv()) or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
+        if (appChoice == false) return fieldType and allCaps.inv()
+        val own = if (appChoice == true && fieldType and (allCaps and InputType.TYPE_TEXT_FLAG_CAP_SENTENCES.inv()) != 0) {
+            (fieldType and allCaps.inv()) or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
         } else {
-            inputType
+            fieldType
         }
         // "Capitals in every field" (#1341): a text field that asked for no
         // capitals is asked for sentence ones, unless what it holds is never
@@ -78224,23 +78580,31 @@ open class WMKeyboardService : InputMethodService() {
     }
 
     /**
-     * A text field whose contents a sentence capital would not spoil: not an
-     * address or a password. A filter counts as one: it is what apps call
-     * their search boxes (YouTube's downloads, #1850), and the switch says
-     * every field.
+     * A text field whose contents a sentence capital would not spoil.
+     * The excluded field types (see AutoCapFieldExclusions) never count,
+     * search and filter boxes included: "Capitals in every field" is
+     * about prose boxes an app forgot to mark, and a capital in a search
+     * box is exactly what Yandex never types. This supersedes the older
+     * reading under which a filter box counted as capitalizable because
+     * the switch says every field (#1850).
      */
     private fun mayCapitalizeUnasked(inputType: Int): Boolean {
         if (inputType and InputType.TYPE_MASK_CLASS != InputType.TYPE_CLASS_TEXT) return false
-        return when (inputType and InputType.TYPE_MASK_VARIATION) {
-            InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS,
-            InputType.TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS,
-            InputType.TYPE_TEXT_VARIATION_URI,
-            InputType.TYPE_TEXT_VARIATION_PASSWORD,
-            InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD,
-            InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD,
-            -> false
-            else -> true
-        }
+        return !autoCapitalizationExcluded(
+            inputType,
+            currentInputEditorInfo?.imeOptions ?: 0,
+            currentFieldAutofillHints(),
+        )
+    }
+
+    /**
+     * The focused field's autofill hints, or null where there are none.
+     * EditorInfo.autofillHints arrived in API 26 and minSdk is 24, so the
+     * read stays behind the guard.
+     */
+    private fun currentFieldAutofillHints(): Array<out String>? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return null
+        return currentInputEditorInfo?.autofillHints
     }
 
     private fun maybeAutoCapitalize(knownCaps: Int? = null) {
@@ -78250,6 +78614,80 @@ open class WMKeyboardService : InputMethodService() {
                 it.copy(shiftState = target, shiftPressedByUser = false)
             } else it
         }
+    }
+
+    private fun clearAutoCapOverride() {
+        autoCapOverrideContext = null
+        autoCapOverrideWordStarted = false
+    }
+
+    /**
+     * Records that the user put the shift down at a caret where
+     * auto-capitalize would arm it again, so the next caret echo, layout
+     * switch, or space does not undo their press. Nothing is recorded
+     * where auto-capitalize asks for no capital anyway, and nothing in a
+     * keyboard-owned box, whose text is not the field text read here.
+     */
+    private fun noteUserUnshift() {
+        clearAutoCapOverride()
+        val state = _uiState.value
+        if (state.captureTarget() != null || state.wordSpell != null) return
+        if (!shouldAutoCapitalize()) return
+        val before = currentInputConnection
+            ?.getTextBeforeCursor(AUTO_CAP_OVERRIDE_CONTEXT_CHARS, 0)
+            ?.toString() ?: return
+        autoCapOverrideContext = before
+        autoCapOverrideWordStarted = composing.isNotEmpty()
+    }
+
+    /**
+     * Whether an unshift override still stands at the caret. It stands
+     * while the text before the caret is the context it was made in plus
+     * the word being typed under it, so no echo re-arms mid-word. It
+     * expires, and auto-capitalize answers normally again, when:
+     *
+     * - the word typed under it is deleted back to the context, which is
+     *   backspacing to the sentence start, where the capital re-arms;
+     * - a separator follows a letter typed under it, which ends the word
+     *   or sentence the override was for, so the next one capitalizes;
+     * - a newline is typed, which opens a new line whatever came before;
+     * - the text before the caret no longer starts with the context,
+     *   which means the caret or the text moved out from under it.
+     *
+     * A field that will not answer keeps the override: not arming is the
+     * safe side of a press the user made on purpose. The context read
+     * only happens while an override stands, never on an ordinary
+     * keystroke.
+     */
+    private fun autoCapOverridden(): Boolean {
+        val context = autoCapOverrideContext ?: return false
+        val ic = currentInputConnection ?: return true
+        val before = ic.getTextBeforeCursor(
+            context.length + AUTO_CAP_OVERRIDE_TYPED_CHARS, 0,
+        )?.toString() ?: return true
+        if (!before.startsWith(context)) {
+            clearAutoCapOverride()
+            return false
+        }
+        val typed = before.drop(context.length)
+        if (typed.isEmpty()) {
+            if (!autoCapOverrideWordStarted) return true
+            clearAutoCapOverride()
+            return false
+        }
+        if (typed.any { it.isLetterOrDigit() }) autoCapOverrideWordStarted = true
+        val boundary = typed.indexOfFirst {
+            it == '\n' || it == '.' || it == '!' || it == '?' || it == '…' ||
+                it.isWhitespace()
+        }
+        if (boundary >= 0 &&
+            (typed[boundary] == '\n' ||
+                typed.take(boundary).any { it.isLetterOrDigit() })
+        ) {
+            clearAutoCapOverride()
+            return false
+        }
+        return true
     }
 
     // A vibrate() call while the previous effect is still playing cancels it,
@@ -78877,6 +79315,17 @@ open class WMKeyboardService : InputMethodService() {
          * the count stops at the last line break anyway.
          */
         private const val QUOTE_CONTEXT_CHARS = 240
+
+        /** Text before the caret kept as an unshift override's context. */
+        private const val AUTO_CAP_OVERRIDE_CONTEXT_CHARS = 48
+
+        /**
+         * How much typed under an unshift override is read back to judge
+         * whether it still stands. Longer than any word worth overriding;
+         * past it the context no longer matches and the override expires,
+         * where the caps mode mid-word asks for no capital anyway.
+         */
+        private const val AUTO_CAP_OVERRIDE_TYPED_CHARS = 128
 
         /**
          * How far in front of a new composing word [absorbGluedWord] looks for
